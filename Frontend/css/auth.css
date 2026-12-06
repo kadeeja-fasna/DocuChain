@@ -13,7 +13,8 @@
 
 .auth-shell {
   position: relative;
-  min-height: 100vh;
+  min-height: calc(100vh - 76px);
+  min-height: calc(100dvh - 76px);
   display: grid;
   place-items: center;
   padding: 40px 20px;
@@ -43,38 +44,6 @@
   gap: 18px;
   width: 100%;
   max-width: 500px;
-}
-
-.auth-brand {
-  position: absolute;
-  top: 30px;
-  left: 34px;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  color: var(--color-white);
-}
-
-.auth-brand-mark {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
-  background: linear-gradient(160deg, #1a84ff 0%, #0a58ca 100%);
-  box-shadow: 0 10px 24px rgba(10, 116, 255, 0.4);
-}
-
-.auth-brand-mark svg {
-  width: 25px;
-  height: 25px;
-}
-
-.auth-brand-text {
-  font-size: 1.32rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
 }
 
 /* ---------------- Card ---------------- */
@@ -441,16 +410,6 @@
   color: #64748b;
 }
 
-.auth-back {
-  font-size: 0.88rem;
-  color: rgba(219, 234, 254, 0.78);
-  transition: color var(--transition);
-}
-
-.auth-back:hover {
-  color: var(--color-white);
-}
-
 /* ---------------- Password strength ---------------- */
 
 .auth-strength {
@@ -527,12 +486,7 @@
 
 @media (max-width: 480px) {
   .auth-shell {
-    padding: 78px 14px 24px;
-  }
-
-  .auth-brand {
-    top: 20px;
-    left: 18px;
+    padding: 28px 14px 24px;
   }
 
   .auth-welcome {
@@ -548,14 +502,8 @@
     font-size: 1.5rem;
   }
 
-  .auth-brand-mark {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-  }
-
-  .auth-brand-text {
-    font-size: 1.2rem;
+  .auth-welcome + h2 {
+    font-size: 0.95rem;
   }
 }
 

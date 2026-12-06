@@ -1,0 +1,13 @@
+node_modules/
+dist/
+build/
+cache/
+artifacts/
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+.vscode/

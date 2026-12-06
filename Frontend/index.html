@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocuChain — Blockchain-Based Document Verification System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand" aria-label="DocuChain Home">
+        <svg class="brand-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path
+            d="M20 3L34.7 11.5V28.5L20 37L5.3 28.5V11.5L20 3Z"
+            stroke="#0A6CFF"
+            stroke-width="3.2"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M20 10L28.5 14.9V24.7L20 29.6L11.5 24.7V14.9L20 10Z"
+            stroke="#0A6CFF"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M11.5 14.9L20 19.8L28.5 14.9M20 19.8V29.6"
+            stroke="#0A6CFF"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span class="brand-text">DocuChain</span>
+      </a>
+
+      <button
+        class="nav-toggle"
+        id="navToggle"
+        aria-label="Toggle navigation"
+        aria-expanded="false"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav-menu" id="navMenu" aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="index.html" class="nav-link active">Home</a></li>
+          <li><a href="pages/about.html" class="nav-link">About</a></li>
+          <li><a href="#features" class="nav-link">Features</a></li>
+          <li><a href="pages/about.html#contact" class="nav-link">Contact</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <a href="pages/login.html" class="btn btn-primary btn-sm">Login</a>
+          <a href="pages/register.html" class="btn btn-primary btn-sm">Register</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main class="hero">
+    <canvas id="networkCanvas" class="network-canvas" aria-hidden="true"></canvas>
+
+    <div class="container hero-grid">
+      <!-- Left Column -->
+      <div class="hero-content">
+        <h1 class="hero-title">DocuChain</h1>
+        <h2 class="hero-subtitle">
+          Blockchain-Based<br />
+          Document Verification System
+        </h2>
+        <div class="hero-divider" aria-hidden="true"></div>
+        <p class="hero-description">
+          Secure your documents with blockchain technology and ensure authenticity forever.
+        </p>
+
+        <div class="hero-cta">
+          <a href="pages/verify.html" class="btn btn-primary btn-lg">
+            <span>Get Started</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M5 12H19M19 12L13 6M19 12L13 18"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+          <a href="pages/about.html" class="btn btn-outline btn-lg">Learn More</a>
+        </div>
+      </div>
+
+      <!-- Right Column: Hero Artwork -->
+      <div class="hero-visual" aria-hidden="true">
+        <img
+          src="assets/images/hero-blockchain.jpg"
+          alt="DocuChain blockchain document verification"
+          class="hero-artwork"
+        />
+      </div>
+    </div>
+
+    <!-- Bottom 3-Column Feature Strip -->
+    <section id="features" class="feature-strip" aria-label="Key Benefits">
+      <div class="container feature-grid">
+        <div class="feature-item">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path
+                d="M20 4L33 9.5V19.5C33 28 27.3 34.4 20 37.5C12.7 34.4 7 28 7 19.5V9.5L20 4Z"
+                stroke="#FFFFFF"
+                stroke-width="2.2"
+                stroke-linejoin="round"
+              />
+              <rect x="14.5" y="18.5" width="11" height="8.5" rx="2" fill="#FFFFFF" />
+              <path
+                d="M16.8 18.5V15.5C16.8 13.7 18.2 12.3 20 12.3C21.8 12.3 23.2 13.7 23.2 15.5V18.5"
+                stroke="#FFFFFF"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+              <circle cx="20" cy="22.8" r="1.3" fill="#0A58CA" />
+            </svg>
+          </div>
+          <div class="feature-label">
+            <strong>100%</strong>
+            <span>Security</span>
+          </div>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path
+                d="M22.5 5L10 22H19.5L17.5 35L30 18H20.5L22.5 5Z"
+                fill="#FFFFFF"
+                stroke="#FFFFFF"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <div class="feature-label">
+            <strong>Fast</strong>
+            <span>Verification</span>
+          </div>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path
+                d="M20 5L33 12.5V27.5L20 35L7 27.5V12.5L20 5Z"
+                stroke="#FFFFFF"
+                stroke-width="2.2"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M7 12.5L20 20L33 12.5M20 20V35"
+                stroke="#FFFFFF"
+                stroke-width="2.2"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <div class="feature-label">
+            <strong>Blockchain</strong>
+            <span>Powered</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

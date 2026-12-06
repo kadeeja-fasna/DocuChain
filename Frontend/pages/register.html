@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Create your DocuChain account — register documents and verify authenticity with blockchain-backed records."
+  />
+  <title>Create account — DocuChain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/auth.css" />
+</head>
+<body class="auth-page">
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="../index.html" class="brand" aria-label="DocuChain Home">
+        <svg class="brand-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path
+            d="M20 3L34.7 11.5V28.5L20 37L5.3 28.5V11.5L20 3Z"
+            stroke="#0A6CFF"
+            stroke-width="3.2"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M20 10L28.5 14.9V24.7L20 29.6L11.5 24.7V14.9L20 10Z"
+            stroke="#0A6CFF"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M11.5 14.9L20 19.8L28.5 14.9M20 19.8V29.6"
+            stroke="#0A6CFF"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span class="brand-text">DocuChain</span>
+      </a>
+
+      <button
+        class="nav-toggle"
+        id="navToggle"
+        aria-label="Toggle navigation"
+        aria-expanded="false"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav-menu" id="navMenu" aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="../index.html" class="nav-link">Home</a></li>
+          <li><a href="about.html" class="nav-link">About</a></li>
+          <li><a href="../index.html#features" class="nav-link">Features</a></li>
+          <li><a href="about.html#contact" class="nav-link">Contact</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <a href="login.html" class="btn btn-primary btn-sm">Login</a>
+          <a href="register.html" class="btn btn-primary btn-sm">Register</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <div class="auth-shell">
+    <canvas id="authCanvas" class="auth-canvas" aria-hidden="true"></canvas>
+
+    
+    <section class="auth-panel">
+      <div class="auth-card">
+        <h2>Create account</h2>
+
+        <form class="auth-form" id="registerForm" novalidate>
+          <div class="auth-field" id="nameField">
+            <label for="fullName">Full name</label>
+            <div class="auth-input-wrap">
+              <input
+                id="fullName"
+                name="fullName"
+                type="text"
+                placeholder="Alex Morgan"
+                autocomplete="name"
+                required
+                aria-describedby="nameError"
+              />
+              <span class="auth-input-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="8.5" r="3.7" stroke="currentColor" stroke-width="1.7" />
+                  <path
+                    d="M4.8 20C5.4 16.7 8.3 14.6 12 14.6C15.7 14.6 18.6 16.7 19.2 20"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </span>
+            </div>
+            <p class="auth-error" id="nameError" role="alert"></p>
+          </div>
+
+          <div class="auth-field" id="emailField">
+            <label for="email">Email address</label>
+            <div class="auth-input-wrap">
+              <input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                inputmode="email"
+                spellcheck="false"
+                required
+                aria-describedby="emailError"
+              />
+              <span class="auth-input-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <rect
+                    x="3"
+                    y="5"
+                    width="18"
+                    height="14"
+                    rx="2.5"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                  />
+                  <path
+                    d="M4 7.5L11.3 12.5C11.7 12.8 12.3 12.8 12.7 12.5L20 7.5"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </span>
+            </div>
+            <p class="auth-error" id="emailError" role="alert"></p>
+          </div>
+
+          <div class="auth-field" id="passwordField">
+            <label for="password">Password</label>
+            <div class="auth-input-wrap">
+              <input
+                id="password"
+                name="password"
+                type="password"
+                placeholder="At least 8 characters"
+                autocomplete="new-password"
+                minlength="8"
+                required
+                aria-describedby="passwordError passwordStrengthText"
+              />
+              <span class="auth-input-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <rect
+                    x="4.5"
+                    y="10"
+                    width="15"
+                    height="10"
+                    rx="2.5"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                  />
+                  <path
+                    d="M8 10V7.5C8 5.3 9.8 3.5 12 3.5C14.2 3.5 16 5.3 16 7.5V10"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </span>
+              <button
+                type="button"
+                class="auth-toggle"
+                aria-label="Show password"
+                aria-pressed="false"
+              >
+                <svg class="icon-eye" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M2.5 12S6 5.5 12 5.5S21.5 12 21.5 12S18 18.5 12 18.5S2.5 12 2.5 12Z"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linejoin="round"
+                  />
+                  <circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.7" />
+                </svg>
+                <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 3L21 21"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M10.6 5.8C11 5.6 11.5 5.5 12 5.5C18 5.5 21.5 12 21.5 12C20.8 13.3 19.9 14.4 18.9 15.3M6.6 7.1C4.2 8.8 2.5 12 2.5 12C3.9 14.7 7 18.5 12 18.5C13.6 18.5 15 18.1 16.2 17.5"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M9.9 9.9C9.5 10.4 9.3 11 9.3 11.7C9.3 13.2 10.5 14.4 12 14.4C12.7 14.4 13.3 14.2 13.8 13.8"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div class="auth-strength" id="passwordStrength" data-level="0">
+              <div class="auth-strength-bars" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <p class="auth-strength-text" id="passwordStrengthText" aria-live="polite">
+                Use 8+ characters with a number and a symbol.
+              </p>
+            </div>
+            <p class="auth-error" id="passwordError" role="alert"></p>
+          </div>
+
+          <div class="auth-field" id="confirmField">
+            <label for="confirmPassword">Confirm password</label>
+            <div class="auth-input-wrap">
+              <input
+                id="confirmPassword"
+                name="confirmPassword"
+                type="password"
+                placeholder="Re-enter your password"
+                autocomplete="new-password"
+                required
+                aria-describedby="confirmError"
+              />
+              <span class="auth-input-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M12 3L20 6.4V11.5C20 16.8 16.7 20.6 12 22C7.3 20.6 4 16.8 4 11.5V6.4L12 3Z"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M8.8 11.8L11 14L15.4 9.6"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+              <button
+                type="button"
+                class="auth-toggle"
+                aria-label="Show password"
+                aria-pressed="false"
+              >
+                <svg class="icon-eye" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M2.5 12S6 5.5 12 5.5S21.5 12 21.5 12S18 18.5 12 18.5S2.5 12 2.5 12Z"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linejoin="round"
+                  />
+                  <circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.7" />
+                </svg>
+                <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 3L21 21"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M10.6 5.8C11 5.6 11.5 5.5 12 5.5C18 5.5 21.5 12 21.5 12C20.8 13.3 19.9 14.4 18.9 15.3M6.6 7.1C4.2 8.8 2.5 12 2.5 12C3.9 14.7 7 18.5 12 18.5C13.6 18.5 15 18.1 16.2 17.5"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M9.9 9.9C9.5 10.4 9.3 11 9.3 11.7C9.3 13.2 10.5 14.4 12 14.4C12.7 14.4 13.3 14.2 13.8 13.8"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
+            <p class="auth-error" id="confirmError" role="alert"></p>
+          </div>
+
+          <label class="auth-terms" id="termsField" for="terms">
+            <input type="checkbox" id="terms" name="terms" class="auth-check-input" />
+            <span class="auth-check-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M4.5 12.5L9.5 17.5L19.5 7"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <span>
+              I agree to the DocuChain terms of service and privacy policy, including
+              recording document hashes on the blockchain.
+            </span>
+          </label>
+          <p class="auth-error" id="termsError" role="alert"></p>
+
+          <button class="auth-submit" type="submit" id="registerBtn" data-state="idle">
+            <span class="auth-submit-label" id="registerBtnLabel">Create account</span>
+            <span class="auth-spinner" aria-hidden="true"></span>
+          </button>
+
+          <div class="auth-status" id="registerStatus" role="status" aria-live="polite"></div>
+        </form>
+
+        <p class="auth-alt">
+          Already have an account?
+          <a href="login.html" class="auth-link">Sign in</a>
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/main.js"></script>
+</body>
+</html>

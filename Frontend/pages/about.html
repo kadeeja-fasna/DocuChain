@@ -1,0 +1,374 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Learn about DocuChain — a blockchain-based document verification system that keeps your records tamper-proof and easy to verify." />
+  <title>About — DocuChain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/about.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="../index.html" class="brand" aria-label="DocuChain Home">
+        <svg class="brand-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path
+            d="M20 3L34.7 11.5V28.5L20 37L5.3 28.5V11.5L20 3Z"
+            stroke="#0A6CFF"
+            stroke-width="3.2"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M20 10L28.5 14.9V24.7L20 29.6L11.5 24.7V14.9L20 10Z"
+            stroke="#0A6CFF"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M11.5 14.9L20 19.8L28.5 14.9M20 19.8V29.6"
+            stroke="#0A6CFF"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span class="brand-text">DocuChain</span>
+      </a>
+
+      <button
+        class="nav-toggle"
+        id="navToggle"
+        aria-label="Toggle navigation"
+        aria-expanded="false"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav-menu" id="navMenu" aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="../index.html" class="nav-link">Home</a></li>
+          <li><a href="about.html" class="nav-link active">About</a></li>
+          <li><a href="../index.html#features" class="nav-link">Features</a></li>
+          <li><a href="#contact" class="nav-link">Contact</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <a href="login.html" class="btn btn-primary btn-sm">Login</a>
+          <a href="register.html" class="btn btn-primary btn-sm">Register</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="about-hero">
+      <div class="container">
+        <p class="about-eyebrow">About DocuChain</p>
+        <h1>Trust every document with <span>blockchain</span> proof</h1>
+        <div class="about-hero-divider" aria-hidden="true"></div>
+        <p>
+          DocuChain is a blockchain-based document verification system built to stop
+          forgery and make authenticity easy to prove. We store a secure fingerprint
+          of each document on a tamper-proof ledger, so anyone with permission can
+          confirm it is genuine in seconds.
+        </p>
+      </div>
+    </section>
+
+    <!-- Mission -->
+    <section class="about-section" aria-labelledby="mission-heading">
+      <div class="container about-section-inner center">
+        <div>
+          <p class="section-kicker">Our mission</p>
+          <h2 id="mission-heading">Make document verification simple and trustworthy</h2>
+          <p>
+            Paper certificates and digital files are easy to copy and alter. That makes
+            it hard for organisations to trust what they receive, and slow for people
+            to prove what they own.
+          </p>
+          <p>
+            DocuChain fixes this by creating a SHA-256 hash of every registered
+            document and recording it on a blockchain. The original file stays private;
+            only its fingerprint is stored. If even one character changes, the hash
+            changes too — so tampering is immediately visible.
+          </p>
+        </div>
+
+        <div class="about-card-visual">
+          <h3>What DocuChain gives you</h3>
+          <ul class="about-checklist">
+            <li>
+              <span class="about-check-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span>Tamper-proof records backed by blockchain</span>
+            </li>
+            <li>
+              <span class="about-check-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span>Fast verification — confirm a document in seconds</span>
+            </li>
+            <li>
+              <span class="about-check-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span>Private by design — your file never goes on-chain</span>
+            </li>
+            <li>
+              <span class="about-check-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L10 17.5L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span>A clear audit trail for every upload and check</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="about-section alt" aria-labelledby="how-heading">
+      <div class="container">
+        <div class="about-steps-header">
+          <p class="section-kicker">How it works</p>
+          <h2 id="how-heading">From upload to verified — in four steps</h2>
+          <p>DocuChain turns a document into a verifiable record without exposing its contents.</p>
+        </div>
+
+        <div class="about-steps">
+          <article class="about-step">
+            <div class="about-step-num">1</div>
+            <h3>Upload</h3>
+            <p>An authorised user uploads the document through the secure dashboard.</p>
+          </article>
+
+          <article class="about-step">
+            <div class="about-step-num">2</div>
+            <h3>Hash</h3>
+            <p>The system generates a unique SHA-256 fingerprint of the file.</p>
+          </article>
+
+          <article class="about-step">
+            <div class="about-step-num">3</div>
+            <h3>Record</h3>
+            <p>That fingerprint is stored on the blockchain as a permanent record.</p>
+          </article>
+
+          <article class="about-step">
+            <div class="about-step-num">4</div>
+            <h3>Verify</h3>
+            <p>Anyone can re-upload the file to confirm it matches the original record.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why DocuChain -->
+    <section class="about-section" aria-labelledby="why-heading">
+      <div class="container">
+        <p class="section-kicker">Why DocuChain</p>
+        <h2 id="why-heading">Built for security, speed and clarity</h2>
+        <p style="max-width: 680px;">
+          Whether it's a certificate, contract or academic record, DocuChain gives
+          institutions and individuals a reliable way to prove a document is real.
+        </p>
+
+        <div class="about-values">
+          <div class="about-value">
+            <div class="about-value-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 3L20 6.4V11.5C20 16.8 16.7 20.6 12 22C7.3 20.6 4 16.8 4 11.5V6.4L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M8.8 11.8L11 14L15.4 9.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h3>Tamper-proof</h3>
+            <p>Blockchain records can't be quietly changed. Any edit to a document breaks its fingerprint.</p>
+          </div>
+
+          <div class="about-value">
+            <div class="about-value-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M13.5 3L5.5 14H11L10 21L18.5 10H13L13.5 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h3>Instant verification</h3>
+            <p>Check authenticity in moments instead of days of manual back-and-forth.</p>
+          </div>
+
+          <div class="about-value">
+            <div class="about-value-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" stroke-width="1.8"/>
+                <circle cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+            </div>
+            <h3>Transparent &amp; private</h3>
+            <p>Verification is open and traceable, while the document itself remains confidential.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="about-contact" id="contact" aria-labelledby="contact-heading">
+      <div class="container about-contact-grid">
+        <div class="about-contact-info">
+          <p class="section-kicker">Contact</p>
+          <h2 id="contact-heading">Get in touch</h2>
+          <p>
+            Have a question about DocuChain or want to see how it works for your
+            organisation? Send us a message and we'll get back to you.
+          </p>
+
+          <ul class="about-contact-list">
+            <li>
+              <span class="about-contact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M3 7l9 7 9-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+              </span>
+              <div>
+                <strong>Email</strong>
+                <span>support@docuchain.app</span>
+              </div>
+            </li>
+            <li>
+              <span class="about-contact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11Z" stroke="currentColor" stroke-width="1.8"/>
+                  <circle cx="12" cy="10" r="2.7" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+              </span>
+              <div>
+                <strong>Location</strong>
+                <span>DocuChain Project Team</span>
+              </div>
+            </li>
+            <li>
+              <span class="about-contact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <div>
+                <strong>Response time</strong>
+                <span>We usually reply within 1–2 business days</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="about-contact-card">
+          <h3>Send a message</h3>
+          <p>Fields marked * are required.</p>
+
+          <form class="about-form" id="contactForm" novalidate>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="contactName">Full name *</label>
+                <input id="contactName" name="name" type="text" autocomplete="name" placeholder="Your name" required />
+                <p class="about-form-error" id="contactNameError"></p>
+              </div>
+              <div class="form-field">
+                <label for="contactEmail">Email address *</label>
+                <input id="contactEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+                <p class="about-form-error" id="contactEmailError"></p>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="contactSubject">Subject *</label>
+              <input id="contactSubject" name="subject" type="text" placeholder="How can we help?" required />
+              <p class="about-form-error" id="contactSubjectError"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="contactMessage">Message *</label>
+              <textarea id="contactMessage" name="message" placeholder="Write your message here..." required></textarea>
+              <p class="about-form-error" id="contactMessageError"></p>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="contactSubmit">Send message</button>
+            <p class="about-form-status" id="contactStatus" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="about-footer">
+    <div class="container about-footer-inner">
+      <div class="about-footer-brand">
+        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M20 3L34.7 11.5V28.5L20 37L5.3 28.5V11.5L20 3Z" stroke="#5eb8ff" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M20 10L28.5 14.9V24.7L20 29.6L11.5 24.7V14.9L20 10Z" stroke="#5eb8ff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M11.5 14.9L20 19.8L28.5 14.9M20 19.8V29.6" stroke="#5eb8ff" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        <span>DocuChain</span>
+      </div>
+      <p>© 2026 DocuChain. Blockchain-based document verification.</p>
+      <ul class="about-footer-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="login.html">Login</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+  <script>
+    // Simple front-end demo for the contact form (no backend wired).
+    (function () {
+      const form = document.getElementById('contactForm');
+      if (!form) return;
+      const status = document.getElementById('contactStatus');
+
+      function showError(id, msg) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = msg;
+      }
+      function clearErrors() {
+        ['contactNameError', 'contactEmailError', 'contactSubjectError', 'contactMessageError']
+          .forEach(function (id) { showError(id, ''); });
+        status.textContent = '';
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        clearErrors();
+
+        const name = document.getElementById('contactName').value.trim();
+        const email = document.getElementById('contactEmail').value.trim();
+        const subject = document.getElementById('contactSubject').value.trim();
+        const message = document.getElementById('contactMessage').value.trim();
+        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        let ok = true;
+
+        if (name.length < 2) { showError('contactNameError', 'Please enter your name.'); ok = false; }
+        if (!emailOk) { showError('contactEmailError', 'Please enter a valid email address.'); ok = false; }
+        if (subject.length < 3) { showError('contactSubjectError', 'Please enter a subject.'); ok = false; }
+        if (message.length < 10) { showError('contactMessageError', 'Please enter a message (at least 10 characters).'); ok = false; }
+
+        if (!ok) return;
+
+        // Front-end demo only. Replace with a fetch() POST to your Django contact endpoint.
+        status.textContent = 'Thanks! Your message is ready to send (connect this form to a backend endpoint to deliver it).';
+        form.reset();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Contact the DocuChain team — ask a question, request a demo, report a problem or send feedback about blockchain document verification." />
+  <title>Contact — DocuChain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/contact.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="../index.html" class="brand" aria-label="DocuChain Home">
+        <svg class="brand-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path
+            d="M20 3L34.7 11.5V28.5L20 37L5.3 28.5V11.5L20 3Z"
+            stroke="#0A6CFF"
+            stroke-width="3.2"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M20 10L28.5 14.9V24.7L20 29.6L11.5 24.7V14.9L20 10Z"
+            stroke="#0A6CFF"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M11.5 14.9L20 19.8L28.5 14.9M20 19.8V29.6"
+            stroke="#0A6CFF"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span class="brand-text">DocuChain</span>
+      </a>
+
+      <button
+        class="nav-toggle"
+        id="navToggle"
+        aria-label="Toggle navigation"
+        aria-expanded="false"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav-menu" id="navMenu" aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="../index.html" class="nav-link">Home</a></li>
+          <li><a href="about.html" class="nav-link">About</a></li>
+          <li><a href="../index.html#features" class="nav-link">Features</a></li>
+          <li><a href="contact.html" class="nav-link active">Contact</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <a href="login.html" class="btn btn-primary btn-sm">Login</a>
+          <a href="register.html" class="btn btn-primary btn-sm">Register</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="contact-hero">
+      <div class="container">
+        <p class="contact-eyebrow">Contact</p>
+        <h1>Talk to the <span>DocuChain</span> team</h1>
+        <p>
+          Questions about verification, a demo for your organisation, or feedback
+          on the platform &mdash; send us a message or email us directly.
+        </p>
+      </div>
+    </section>
+
+    <!-- Contact details + form -->
+    <section class="contact-section" aria-label="Contact details and message form">
+      <div class="container contact-grid">
+        <div class="contact-details">
+          <p class="contact-kicker">Reach us</p>
+
+          <ul class="contact-list">
+            <li>
+              <span class="contact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M3 7l9 7 9-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+              </span>
+              <div>
+                <strong>Email</strong>
+                <span><a class="contact-link" href="mailto:docuchain01@gmail.com">docuchain01@gmail.com</a></span>
+              </div>
+            </li>
+            <li>
+              <span class="contact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11Z" stroke="currentColor" stroke-width="1.8"/>
+                  <circle cx="12" cy="10" r="2.7" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+              </span>
+              <div>
+                <strong>Location</strong>
+                <span>Calicut, Kerala</span>
+              </div>
+            </li>
+            <li>
+              <span class="contact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <div>
+                <strong>Response time</strong>
+                <span>We usually reply within 1&ndash;2 business days</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="contact-card">
+          <h2>Send a message</h2>
+
+          <form class="contact-form" id="contactForm" novalidate>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="contactName">Full name *</label>
+                <input id="contactName" name="name" type="text" autocomplete="name" placeholder="Your name" required />
+                <p class="contact-form-error" id="contactNameError"></p>
+              </div>
+              <div class="form-field">
+                <label for="contactEmail">Email address *</label>
+                <input id="contactEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+                <p class="contact-form-error" id="contactEmailError"></p>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="contactSubject">Subject *</label>
+              <select id="contactSubject" name="subject" required>
+                <option value="" selected disabled>Select a topic</option>
+                <option value="General enquiry">General enquiry</option>
+                <option value="Document verification">Document verification</option>
+                <option value="Complaint">Complaint</option>
+                <option value="Feedback">Feedback</option>
+                <option value="Other">Other</option>
+              </select>
+              <p class="contact-form-error" id="contactSubjectError"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="contactMessage">Message *</label>
+              <textarea id="contactMessage" name="message" placeholder="Write your message here..." required></textarea>
+              <p class="contact-form-error" id="contactMessageError"></p>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="contactSubmit">Send message</button>
+            <p class="contact-form-status" id="contactStatus" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer-inner">
+      <div class="site-footer-brand">
+        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M20 3L34.7 11.5V28.5L20 37L5.3 28.5V11.5L20 3Z" stroke="#5eb8ff" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M20 10L28.5 14.9V24.7L20 29.6L11.5 24.7V14.9L20 10Z" stroke="#5eb8ff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M11.5 14.9L20 19.8L28.5 14.9M20 19.8V29.6" stroke="#5eb8ff" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        <span>DocuChain</span>
+      </div>
+      <p>&copy; 2026 DocuChain. Blockchain-based document verification.</p>
+      <ul class="site-footer-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="login.html">Login</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+  <script>
+    // Frontend-only contact/complaint form.
+    // It validates the fields and opens the user's email app (mailto) so the message
+    // reaches the project inbox without a backend.
+    // TODO (backend): replace the mailto block with a fetch() POST to your Django
+    // contact endpoint, e.g. POST /api/contact/ { name, email, subject, message }.
+    (function () {
+      const form = document.getElementById('contactForm');
+      if (!form) return;
+      const status = document.getElementById('contactStatus');
+
+      function showError(id, msg) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = msg;
+      }
+      function clearErrors() {
+        ['contactNameError', 'contactEmailError', 'contactSubjectError', 'contactMessageError']
+          .forEach(function (id) { showError(id, ''); });
+        status.textContent = '';
+        status.className = 'contact-form-status';
+      }
+      function setStatus(msg, isError) {
+        status.textContent = msg;
+        status.className = 'contact-form-status ' + (isError ? 'is-error' : 'is-success');
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        clearErrors();
+
+        const name = document.getElementById('contactName').value.trim();
+        const email = document.getElementById('contactEmail').value.trim();
+        const subject = document.getElementById('contactSubject').value;
+        const message = document.getElementById('contactMessage').value.trim();
+        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        let ok = true;
+
+        if (name.length < 2) { showError('contactNameError', 'Please enter your name.'); ok = false; }
+        if (!emailOk) { showError('contactEmailError', 'Please enter a valid email address.'); ok = false; }
+        if (!subject) { showError('contactSubjectError', 'Please select a topic.'); ok = false; }
+        if (message.length < 10) { showError('contactMessageError', 'Please enter a message (at least 10 characters).'); ok = false; }
+
+        if (!ok) return;
+
+        // Frontend fallback (no backend): hand off to the user's mail app.
+        const body =
+          'Name: ' + name + '\n' +
+          'Email: ' + email + '\n\n' +
+          message;
+        const mailto = 'mailto:docuchain01@gmail.com'
+          + '?subject=' + encodeURIComponent('[DocuChain] ' + subject)
+          + '&body=' + encodeURIComponent(body);
+
+        window.location.href = mailto;
+        setStatus('Your email app should open with the message ready to send.', false);
+        form.reset();
+      });
+    })();
+  </script>
+</body>
+</html>

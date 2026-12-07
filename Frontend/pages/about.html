@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -59,7 +59,7 @@
           <li><a href="../index.html" class="nav-link">Home</a></li>
           <li><a href="about.html" class="nav-link active">About</a></li>
           <li><a href="../index.html#features" class="nav-link">Features</a></li>
-          <li><a href="#contact" class="nav-link">Contact</a></li>
+          <li><a href="contact.html" class="nav-link">Contact</a></li>
         </ul>
 
         <div class="nav-actions">
@@ -220,98 +220,26 @@
       </div>
     </section>
 
-    <!-- Contact -->
-    <section class="about-contact" id="contact" aria-labelledby="contact-heading">
-      <div class="container about-contact-grid">
-        <div class="about-contact-info">
-          <p class="section-kicker">Contact</p>
-          <h2 id="contact-heading">Get in touch</h2>
-          <p>
-            Have a question about DocuChain or want to see how it works for your
-            organisation? Send us a message and we'll get back to you.
-          </p>
-
-          <ul class="about-contact-list">
-            <li>
-              <span class="about-contact-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <path d="M3 7l9 7 9-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                  <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
-                </svg>
-              </span>
-              <div>
-                <strong>Email</strong>
-                <span>support@docuchain.app</span>
-              </div>
-            </li>
-            <li>
-              <span class="about-contact-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11Z" stroke="currentColor" stroke-width="1.8"/>
-                  <circle cx="12" cy="10" r="2.7" stroke="currentColor" stroke-width="1.8"/>
-                </svg>
-              </span>
-              <div>
-                <strong>Location</strong>
-                <span>DocuChain Project Team</span>
-              </div>
-            </li>
-            <li>
-              <span class="about-contact-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
-                  <path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                </svg>
-              </span>
-              <div>
-                <strong>Response time</strong>
-                <span>We usually reply within 1–2 business days</span>
-              </div>
-            </li>
-          </ul>
-        </div>
-
-        <div class="about-contact-card">
-          <h3>Send a message</h3>
-          <p>Fields marked * are required.</p>
-
-          <form class="about-form" id="contactForm" novalidate>
-            <div class="form-row">
-              <div class="form-field">
-                <label for="contactName">Full name *</label>
-                <input id="contactName" name="name" type="text" autocomplete="name" placeholder="Your name" required />
-                <p class="about-form-error" id="contactNameError"></p>
-              </div>
-              <div class="form-field">
-                <label for="contactEmail">Email address *</label>
-                <input id="contactEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
-                <p class="about-form-error" id="contactEmailError"></p>
-              </div>
-            </div>
-
-            <div class="form-field">
-              <label for="contactSubject">Subject *</label>
-              <input id="contactSubject" name="subject" type="text" placeholder="How can we help?" required />
-              <p class="about-form-error" id="contactSubjectError"></p>
-            </div>
-
-            <div class="form-field">
-              <label for="contactMessage">Message *</label>
-              <textarea id="contactMessage" name="message" placeholder="Write your message here..." required></textarea>
-              <p class="about-form-error" id="contactMessageError"></p>
-            </div>
-
-            <button type="submit" class="btn btn-primary" id="contactSubmit">Send message</button>
-            <p class="about-form-status" id="contactStatus" role="status" aria-live="polite"></p>
-          </form>
-        </div>
+    <!-- Contact call to action -->
+    <section class="about-cta" aria-label="Contact DocuChain">
+      <div class="container about-cta-inner">
+        <a class="about-cta-email" href="mailto:docuchain01@gmail.com">
+          <span class="about-cta-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M3 7l9 7 9-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+          </span>
+          <span>docuchain01@gmail.com</span>
+        </a>
+        <a href="contact.html" class="btn btn-primary btn-sm">Contact us</a>
       </div>
     </section>
   </main>
 
-  <footer class="about-footer">
-    <div class="container about-footer-inner">
-      <div class="about-footer-brand">
+  <footer class="site-footer">
+    <div class="container site-footer-inner">
+      <div class="site-footer-brand">
         <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
           <path d="M20 3L34.7 11.5V28.5L20 37L5.3 28.5V11.5L20 3Z" stroke="#5eb8ff" stroke-width="2.6" stroke-linejoin="round"/>
           <path d="M20 10L28.5 14.9V24.7L20 29.6L11.5 24.7V14.9L20 10Z" stroke="#5eb8ff" stroke-width="2" stroke-linejoin="round"/>
@@ -320,55 +248,15 @@
         <span>DocuChain</span>
       </div>
       <p>© 2026 DocuChain. Blockchain-based document verification.</p>
-      <ul class="about-footer-links">
+      <ul class="site-footer-links">
         <li><a href="../index.html">Home</a></li>
         <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
         <li><a href="login.html">Login</a></li>
       </ul>
     </div>
   </footer>
 
   <script src="../js/main.js"></script>
-  <script>
-    // Simple front-end demo for the contact form (no backend wired).
-    (function () {
-      const form = document.getElementById('contactForm');
-      if (!form) return;
-      const status = document.getElementById('contactStatus');
-
-      function showError(id, msg) {
-        const el = document.getElementById(id);
-        if (el) el.textContent = msg;
-      }
-      function clearErrors() {
-        ['contactNameError', 'contactEmailError', 'contactSubjectError', 'contactMessageError']
-          .forEach(function (id) { showError(id, ''); });
-        status.textContent = '';
-      }
-
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        clearErrors();
-
-        const name = document.getElementById('contactName').value.trim();
-        const email = document.getElementById('contactEmail').value.trim();
-        const subject = document.getElementById('contactSubject').value.trim();
-        const message = document.getElementById('contactMessage').value.trim();
-        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-        let ok = true;
-
-        if (name.length < 2) { showError('contactNameError', 'Please enter your name.'); ok = false; }
-        if (!emailOk) { showError('contactEmailError', 'Please enter a valid email address.'); ok = false; }
-        if (subject.length < 3) { showError('contactSubjectError', 'Please enter a subject.'); ok = false; }
-        if (message.length < 10) { showError('contactMessageError', 'Please enter a message (at least 10 characters).'); ok = false; }
-
-        if (!ok) return;
-
-        // Front-end demo only. Replace with a fetch() POST to your Django contact endpoint.
-        status.textContent = 'Thanks! Your message is ready to send (connect this form to a backend endpoint to deliver it).';
-        form.reset();
-      });
-    })();
-  </script>
 </body>
 </html>

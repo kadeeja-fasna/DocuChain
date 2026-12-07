@@ -17,6 +17,32 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Hide the header while scrolling down, reveal it when scrolling up
+  const navbar = document.querySelector(".navbar");
+  if (navbar) {
+    let lastY = window.scrollY;
+
+    const updateHeader = () => {
+      const y = Math.max(0, window.scrollY);
+      const menuOpen = navMenu && navMenu.classList.contains("open");
+
+      if (menuOpen) {
+        // Keep the header on screen while the mobile menu is open
+        navbar.classList.remove("is-hidden");
+      } else if (y < 80) {
+        navbar.classList.remove("is-hidden");
+      } else if (y > lastY + 4) {
+        navbar.classList.add("is-hidden");
+      } else if (y < lastY - 4) {
+        navbar.classList.remove("is-hidden");
+      }
+
+      lastY = y;
+    };
+
+    window.addEventListener("scroll", updateHeader, { passive: true });
+  }
+
   // Subtle glowing network mesh behind the hero
   const canvas = document.getElementById("networkCanvas");
   if (!canvas) return;

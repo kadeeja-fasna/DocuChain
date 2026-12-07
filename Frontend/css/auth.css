@@ -13,8 +13,8 @@
 
 .auth-shell {
   position: relative;
-  min-height: calc(100vh - 76px);
-  min-height: calc(100dvh - 76px);
+  min-height: calc(100vh - 58px);
+  min-height: calc(100dvh - 58px);
   display: grid;
   place-items: center;
   padding: 40px 20px;

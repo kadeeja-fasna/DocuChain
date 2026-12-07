@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    DocuChain — About page (public)
    Reuses components.css tokens: #0a74ff, Plus Jakarta Sans.
    ============================================================ */
@@ -260,222 +260,52 @@
   margin: 0;
 }
 
-/* Contact */
-.about-contact {
-  padding: 72px 0;
+/* Contact call to action */
+.about-cta {
+  padding: 56px 0;
+  background: #f6f9fc;
+}
+
+.about-cta-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding: 32px 36px;
+  border: 1px solid #e6edf5;
+  border-radius: 18px;
   background: #ffffff;
 }
 
-.about-contact-grid {
-  display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  gap: 48px;
-  align-items: start;
-}
-
-.about-contact-info h2 {
-  font-size: clamp(1.6rem, 3vw, 2.2rem);
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  color: #0b1b3d;
-  margin-bottom: 16px;
-}
-
-.about-contact-info > p {
+.about-cta-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
   font-size: 1rem;
-  line-height: 1.8;
-  color: #475569;
-  margin-bottom: 28px;
-  max-width: 420px;
+  font-weight: 600;
+  color: #0b1b3d;
+  transition: color var(--transition);
 }
 
-.about-contact-list {
-  list-style: none;
-  display: grid;
-  gap: 18px;
+.about-cta-email:hover {
+  color: var(--color-primary);
 }
 
-.about-contact-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-}
-
-.about-contact-icon {
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
+.about-cta-icon {
   display: grid;
   place-items: center;
-  border-radius: 11px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   background: #eef6ff;
   color: var(--color-primary);
 }
 
-.about-contact-icon svg {
+.about-cta-icon svg {
   width: 20px;
   height: 20px;
 }
-
-.about-contact-list strong {
-  display: block;
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: #0b1b3d;
-  margin-bottom: 2px;
-}
-
-.about-contact-list span {
-  font-size: 0.92rem;
-  color: #64748b;
-  line-height: 1.6;
-}
-
-.about-contact-card {
-  background: #f8fafc;
-  border: 1px solid #e6edf5;
-  border-radius: 18px;
-  padding: 32px;
-}
-
-.about-contact-card h3 {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: #0b1b3d;
-  margin-bottom: 6px;
-}
-
-.about-contact-card > p {
-  font-size: 0.9rem;
-  color: #64748b;
-  margin-bottom: 22px;
-}
-
-.about-form .form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
-.about-form .form-field {
-  margin-bottom: 16px;
-}
-
-.about-form label {
-  display: block;
-  margin-bottom: 7px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #1e293b;
-}
-
-.about-form input,
-.about-form textarea {
-  width: 100%;
-  font-family: inherit;
-  font-size: 0.95rem;
-  color: var(--color-text-dark);
-  background: #ffffff;
-  border: 1.5px solid #dbe3ef;
-  border-radius: var(--radius-md);
-  outline: none;
-  transition: border-color var(--transition), box-shadow var(--transition);
-}
-
-.about-form input {
-  height: 48px;
-  padding: 0 14px;
-}
-
-.about-form textarea {
-  padding: 12px 14px;
-  min-height: 130px;
-  resize: vertical;
-}
-
-.about-form input:focus,
-.about-form textarea:focus {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 4px rgba(10, 116, 255, 0.12);
-}
-
-.about-form input::placeholder,
-.about-form textarea::placeholder {
-  color: #a3aec0;
-}
-
-.about-form-error {
-  margin-top: 6px;
-  font-size: 0.8rem;
-  color: #dc2626;
-  min-height: 1.2em;
-}
-
-.about-form-status {
-  margin-top: 14px;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  color: #047857;
-  min-height: 1.4em;
-}
-
-.about-form-status:empty,
-.about-form-error:empty {
-  display: none;
-}
-
-/* Footer */
-.about-footer {
-  padding: 28px 0;
-  background: #020c30;
-  color: #cbd5e1;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.about-footer-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.about-footer-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: #ffffff;
-}
-
-.about-footer-brand svg {
-  width: 28px;
-  height: 28px;
-}
-
-.about-footer p {
-  font-size: 0.88rem;
-  color: #94a3b8;
-}
-
-.about-footer-links {
-  display: flex;
-  gap: 20px;
-  list-style: none;
-}
-
-.about-footer-links a {
-  font-size: 0.88rem;
-  color: #cbd5e1;
-  transition: color var(--transition);
-}
-
-.about-footer-links a:hover {
-  color: #ffffff;
-}
-
 /* Responsive */
 @media (max-width: 1024px) {
   .about-steps {
@@ -484,8 +314,7 @@
 }
 
 @media (max-width: 900px) {
-  .about-section-inner,
-  .about-contact-grid {
+  .about-section-inner {
     grid-template-columns: 1fr;
     gap: 32px;
   }
@@ -500,8 +329,7 @@
     padding: 52px 0 48px;
   }
 
-  .about-section,
-  .about-contact {
+  .about-section {
     padding: 52px 0;
   }
 
@@ -509,17 +337,12 @@
     grid-template-columns: 1fr;
   }
 
-  .about-form .form-row {
-    grid-template-columns: 1fr;
-    gap: 0;
+  .about-cta {
+    padding: 44px 0;
   }
 
-  .about-contact-card {
+  .about-cta-inner {
     padding: 24px 20px;
   }
-
-  .about-footer-inner {
-    flex-direction: column;
-    align-items: flex-start;
-  }
 }
+

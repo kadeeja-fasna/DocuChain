@@ -13,6 +13,9 @@
        or a plain array of Document
      GET  /api/documents/stats
        -> { total, verified, pending, shared }
+     POST /api/documents   (multipart/form-data)
+       fields: file, title, category, description
+       -> Document
      GET  /api/notifications
        -> [ { id, document_name, message, type, read, created_at } ]
      POST /api/notifications/read
@@ -46,13 +49,26 @@
     return !!error && (error.status === 401 || error.status === 403);
   }
 
+  /* Django sends the CSRF token in a cookie. It must be echoed in the
+     X-CSRFToken header on every write request. */
+  function csrfToken() {
+    const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : "";
+  }
+
   async function request(path, options) {
     const opts = options || {};
+    const method = opts.method || "GET";
     const headers = { Accept: "application/json" };
     if (opts.body !== undefined) headers["Content-Type"] = "application/json";
 
+    if (method !== "GET" && method !== "HEAD") {
+      const token = csrfToken();
+      if (token) headers["X-CSRFToken"] = token;
+    }
+
     const response = await fetch(base + path, {
-      method: opts.method || "GET",
+      method: method,
       credentials: "include",
       headers,
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
@@ -152,8 +168,29 @@
      Demo data (used only while config.useMockData is true)
      ---------------------------------------------------------- */
 
+  const MOCK_UPLOAD_KEY = "docuchain.mockUploads";
+
+  function readMockUploads() {
+    try {
+      const raw = window.sessionStorage.getItem(MOCK_UPLOAD_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function writeMockUploads(list) {
+    try {
+      window.sessionStorage.setItem(MOCK_UPLOAD_KEY, JSON.stringify(list));
+    } catch (error) {
+      /* Storage can be unavailable (private mode); demo uploads then live
+         only until the page is reloaded. */
+    }
+  }
+
   function mockDocuments() {
-    return [
+    return readMockUploads().concat([
       { id: 1, name: "Degree Certificate.pdf", file_type: "pdf", size: 2516582, status: "verified", uploaded_at: "2026-12-06" },
       { id: 2, name: "Property Deed.pdf", file_type: "pdf", size: 1153434, status: "pending", uploaded_at: "2026-12-05" },
       { id: 3, name: "Employment Contract.pdf", file_type: "pdf", size: 798720, status: "verified", uploaded_at: "2026-12-02" },
@@ -163,7 +200,7 @@
       { id: 7, name: "Tax Return 2025.pdf", file_type: "pdf", size: 1887437, status: "pending", uploaded_at: "2026-11-15" },
       { id: 8, name: "Degree Transcript.pdf", file_type: "pdf", size: 921600, status: "verified", uploaded_at: "2026-11-09" },
       { id: 9, name: "Rental Agreement.pdf", file_type: "pdf", size: 655360, status: "pending", uploaded_at: "2026-11-04" },
-    ];
+    ]);
   }
 
   function mockStats() {
@@ -281,6 +318,102 @@
     return list.map(normalizeActivity);
   }
 
+  /* ----------------------------------------------------------
+     Upload
+     ---------------------------------------------------------- */
+
+  function fileExtension(name) {
+    const parts = String(name || "").split(".");
+    return parts.length > 1 ? parts.pop().toLowerCase() : "";
+  }
+
+  function simulateUpload(onProgress) {
+    return new Promise(function (resolve) {
+      let percent = 0;
+      if (onProgress) onProgress(0);
+      const timer = window.setInterval(function () {
+        percent = Math.min(100, percent + 14);
+        if (onProgress) onProgress(percent);
+        if (percent >= 100) {
+          window.clearInterval(timer);
+          resolve();
+        }
+      }, 90);
+    });
+  }
+
+  async function uploadDocument(file, meta, onProgress) {
+    const data = meta || {};
+
+    if (config.useMockData) {
+      await simulateUpload(onProgress);
+      const uploaded = {
+        id: "mock-" + Date.now(),
+        name: data.title || file.name,
+        file_type: fileExtension(file.name) || "pdf",
+        size: file.size,
+        status: "pending",
+        uploaded_at: new Date().toISOString().slice(0, 10),
+        category: data.category || "",
+        reference: data.reference || "",
+        description: data.description || "",
+      };
+      writeMockUploads([uploaded].concat(readMockUploads()));
+      return normalizeDocument(uploaded);
+    }
+
+    return new Promise(function (resolve, reject) {
+      const form = new FormData();
+      form.append("file", file, file.name);
+      form.append("title", data.title || "");
+      form.append("category", data.category || "");
+      form.append("reference", data.reference || "");
+      form.append("description", data.description || "");
+
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", base + "/documents");
+      xhr.withCredentials = true;
+      xhr.setRequestHeader("Accept", "application/json");
+
+      const token = csrfToken();
+      if (token) xhr.setRequestHeader("X-CSRFToken", token);
+
+      if (xhr.upload && onProgress) {
+        xhr.upload.onprogress = function (event) {
+          if (event.lengthComputable) {
+            onProgress(Math.round((event.loaded / event.total) * 100));
+          }
+        };
+      }
+
+      xhr.onload = function () {
+        let payload = null;
+        try {
+          payload = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+        } catch (error) {
+          payload = null;
+        }
+
+        if (xhr.status >= 200 && xhr.status < 300) {
+          if (onProgress) onProgress(100);
+          resolve(normalizeDocument(payload || {}));
+          return;
+        }
+
+        const message =
+          (payload && (payload.detail || payload.message)) ||
+          "Upload failed (" + xhr.status + ")";
+        reject(new ApiError(message, xhr.status));
+      };
+
+      xhr.onerror = function () {
+        reject(new ApiError("Network error while uploading", 0));
+      };
+
+      xhr.send(form);
+    });
+  }
+
   async function logout() {
     if (config.useMockData) return;
     try {
@@ -302,6 +435,8 @@
     getNotifications: getNotifications,
     markNotificationsRead: markNotificationsRead,
     getActivity: getActivity,
+    uploadDocument: uploadDocument,
+    formatSize: formatSize,
     logout: logout,
   };
 })();

@@ -24,6 +24,10 @@ window.DOCUCHAIN_CONFIG = {
   /* Documents requested per page. */
   pageSize: 8,
 
+  /* Largest file a user may upload, in megabytes. Keep in sync with the
+     backend's upload limit. */
+  maxUploadSizeMb: 10,
+
   /* Delay (ms) before searching while the user types. */
   searchDebounce: 300,
 };

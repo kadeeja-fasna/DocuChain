@@ -1,7 +1,8 @@
-# Dashboard — backend integration
+# Dashboard & upload — backend integration
 
-The dashboard (`pages/dashboard.html`) is data-driven. It talks to the backend
-only through `js/api.js`, configured by `js/config.js`.
+The dashboard (`pages/dashboard.html`) and upload page (`pages/upload.html`)
+are data-driven. They talk to the backend only through `js/api.js`, configured
+by `js/config.js`.
 
 ## Going live
 
@@ -13,6 +14,7 @@ only through `js/api.js`, configured by `js/config.js`.
 4. Set `loginUrl` and `logoutUrl` (relative to the page, or absolute).
 5. Make sure the backend sends the session cookie and the frontend is served
    over HTTPS.
+6. Keep `maxUploadSizeMb` in sync with the backend's upload limit.
 
 While `useMockData` is `true`, the topbar shows a **Demo data** badge and the
 console prints a reminder. In production it stays hidden.
@@ -70,6 +72,36 @@ Either a paginated object or a plain array:
 { "total": 9, "verified": 5, "pending": 3, "shared": 4 }
 ```
 
+### `POST /api/documents`
+
+`multipart/form-data` — creates a document and queues it for verification.
+
+| Field         | Required | Notes                                                        |
+| ------------- | -------- | ------------------------------------------------------------ |
+| `file`        | yes      | PDF, PNG or JPG. Max size comes from `maxUploadSizeMb` (10 MB). |
+| `title`       | no       | Display name. The frontend falls back to the file name.      |
+| `category`    | yes      | `identity`, `education`, `property`, `medical`, `financial`, `legal`, `employment`, `other`. |
+| `reference`   | no       | Free-form reference number.                                  |
+| `description` | no       | Notes for the verifier, max 500 characters.                  |
+
+Returns the created document in the usual shape, with `status: "pending"`:
+
+```json
+{
+  "id": 13,
+  "name": "Degree Certificate.pdf",
+  "file_type": "pdf",
+  "size": 2516582,
+  "status": "pending",
+  "uploaded_at": "2026-12-08",
+  "detail_url": "/documents/13"
+}
+```
+
+The frontend sends the CSRF token from the `csrftoken` cookie in the
+`X-CSRFToken` header. The view must enforce CSRF, check the file size and MIME
+type again on the server, and never trust `title`/`description` as safe HTML.
+
 ### `GET /api/notifications`
 
 ```json
@@ -109,4 +141,6 @@ Same shape as notifications. Shown in the "Verification activity" panel.
 
 - The frontend never stores tokens in `localStorage`.
 - No demo data is sent to the server; the demo lives only in `js/api.js`.
+- Demo uploads are kept in `sessionStorage`, so uploaded files appear on the
+  dashboard during the demo session. They are never sent anywhere.
 - The table keeps its own horizontal scroll on small screens.

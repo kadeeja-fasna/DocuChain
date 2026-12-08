@@ -1,0 +1,29 @@
+/* ============================================================
+   DocuChain dashboard — deployment configuration
+   ------------------------------------------------------------
+   Change these values when the backend is ready.
+   No other dashboard file should need editing to go live.
+   ============================================================ */
+
+window.DOCUCHAIN_CONFIG = {
+  /* Base URL of the backend API.
+     Same origin (recommended for Django): "/api"
+     Separate API host: "https://api.example.com" */
+  apiBaseUrl: "/api",
+
+  /* When true the dashboard runs on built-in demo data, so it can be
+     previewed without a backend. Set to false in production. */
+  useMockData: true,
+
+  /* Where to send a user who is not signed in. */
+  loginUrl: "login.html",
+
+  /* Where to send a user after signing out. */
+  logoutUrl: "login.html",
+
+  /* Documents requested per page. */
+  pageSize: 8,
+
+  /* Delay (ms) before searching while the user types. */
+  searchDebounce: 300,
+};

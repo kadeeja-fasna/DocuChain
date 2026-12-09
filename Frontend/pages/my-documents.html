@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Browse every document in your DocuChain workspace, filter by verification status and open a record to review its proof."
+  />
+  <title>My documents — DocuChain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <link rel="stylesheet" href="../css/my-documents.css" />
+</head>
+<body class="dashboard-page docs-page">
+  <div class="dash-shell">
+    <!-- Sidebar -->
+    <aside class="dash-sidebar" id="dashSidebar" aria-label="Dashboard navigation">
+      <div class="dash-sidebar-head">
+        <a href="../index.html" class="dash-brand" aria-label="DocuChain home">
+          <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M20 3L34.7 11.5V28.5L20 37L5.3 28.5V11.5L20 3Z" stroke="#5eb8ff" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M20 10L28.5 14.9V24.7L20 29.6L11.5 24.7V14.9L20 10Z" stroke="#5eb8ff" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M11.5 14.9L20 19.8L28.5 14.9M20 19.8V29.6" stroke="#5eb8ff" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+          <span>DocuChain</span>
+        </a>
+
+        <button class="dash-close" id="dashClose" type="button" aria-label="Close navigation">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="dash-nav" aria-label="Workspace">
+        <p class="dash-nav-label">Workspace</p>
+        <a href="dashboard.html" class="dash-nav-link">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="13.5" y="3.5" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="3.5" y="13.5" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="13.5" y="13.5" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.8"/>
+          </svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="verify.html" class="dash-nav-link">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3L20 6.4V11.5C20 16.8 16.7 20.6 12 22C7.3 20.6 4 16.8 4 11.5V6.4L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M8.8 11.8L11 14L15.4 9.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Verify a document</span>
+        </a>
+        <a href="upload.html" class="dash-nav-link">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 15V4M12 4L8 8M12 4L16 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 15.5V19a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span>Upload document</span>
+        </a>
+        <a href="my-documents.html" class="dash-nav-link is-active" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M14 3v5h5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+          <span>My documents</span>
+        </a>
+
+        <p class="dash-nav-label">Insights</p>
+        <a href="verification-history.html" class="dash-nav-link">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4.5V9H8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 7.5V12l3 1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Verification history</span>
+        </a>
+        <a href="reports.html" class="dash-nav-link">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 20V11M10 20V4M16 20v-6M22 20H2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span>Reports</span>
+        </a>
+
+        <p class="dash-nav-label">Account</p>
+        <a href="profile.html" class="dash-nav-link">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M4.7 20a7.3 7.3 0 0 1 14.6 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <div class="dash-sidebar-foot">
+        <div class="dash-support">
+          <p class="dash-support-title">Need help?</p>
+          <p class="dash-support-text">Reach the DocuChain team about verification or your account.</p>
+          <a href="contact.html" class="dash-support-link">
+            Contact support
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        </div>
+        <a href="../index.html" class="dash-site-link">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 10.5L12 4l8 6.5V20h-5v-6H9v6H4V10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+          <span>Back to website</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="dash-backdrop" id="dashBackdrop"></div>
+
+    <div class="dash-main">
+      <!-- Top bar -->
+      <header class="dash-topbar">
+        <button class="dash-menu" id="dashMenu" type="button" aria-label="Open navigation" aria-controls="dashSidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <p class="dash-crumb" aria-label="You are here">
+          <span>Workspace</span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <strong>My documents</strong>
+        </p>
+
+        <span class="dash-topbar-spacer"></span>
+
+        <span class="dash-demo" id="dashDemoBadge" title="Showing built-in sample data until the backend is connected" hidden>
+          Demo data
+        </span>
+
+        <div class="dash-user">
+          <button class="dash-user-btn" id="dashUserBtn" type="button" aria-label="Open account menu" aria-haspopup="true" aria-expanded="false" aria-controls="dashUserMenu">
+            <span class="dash-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M4.7 20a7.3 7.3 0 0 1 14.6 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="dash-user-meta">
+              <strong id="dashUserName">My account</strong>
+              <span id="dashUserWorkspace">Personal workspace</span>
+            </span>
+            <svg class="dash-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <div class="dash-dropdown dash-user-menu" id="dashUserMenu" hidden>
+            <a class="dash-dropdown-item" href="profile.html">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.8"/><path d="M4.7 20a7.3 7.3 0 0 1 14.6 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              Your profile
+            </a>
+            <a class="dash-dropdown-item" href="dashboard.html">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.8"/></svg>
+              Go to dashboard
+            </a>
+            <a class="dash-dropdown-item" href="../index.html">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20h-5v-6H9v6H4V10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              Back to website
+            </a>
+            <div class="dash-dropdown-divider" role="separator"></div>
+            <!-- Sign-out is handled by js/my-documents.js (POST /api/auth/logout). -->
+            <a class="dash-dropdown-item is-danger" id="dashSignOut" href="login.html">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 4h3.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10 8l-4 4 4 4M6 12h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Sign out
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main class="dash-content" id="main">
+        <section class="docs-head">
+          <div>
+            <p class="docs-eyebrow">Document library</p>
+            <h1>My documents</h1>
+            <p>
+              Every file in your workspace, with its verification status. Open a
+              record to review its fingerprint, owner and on-chain proof.
+            </p>
+          </div>
+          <div class="docs-actions">
+            <a href="verify.html" class="btn btn-outline">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3L20 6.4V11.5C20 16.8 16.7 20.6 12 22C7.3 20.6 4 16.8 4 11.5V6.4L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M8.8 11.8L11 14L15.4 9.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Verify a document
+            </a>
+            <a href="upload.html" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 15V4M12 4L8 8M12 4L16 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4 15.5V19a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              Upload document
+            </a>
+          </div>
+        </section>
+
+        <!-- Summary cards -->
+        <section class="dash-stats docs-stats" aria-label="Document summary">
+          <article class="dash-stat">
+            <span class="dash-stat-icon is-blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v5h5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </span>
+            <div>
+              <p class="dash-stat-label">Total documents</p>
+              <p class="dash-stat-value" id="docsStatTotal" aria-live="polite">&mdash;</p>
+              <p class="dash-stat-note">In your workspace</p>
+            </div>
+          </article>
+          <article class="dash-stat">
+            <span class="dash-stat-icon is-green" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3L20 6.4V11.5C20 16.8 16.7 20.6 12 22C7.3 20.6 4 16.8 4 11.5V6.4L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.8 11.8L11 14L15.4 9.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div>
+              <p class="dash-stat-label">Verified</p>
+              <p class="dash-stat-value" id="docsStatVerified" aria-live="polite">&mdash;</p>
+              <p class="dash-stat-note">Anchored on-chain</p>
+            </div>
+          </article>
+          <article class="dash-stat">
+            <span class="dash-stat-icon is-amber" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <div>
+              <p class="dash-stat-label">Pending review</p>
+              <p class="dash-stat-value" id="docsStatPending" aria-live="polite">&mdash;</p>
+              <p class="dash-stat-note">Awaiting confirmation</p>
+            </div>
+          </article>
+          <article class="dash-stat">
+            <span class="dash-stat-icon is-red" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3L22 20H2L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v5M12 17.2v.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <div>
+              <p class="dash-stat-label">Rejected</p>
+              <p class="dash-stat-value" id="docsStatRejected" aria-live="polite">&mdash;</p>
+              <p class="dash-stat-note">Failed verification</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="dash-panel docs-panel" aria-labelledby="docsPanelTitle">
+          <div class="dash-panel-head docs-panel-head">
+            <div>
+              <h2 id="docsPanelTitle">All documents</h2>
+              <p class="docs-panel-sub">Newest uploads first</p>
+            </div>
+            <button class="docs-refresh" id="docsRefresh" type="button" aria-label="Refresh document list" title="Refresh list">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 11a8 8 0 1 0-2.4 5.7M20 5v6h-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="docs-toolbar">
+            <div class="docs-search">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <label class="visually-hidden" for="docsSearch">Search your documents</label>
+              <input id="docsSearch" type="search" placeholder="Search documents…" autocomplete="off" />
+            </div>
+
+            <div class="docs-filter-wrap">
+              <div class="dash-filters docs-filters" role="group" aria-label="Filter documents by status">
+                <button type="button" class="dash-chip is-active" data-filter="all" aria-pressed="true">All</button>
+                <button type="button" class="dash-chip" data-filter="verified" aria-pressed="false">Verified</button>
+                <button type="button" class="dash-chip" data-filter="pending" aria-pressed="false">Pending</button>
+                <button type="button" class="dash-chip" data-filter="rejected" aria-pressed="false">Rejected</button>
+              </div>
+              <button type="button" class="docs-clear" id="docsClear" hidden>Clear</button>
+            </div>
+          </div>
+
+          <div class="dash-table-wrap docs-table-wrap">
+            <table class="dash-table docs-table" id="docsTable">
+              <caption class="visually-hidden">All documents in your workspace and their verification status</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Document</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Uploaded</th>
+                  <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="docsBody"></tbody>
+            </table>
+          </div>
+
+          <div class="dash-table-foot">
+            <span id="docsCount" aria-live="polite">Loading documents&hellip;</span>
+            <div class="dash-pager" id="docsPager" hidden>
+              <button type="button" class="dash-pager-btn" id="docsPrev" aria-label="Previous page">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <span class="dash-pager-label" id="docsPageLabel">Page 1</span>
+              <button type="button" class="dash-pager-btn" id="docsNext" aria-label="Next page">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Cloned by js/my-documents.js for each document returned by the API. -->
+        <template id="docRowTemplate">
+          <tr data-status="" data-name="">
+            <td data-col="document">
+              <div class="dash-doc">
+                <span class="dash-doc-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v5h5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="dash-doc-info">
+                  <strong data-field="name"></strong>
+                  <span data-field="meta"></span>
+                </span>
+              </div>
+            </td>
+            <td data-col="status"><span class="dash-badge" data-field="badge"></span></td>
+            <td data-col="date"><time data-field="date"></time></td>
+            <td data-col="actions">
+              <a class="dash-row-link" data-field="link" href="document-details.html" aria-label="Open document">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </td>
+          </tr>
+        </template>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/my-documents.js"></script>
+</body>
+</html>

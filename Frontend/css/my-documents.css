@@ -1,0 +1,409 @@
+/* ============================================================
+   DocuChain — My documents page
+   Builds on dashboard.css (shell, stat cards, table, badges and
+   pager). This file adds the library heading, toolbar and a
+   card-style table layout on small screens.
+   ============================================================ */
+
+.docs-page .dash-topbar-spacer {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------
+   Page heading
+   ------------------------------------------------------------ */
+.docs-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.docs-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.docs-head h1 {
+  margin: 5px 0 7px;
+  font-size: clamp(1.55rem, 2.4vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--dash-text);
+}
+
+.docs-head p:not(.docs-eyebrow) {
+  max-width: 60ch;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--dash-muted);
+}
+
+.docs-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.docs-actions .btn {
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 9px;
+  font-size: 0.84rem;
+}
+
+.docs-actions .btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* .btn-outline is light-on-dark by default (used on the dashboard
+   banner). On this white content area it needs a light treatment. */
+.docs-actions .btn-outline {
+  border-color: var(--dash-border);
+  background: #ffffff;
+  color: #5a6a85;
+  box-shadow: none;
+}
+
+.docs-actions .btn-outline:hover {
+  border-color: #c9dcf5;
+  background: #f1f7ff;
+  color: var(--color-primary);
+}
+
+.docs-stats {
+  margin-top: 0;
+}
+
+.dash-stat-icon.is-red {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+/* ------------------------------------------------------------
+   Library panel
+   ------------------------------------------------------------ */
+.docs-panel {
+  margin-top: 20px;
+}
+
+.docs-panel-head {
+  align-items: flex-start;
+}
+
+.docs-panel-sub {
+  margin-top: 2px;
+  font-size: 0.74rem;
+  color: var(--dash-soft);
+}
+
+.docs-refresh {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: 1px solid #e0e8f3;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #5a6a85;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.docs-refresh:hover:not(:disabled) {
+  border-color: #c9dcf5;
+  background: #eef6ff;
+  color: var(--color-primary);
+}
+
+.docs-refresh:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.docs-refresh svg {
+  width: 16px;
+  height: 16px;
+}
+
+@keyframes docs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.docs-refresh.is-busy svg {
+  animation: docs-spin 0.9s linear infinite;
+}
+
+/* ------------------------------------------------------------
+   Toolbar
+   ------------------------------------------------------------ */
+.docs-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 20px 4px;
+}
+
+.docs-search {
+  position: relative;
+  flex: 1 1 250px;
+  max-width: 360px;
+  min-width: 0;
+}
+
+.docs-search svg {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: 17px;
+  height: 17px;
+  color: #93a1b8;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.docs-search input {
+  width: 100%;
+  height: 40px;
+  padding: 0 14px 0 38px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  color: var(--dash-text);
+  background: #f7fafd;
+  border: 1.5px solid #dce5f1;
+  border-radius: 9px;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.docs-search input::placeholder {
+  color: #9aa8bd;
+}
+
+.docs-search input:focus {
+  background: #ffffff;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(10, 116, 255, 0.12);
+}
+
+.docs-filter-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.docs-filters {
+  padding: 0;
+}
+
+.docs-clear {
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.docs-clear:hover {
+  text-decoration: underline;
+}
+
+.docs-clear[hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------------------
+   Table states
+   ------------------------------------------------------------ */
+.docs-state-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.docs-state-inner .dash-retry {
+  margin-left: 0;
+}
+
+.docs-state-action {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border: 1px solid #bcd9ff;
+  border-radius: 7px;
+  background: #eef6ff;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.docs-state-action:hover {
+  border-color: #9ac8ff;
+  background: #e0efff;
+}
+
+/* ------------------------------------------------------------
+   Responsive
+   ------------------------------------------------------------ */
+@media (max-width: 760px) {
+  .docs-toolbar {
+    align-items: stretch;
+  }
+
+  .docs-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .docs-filter-wrap {
+    justify-content: space-between;
+    width: 100%;
+  }
+}
+
+/* Turn the table into a stack of cards so the library stays
+   readable on phones, without hiding any information. */
+@media (max-width: 700px) {
+  .docs-table-wrap {
+    overflow: visible;
+    contain: none;
+  }
+
+  .docs-table {
+    min-width: 0;
+  }
+
+  .docs-table thead {
+    display: none;
+  }
+
+  .docs-table tbody,
+  .docs-table tr,
+  .docs-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .docs-table tr {
+    position: relative;
+    padding: 15px 16px;
+    border-top: 1px solid #f0f4f9;
+  }
+
+  .docs-table tbody tr:first-child {
+    border-top: 0;
+  }
+
+  .docs-table tbody tr:hover td {
+    background: transparent;
+  }
+
+  .docs-table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .docs-table td[data-col="document"] {
+    padding-right: 46px;
+  }
+
+  .docs-table td[data-col="status"] {
+    margin-top: 9px;
+  }
+
+  .docs-table td[data-col="date"] {
+    margin-top: 7px;
+    font-size: 0.74rem;
+    color: #8b9ab4;
+  }
+
+  .docs-table td[data-col="date"]::before {
+    content: "Uploaded ";
+  }
+
+  .docs-table td[data-col="actions"] {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: auto;
+  }
+
+  .docs-table td.dash-state {
+    padding: 30px 16px;
+  }
+}
+
+@media (max-width: 620px) {
+  .docs-head {
+    align-items: flex-start;
+    margin-bottom: 18px;
+  }
+
+  .docs-actions {
+    width: 100%;
+  }
+
+  .docs-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .docs-toolbar {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .docs-panel-head {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .docs-actions .btn {
+    width: 100%;
+  }
+
+  .docs-page .dash-crumb {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-actions .btn,
+  .docs-refresh,
+  .docs-search input,
+  .docs-state-action,
+  .docs-clear {
+    transition: none;
+  }
+
+  .docs-refresh.is-busy svg {
+    animation: none;
+  }
+}

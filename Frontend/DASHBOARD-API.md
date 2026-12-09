@@ -1,8 +1,9 @@
-# Dashboard, upload & verify — backend integration
+# Dashboard, upload, verify & documents — backend integration
 
-The dashboard (`pages/dashboard.html`), upload page (`pages/upload.html`) and
-verify page (`pages/verify.html`) are data-driven. They talk to the backend
-only through `js/api.js`, configured by `js/config.js`.
+The dashboard (`pages/dashboard.html`), upload page (`pages/upload.html`),
+verify page (`pages/verify.html`) and document library
+(`pages/my-documents.html`) are data-driven. They talk to the backend only
+through `js/api.js`, configured by `js/config.js`.
 
 ## Going live
 
@@ -53,6 +54,8 @@ Either a paginated object or a plain array:
       "file_type": "pdf",
       "size": 2516582,
       "status": "verified",
+      "category": "education",
+      "reference": "DOC-2024-018",
       "uploaded_at": "2026-12-06",
       "detail_url": "/documents/12"
     }
@@ -65,12 +68,19 @@ Either a paginated object or a plain array:
 
 `size` may be bytes (formatted by the frontend) or a ready label via
 `size_label`. Status is normalized to `verified | pending | rejected`.
+`category` and `reference` are optional; when present they appear under each
+document name in the library table. `search` matches the document name, and the
+library keeps its search, status and page in the URL (`?search=&status=&page=`)
+so a view can be linked or reloaded.
 
 ### `GET /api/documents/stats`
 
 ```json
-{ "total": 9, "verified": 5, "pending": 3, "shared": 4 }
+{ "total": 9, "verified": 5, "pending": 3, "rejected": 1, "shared": 4 }
 ```
+
+`rejected` is optional. If it is missing, the frontend derives it as
+`total - verified - pending`.
 
 ### `POST /api/documents`
 
@@ -190,4 +200,5 @@ Same shape as notifications. Shown in the "Verification activity" panel.
   dashboard during the demo session. They are never sent anywhere.
 - Demo verification matches the file name (or verification code) against a
   fixed sample list in `js/api.js`; any other file returns `not_found`.
-- The table keeps its own horizontal scroll on small screens.
+- The dashboard table keeps its own horizontal scroll on small screens. The
+  document library turns each row into a stacked card below 700px instead.

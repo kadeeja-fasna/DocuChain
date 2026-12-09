@@ -12,7 +12,7 @@
        -> { items: [Document], total, page, page_size }
        or a plain array of Document
      GET  /api/documents/stats
-       -> { total, verified, pending, shared }
+       -> { total, verified, pending, rejected?, shared }
      POST /api/documents   (multipart/form-data)
        fields: file, title, category, reference, description
        -> Document
@@ -32,8 +32,8 @@
        -> 204
 
    Document:
-     { id, name, file_type, size, size_label, status,
-       uploaded_at, detail_url }
+     { id, name, file_type, size, size_label, status, category,
+       reference, uploaded_at, detail_url }
      status is one of: "verified" | "pending" | "rejected"
    ============================================================ */
 
@@ -128,6 +128,8 @@
         .toUpperCase(),
       sizeLabel: formatSize(item.size_label || item.sizeLabel || item.size),
       status: normalizeStatus(item.status),
+      category: String(item.category || "").toLowerCase(),
+      reference: item.reference || item.verification_code || "",
       uploadedAt: item.uploaded_at || item.uploadedAt || item.created_at || null,
       detailUrl: item.detail_url || item.detailUrl || "document-details.html",
     };
@@ -223,15 +225,96 @@
 
   function mockDocuments() {
     return readMockUploads().concat([
-      { id: 1, name: "Degree Certificate.pdf", file_type: "pdf", size: 2516582, status: "verified", uploaded_at: "2026-12-06" },
-      { id: 2, name: "Property Deed.pdf", file_type: "pdf", size: 1153434, status: "pending", uploaded_at: "2026-12-05" },
-      { id: 3, name: "Employment Contract.pdf", file_type: "pdf", size: 798720, status: "verified", uploaded_at: "2026-12-02" },
-      { id: 4, name: "Medical Report.pdf", file_type: "pdf", size: 3355443, status: "verified", uploaded_at: "2026-11-28" },
-      { id: 5, name: "Invoice #2041.pdf", file_type: "pdf", size: 225280, status: "rejected", uploaded_at: "2026-11-24" },
-      { id: 6, name: "Passport Scan.pdf", file_type: "pdf", size: 4823449, status: "verified", uploaded_at: "2026-11-20" },
-      { id: 7, name: "Tax Return 2025.pdf", file_type: "pdf", size: 1887437, status: "pending", uploaded_at: "2026-11-15" },
-      { id: 8, name: "Degree Transcript.pdf", file_type: "pdf", size: 921600, status: "verified", uploaded_at: "2026-11-09" },
-      { id: 9, name: "Rental Agreement.pdf", file_type: "pdf", size: 655360, status: "pending", uploaded_at: "2026-11-04" },
+      {
+        id: 1,
+        name: "Degree Certificate.pdf",
+        file_type: "pdf",
+        size: 2516582,
+        status: "verified",
+        category: "education",
+        reference: "DOC-2024-018",
+        uploaded_at: "2026-12-06",
+      },
+      {
+        id: 2,
+        name: "Property Deed.pdf",
+        file_type: "pdf",
+        size: 1153434,
+        status: "pending",
+        category: "property",
+        reference: "DOC-2026-021",
+        uploaded_at: "2026-12-05",
+      },
+      {
+        id: 3,
+        name: "Employment Contract.pdf",
+        file_type: "pdf",
+        size: 798720,
+        status: "verified",
+        category: "employment",
+        reference: "DOC-2026-007",
+        uploaded_at: "2026-12-02",
+      },
+      {
+        id: 4,
+        name: "Medical Report.pdf",
+        file_type: "pdf",
+        size: 3355443,
+        status: "verified",
+        category: "medical",
+        reference: "DOC-2026-003",
+        uploaded_at: "2026-11-28",
+      },
+      {
+        id: 5,
+        name: "Invoice #2041.pdf",
+        file_type: "pdf",
+        size: 225280,
+        status: "rejected",
+        category: "financial",
+        reference: "DOC-2026-001",
+        uploaded_at: "2026-11-24",
+      },
+      {
+        id: 6,
+        name: "Passport Scan.pdf",
+        file_type: "pdf",
+        size: 4823449,
+        status: "verified",
+        category: "identity",
+        reference: "DOC-2025-112",
+        uploaded_at: "2026-11-20",
+      },
+      {
+        id: 7,
+        name: "Tax Return 2025.pdf",
+        file_type: "pdf",
+        size: 1887437,
+        status: "pending",
+        category: "financial",
+        reference: "DOC-2026-017",
+        uploaded_at: "2026-11-15",
+      },
+      {
+        id: 8,
+        name: "Degree Transcript.pdf",
+        file_type: "pdf",
+        size: 921600,
+        status: "verified",
+        category: "education",
+        reference: "DOC-2025-098",
+        uploaded_at: "2026-11-09",
+      },
+      {
+        id: 9,
+        name: "Rental Agreement.pdf",
+        file_type: "pdf",
+        size: 655360,
+        status: "pending",
+        category: "property",
+        reference: "DOC-2026-024",
+        uploaded_at: "2026-11-04",
+      },
     ]);
   }
 
@@ -387,6 +470,7 @@
       total: docs.length,
       verified: docs.filter(function (d) { return d.status === "verified"; }).length,
       pending: docs.filter(function (d) { return d.status === "pending"; }).length,
+      rejected: docs.filter(function (d) { return d.status === "rejected"; }).length,
       shared: 4,
     };
   }
@@ -432,10 +516,18 @@
   async function getDocumentStats() {
     if (config.useMockData) return mockStats();
     const data = (await request("/documents/stats")) || {};
+    const total = Number(data.total) || 0;
+    const verified = Number(data.verified) || 0;
+    const pending = Number(data.pending) || 0;
+    const rejected =
+      data.rejected != null
+        ? Number(data.rejected) || 0
+        : Math.max(0, total - verified - pending);
     return {
-      total: Number(data.total) || 0,
-      verified: Number(data.verified) || 0,
-      pending: Number(data.pending) || 0,
+      total,
+      verified,
+      pending,
+      rejected,
       shared: Number(data.shared != null ? data.shared : data.shared_links) || 0,
     };
   }

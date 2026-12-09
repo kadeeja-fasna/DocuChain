@@ -1,8 +1,8 @@
-# Dashboard & upload — backend integration
+# Dashboard, upload & verify — backend integration
 
-The dashboard (`pages/dashboard.html`) and upload page (`pages/upload.html`)
-are data-driven. They talk to the backend only through `js/api.js`, configured
-by `js/config.js`.
+The dashboard (`pages/dashboard.html`), upload page (`pages/upload.html`) and
+verify page (`pages/verify.html`) are data-driven. They talk to the backend
+only through `js/api.js`, configured by `js/config.js`.
 
 ## Going live
 
@@ -102,6 +102,51 @@ The frontend sends the CSRF token from the `csrftoken` cookie in the
 `X-CSRFToken` header. The view must enforce CSRF, check the file size and MIME
 type again on the server, and never trust `title`/`description` as safe HTML.
 
+### `POST /api/documents/verify`
+
+`multipart/form-data` — compares a file with the stored records and returns a
+verification result. The file is not stored.
+
+| Field         | Required | Notes                                                        |
+| ------------- | -------- | ------------------------------------------------------------ |
+| `file`        | yes      | PDF, PNG or JPG. Max size comes from `maxUploadSizeMb` (10 MB). |
+| `reference`   | no       | Verification code, if the user was given one.                |
+| `fingerprint` | no       | SHA-256 computed in the browser. The server must recompute it and never trust this value. |
+
+Return `200` with one of four statuses:
+
+```json
+{
+  "status": "verified",
+  "name": "Degree Certificate.pdf",
+  "file_type": "pdf",
+  "size": 2516582,
+  "reference": "DOC-2024-018",
+  "category": "education",
+  "fingerprint": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+  "owner": "A. Rahman",
+  "issuer": "University of Calicut",
+  "uploaded_at": "2026-12-06",
+  "verified_at": "2026-12-06",
+  "block_number": "1048231",
+  "network": "Polygon Amoy",
+  "message": "This file matches the record stored on DocuChain.",
+  "detail_url": "/documents/12"
+}
+```
+
+`status` values:
+
+- `verified` — the hash matches an anchored record.
+- `pending` — a matching record exists but is still under review.
+- `rejected` — a record exists but the hash does not match (possible tampering).
+- `not_found` — no matching record. A `404` response is also treated as
+  `not_found`, so either shape works.
+
+`owner`, `issuer`, `verified_at`, `block_number`, `network` and `detail_url` are
+optional; the UI hides any field that is missing. The same CSRF rule as the
+upload endpoint applies.
+
 ### `GET /api/notifications`
 
 ```json
@@ -143,4 +188,6 @@ Same shape as notifications. Shown in the "Verification activity" panel.
 - No demo data is sent to the server; the demo lives only in `js/api.js`.
 - Demo uploads are kept in `sessionStorage`, so uploaded files appear on the
   dashboard during the demo session. They are never sent anywhere.
+- Demo verification matches the file name (or verification code) against a
+  fixed sample list in `js/api.js`; any other file returns `not_found`.
 - The table keeps its own horizontal scroll on small screens.

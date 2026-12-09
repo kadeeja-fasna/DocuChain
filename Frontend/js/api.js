@@ -14,8 +14,14 @@
      GET  /api/documents/stats
        -> { total, verified, pending, shared }
      POST /api/documents   (multipart/form-data)
-       fields: file, title, category, description
+       fields: file, title, category, reference, description
        -> Document
+     POST /api/documents/verify   (multipart/form-data)
+       fields: file, reference, fingerprint
+       -> { status: "verified" | "pending" | "rejected" | "not_found",
+            name, file_type, size, reference, category, fingerprint,
+            owner, issuer, uploaded_at, verified_at, block_number,
+            network, message, detail_url }
      GET  /api/notifications
        -> [ { id, document_name, message, type, read, created_at } ]
      POST /api/notifications/read
@@ -164,6 +170,32 @@
     };
   }
 
+  function normalizeVerification(payload) {
+    const data = payload || {};
+    const status = String(data.status || "").toLowerCase();
+    const allowed = ["verified", "pending", "rejected", "not_found"];
+
+    return {
+      status: allowed.indexOf(status) !== -1 ? status : "not_found",
+      name: data.name || data.document_name || data.title || "",
+      fileType: (data.file_type || data.fileType || data.type || "")
+        .toString()
+        .toUpperCase(),
+      sizeLabel: formatSize(data.size_label || data.sizeLabel || data.size),
+      fingerprint: data.fingerprint || data.sha256 || data.hash || "",
+      reference: data.reference || data.verification_code || data.code || "",
+      category: String(data.category || "").toLowerCase(),
+      owner: data.owner || data.holder || data.owner_name || "",
+      issuer: data.issuer || data.issued_by || "",
+      uploadedAt: data.uploaded_at || data.uploadedAt || data.created_at || null,
+      verifiedAt: data.verified_at || data.verifiedAt || null,
+      blockNumber: data.block_number || data.blockNumber || "",
+      network: data.network || data.chain || data.blockchain || "",
+      message: data.message || data.detail || "",
+      detailUrl: data.detail_url || data.detailUrl || "",
+    };
+  }
+
   /* ----------------------------------------------------------
      Demo data (used only while config.useMockData is true)
      ---------------------------------------------------------- */
@@ -201,6 +233,152 @@
       { id: 8, name: "Degree Transcript.pdf", file_type: "pdf", size: 921600, status: "verified", uploaded_at: "2026-11-09" },
       { id: 9, name: "Rental Agreement.pdf", file_type: "pdf", size: 655360, status: "pending", uploaded_at: "2026-11-04" },
     ]);
+  }
+
+  /* A small, fixed set of records used to preview each verification
+     result in demo mode. Matched by file name first, then reference. */
+  const MOCK_VERIFY_RECORDS = [
+    {
+      name: "Degree Certificate.pdf",
+      status: "verified",
+      category: "education",
+      reference: "DOC-2024-018",
+      owner: "A. Rahman",
+      issuer: "University of Calicut",
+      uploaded_at: "2026-12-06",
+      verified_at: "2026-12-06",
+      block_number: "1048231",
+      network: "Polygon Amoy",
+      detail_url: "document-details.html",
+    },
+    {
+      name: "Property Deed.pdf",
+      status: "pending",
+      category: "property",
+      reference: "DOC-2026-021",
+      owner: "A. Rahman",
+      issuer: "Sub-Registrar, Calicut",
+      uploaded_at: "2026-12-05",
+    },
+    {
+      name: "Employment Contract.pdf",
+      status: "verified",
+      category: "employment",
+      reference: "DOC-2026-007",
+      owner: "A. Rahman",
+      issuer: "Northwind Technologies",
+      uploaded_at: "2026-12-02",
+      verified_at: "2026-12-02",
+      block_number: "1046107",
+      network: "Polygon Amoy",
+    },
+    {
+      name: "Medical Report.pdf",
+      status: "verified",
+      category: "medical",
+      reference: "DOC-2026-003",
+      owner: "A. Rahman",
+      issuer: "Baby Memorial Hospital",
+      uploaded_at: "2026-11-28",
+      verified_at: "2026-11-28",
+      block_number: "1044820",
+      network: "Polygon Amoy",
+    },
+    {
+      name: "Invoice #2041.pdf",
+      status: "rejected",
+      category: "financial",
+      reference: "DOC-2026-001",
+      owner: "A. Rahman",
+      issuer: "Calicut Traders",
+      uploaded_at: "2026-11-24",
+    },
+    {
+      name: "Passport Scan.pdf",
+      status: "verified",
+      category: "identity",
+      reference: "DOC-2025-112",
+      owner: "A. Rahman",
+      issuer: "Ministry of External Affairs",
+      uploaded_at: "2026-11-20",
+      verified_at: "2026-11-20",
+      block_number: "1041988",
+      network: "Polygon Amoy",
+    },
+    {
+      name: "Tax Return 2025.pdf",
+      status: "pending",
+      category: "financial",
+      reference: "DOC-2026-017",
+      owner: "A. Rahman",
+      issuer: "Income Tax Department",
+      uploaded_at: "2026-11-15",
+    },
+    {
+      name: "Degree Transcript.pdf",
+      status: "verified",
+      category: "education",
+      reference: "DOC-2025-098",
+      owner: "A. Rahman",
+      issuer: "University of Calicut",
+      uploaded_at: "2026-11-09",
+      verified_at: "2026-11-09",
+      block_number: "1039820",
+      network: "Polygon Amoy",
+    },
+    {
+      name: "Rental Agreement.pdf",
+      status: "pending",
+      category: "property",
+      reference: "DOC-2026-024",
+      owner: "A. Rahman",
+      issuer: "Calicut Properties",
+      uploaded_at: "2026-11-04",
+    },
+  ];
+
+  function mockVerification(file, meta) {
+    const data = meta || {};
+    const target = String((file && file.name) || "").trim().toLowerCase();
+    const reference = String(data.reference || "").trim().toLowerCase();
+
+    let record = MOCK_VERIFY_RECORDS.filter(function (item) {
+      return target && item.name.toLowerCase() === target;
+    })[0];
+
+    if (!record && reference) {
+      record = MOCK_VERIFY_RECORDS.filter(function (item) {
+        return String(item.reference || "").toLowerCase() === reference;
+      })[0];
+    }
+
+    const base = {
+      name: record ? record.name : (file && file.name) || "Document",
+      file_type: fileExtension((file && file.name) || (record && record.name)),
+      size: file ? file.size : 0,
+      reference: (record && record.reference) || data.reference || "",
+      fingerprint: data.fingerprint || "",
+    };
+
+    if (!record) {
+      return Object.assign(base, {
+        status: "not_found",
+        message: reference
+          ? "No record matches that file and verification code."
+          : "No verification record matches this file yet.",
+      });
+    }
+
+    const messages = {
+      verified: "This file matches the record stored on DocuChain.",
+      pending: "This document is queued for review and is not anchored yet.",
+      rejected: "The file does not match the record on chain. It may have been altered.",
+    };
+
+    return Object.assign({}, record, base, {
+      status: record.status,
+      message: messages[record.status] || "",
+    });
   }
 
   function mockStats() {
@@ -414,6 +592,100 @@
     });
   }
 
+  /* ----------------------------------------------------------
+     Verify
+     ---------------------------------------------------------- */
+
+  function simulateVerification(onProgress) {
+    return new Promise(function (resolve) {
+      let percent = 0;
+      if (onProgress) onProgress(0);
+      const timer = window.setInterval(function () {
+        percent = Math.min(100, percent + 10);
+        if (onProgress) onProgress(percent);
+        if (percent >= 100) {
+          window.clearInterval(timer);
+          resolve();
+        }
+      }, 70);
+    });
+  }
+
+  async function verifyDocument(file, meta, onProgress) {
+    const data = meta || {};
+
+    if (config.useMockData) {
+      await simulateVerification(onProgress);
+      const result = mockVerification(file, data);
+      if (onProgress) onProgress(100);
+      return normalizeVerification(result);
+    }
+
+    return new Promise(function (resolve, reject) {
+      const form = new FormData();
+      form.append("file", file, file.name);
+      form.append("reference", data.reference || "");
+      if (data.fingerprint) form.append("fingerprint", data.fingerprint);
+
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", base + "/documents/verify");
+      xhr.withCredentials = true;
+      xhr.setRequestHeader("Accept", "application/json");
+
+      const token = csrfToken();
+      if (token) xhr.setRequestHeader("X-CSRFToken", token);
+
+      if (xhr.upload && onProgress) {
+        xhr.upload.onprogress = function (event) {
+          if (event.lengthComputable) {
+            onProgress(Math.round((event.loaded / event.total) * 100));
+          }
+        };
+      }
+
+      xhr.onload = function () {
+        let payload = null;
+        try {
+          payload = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+        } catch (error) {
+          payload = null;
+        }
+
+        if (xhr.status >= 200 && xhr.status < 300) {
+          if (onProgress) onProgress(100);
+          resolve(normalizeVerification(payload || {}));
+          return;
+        }
+
+        if (xhr.status === 404) {
+          if (onProgress) onProgress(100);
+          resolve(
+            normalizeVerification(
+              Object.assign({ status: "not_found" }, payload || {})
+            )
+          );
+          return;
+        }
+
+        if (xhr.status === 401 || xhr.status === 403) {
+          reject(new ApiError("Not authenticated", xhr.status));
+          return;
+        }
+
+        const message =
+          (payload && (payload.detail || payload.message)) ||
+          "Verification failed (" + xhr.status + ")";
+        reject(new ApiError(message, xhr.status));
+      };
+
+      xhr.onerror = function () {
+        reject(new ApiError("Network error while verifying", 0));
+      };
+
+      xhr.send(form);
+    });
+  }
+
   async function logout() {
     if (config.useMockData) return;
     try {
@@ -436,6 +708,7 @@
     markNotificationsRead: markNotificationsRead,
     getActivity: getActivity,
     uploadDocument: uploadDocument,
+    verifyDocument: verifyDocument,
     formatSize: formatSize,
     logout: logout,
   };

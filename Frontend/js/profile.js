@@ -1,9 +1,9 @@
 /* ============================================================
    DocuChain — Profile settings
    ------------------------------------------------------------
-   Handles the app shell (sidebar, account menu, sign-out), the
-   editable profile details, notification preferences and the
-   password form. All data goes through DocuChainAPI (js/api.js).
+   Handles the register-style profile card: editable details,
+   profile photo, notification preferences, password form and
+   sign-out. All data goes through DocuChainAPI (js/api.js).
    ============================================================ */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -11,7 +11,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const config = window.DOCUCHAIN_CONFIG || {};
   const api = window.DocuChainAPI;
-  const body = document.body;
 
   if (!api) {
     console.error("DocuChain: js/api.js did not load.");
@@ -32,87 +31,11 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   /* ----------------------------------------------------------
-     Mobile sidebar
-     ---------------------------------------------------------- */
-  const sidebar = document.getElementById("dashSidebar");
-  const backdrop = document.getElementById("dashBackdrop");
-  const menuBtn = document.getElementById("dashMenu");
-  const closeBtn = document.getElementById("dashClose");
-
-  const openSidebar = () => {
-    sidebar.classList.add("is-open");
-    backdrop.classList.add("is-visible");
-    body.classList.add("dash-nav-open");
-    menuBtn.setAttribute("aria-expanded", "true");
-    if (closeBtn) closeBtn.focus();
-  };
-
-  const closeSidebar = (returnFocus) => {
-    sidebar.classList.remove("is-open");
-    backdrop.classList.remove("is-visible");
-    body.classList.remove("dash-nav-open");
-    menuBtn.setAttribute("aria-expanded", "false");
-    if (returnFocus) menuBtn.focus();
-  };
-
-  if (sidebar && backdrop && menuBtn) {
-    menuBtn.addEventListener("click", openSidebar);
-    backdrop.addEventListener("click", () => closeSidebar(true));
-    if (closeBtn) closeBtn.addEventListener("click", () => closeSidebar(true));
-
-    sidebar.querySelectorAll(".dash-nav-link").forEach((link) => {
-      link.addEventListener("click", () => {
-        if (window.innerWidth <= 1024) closeSidebar(false);
-      });
-    });
-
-    window.addEventListener("resize", () => {
-      if (window.innerWidth > 1024 && sidebar.classList.contains("is-open")) {
-        closeSidebar(false);
-      }
-    });
-  }
-
-  /* ----------------------------------------------------------
-     Account menu
-     ---------------------------------------------------------- */
-  const userBtn = document.getElementById("dashUserBtn");
-  const userMenu = document.getElementById("dashUserMenu");
-  const userWrap = userBtn ? userBtn.closest(".dash-user") : null;
-
-  const closeAccountMenu = () => {
-    if (!userBtn || !userMenu) return;
-    userMenu.hidden = true;
-    userBtn.setAttribute("aria-expanded", "false");
-  };
-
-  if (userBtn && userMenu && userWrap) {
-    userBtn.addEventListener("click", (event) => {
-      event.stopPropagation();
-      const willOpen = userMenu.hidden;
-      userMenu.hidden = !willOpen;
-      userBtn.setAttribute("aria-expanded", String(willOpen));
-    });
-
-    document.addEventListener("click", (event) => {
-      if (!userWrap.contains(event.target)) closeAccountMenu();
-    });
-  }
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    closeAccountMenu();
-    if (sidebar && sidebar.classList.contains("is-open")) closeSidebar(true);
-  });
-
-  /* ----------------------------------------------------------
-     Shell account details + sign-out
+     Sign-out
      ---------------------------------------------------------- */
   const userNameEl = document.getElementById("dashUserName");
-  const userWorkspaceEl = document.getElementById("dashUserWorkspace");
-  const userAvatarEl = document.getElementById("dashUserAvatar");
-
   const signOutEl = document.getElementById("dashSignOut");
+
   if (signOutEl) {
     signOutEl.addEventListener("click", async (event) => {
       event.preventDefault();
@@ -142,15 +65,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const profilePhone = document.getElementById("profilePhone");
   const profileLocation = document.getElementById("profileLocation");
 
-  const profileWorkspace = document.getElementById("profileWorkspace");
   const profileAvatar = document.getElementById("profileAvatar");
-  const profileSummaryAvatar = document.getElementById("profileSummaryAvatar");
-  const profileSummaryName = document.getElementById("profileSummaryName");
-  const profileSummaryEmail = document.getElementById("profileSummaryEmail");
-  const profileSummaryWorkspace = document.getElementById("profileSummaryWorkspace");
-  const profileSummaryRole = document.getElementById("profileSummaryRole");
-  const profileSummaryJoinedRow = document.getElementById("profileSummaryJoinedRow");
-  const profileSummaryJoined = document.getElementById("profileSummaryJoined");
 
   const avatarInput = document.getElementById("avatarInput");
   const avatarCameraBtn = document.getElementById("avatarCameraBtn");
@@ -166,11 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const passwordSubmit = document.getElementById("passwordSubmit");
   const passwordSubmitLabel = document.getElementById("passwordSubmitLabel");
   const passwordStrength = document.getElementById("passwordStrength");
-  const passwordStrengthLabel = document.getElementById("passwordStrengthLabel");
-  const passwordStrengthSr = document.getElementById("passwordStrengthSr");
-  const passwordStrengthRules = passwordStrength
-    ? Array.from(passwordStrength.querySelectorAll("[data-rule]"))
-    : [];
+  const passwordStrengthText = document.getElementById("passwordStrengthText");
 
   const preferencesForm = document.getElementById("preferencesForm");
   const preferencesAlert = document.getElementById("preferencesAlert");
@@ -305,44 +216,54 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!input) return;
     const field = input.closest(".profile-field");
     const error = field ? field.querySelector(".profile-field-error") : null;
-    if (field) field.classList.toggle("is-invalid", Boolean(message));
+    if (field) field.classList.toggle("invalid", Boolean(message));
     if (error) {
       error.textContent = message || "";
       error.hidden = !message;
+
+      const ids = (input.getAttribute("aria-describedby") || "")
+        .split(/\s+/)
+        .filter((id) => id && id !== error.id);
+
       if (message) {
+        ids.push(error.id);
         input.setAttribute("aria-invalid", "true");
-        input.setAttribute("aria-describedby", error.id);
+      } else {
+        input.removeAttribute("aria-invalid");
       }
-    }
-    if (!message) {
-      input.removeAttribute("aria-invalid");
-      input.removeAttribute("aria-describedby");
+
+      if (ids.length) {
+        input.setAttribute("aria-describedby", ids.join(" "));
+      } else {
+        input.removeAttribute("aria-describedby");
+      }
     }
   };
 
   const clearFormErrors = (form) => {
     if (!form) return;
     form.querySelectorAll(".profile-field").forEach((field) => {
-      field.classList.remove("is-invalid");
+      field.classList.remove("invalid");
     });
     form.querySelectorAll(".profile-field-error").forEach((error) => {
       error.textContent = "";
       error.hidden = true;
     });
     form.querySelectorAll("input").forEach((input) => {
-      input.removeAttribute("aria-invalid");
-      input.removeAttribute("aria-describedby");
-    });
-  };
+      const error = input
+        .closest(".profile-field")
+        ?.querySelector(".profile-field-error");
+      const ids = (input.getAttribute("aria-describedby") || "")
+        .split(/\s+/)
+        .filter((id) => id && (!error || id !== error.id));
 
-  const formatJoined = (value) => {
-    if (!value) return "";
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return "";
-    return new Intl.DateTimeFormat("en-GB", {
-      month: "long",
-      year: "numeric",
-    }).format(date);
+      input.removeAttribute("aria-invalid");
+      if (ids.length) {
+        input.setAttribute("aria-describedby", ids.join(" "));
+      } else {
+        input.removeAttribute("aria-describedby");
+      }
+    });
   };
 
   /* ----------------------------------------------------------
@@ -351,28 +272,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const renderAccount = (user) => {
     const data = user || {};
     const name = data.name || "My account";
-    const email = data.email || "";
-    const workspace = data.workspace || "Personal workspace";
 
     if (userNameEl) userNameEl.textContent = name;
-    if (userWorkspaceEl) userWorkspaceEl.textContent = workspace;
-
-    if (profileSummaryName) profileSummaryName.textContent = name;
-    if (profileSummaryEmail) {
-      profileSummaryEmail.textContent = email || "No email on file";
-    }
-    if (profileSummaryWorkspace) {
-      profileSummaryWorkspace.textContent = workspace;
-    }
-    if (profileSummaryRole) {
-      profileSummaryRole.textContent = data.role || "Not set";
-    }
-    if (profileWorkspace) profileWorkspace.textContent = workspace;
 
     const avatarUrl = data.avatarUrl || "";
     setAvatar(profileAvatar, name, avatarUrl);
-    setAvatar(profileSummaryAvatar, name, avatarUrl);
-    setAvatar(userAvatarEl, name, avatarUrl);
     if (avatarRemoveBtn) avatarRemoveBtn.hidden = !avatarUrl;
     if (avatarCameraBtn) {
       const label = avatarUrl ? "Change profile photo" : "Upload profile photo";
@@ -381,12 +285,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (avatarUploadBtn && !avatarUploadBtn.disabled) {
       avatarUploadBtn.textContent = avatarUrl ? "Change photo" : "Add photo";
-    }
-
-    const joined = formatJoined(data.joinedAt);
-    if (profileSummaryJoinedRow && profileSummaryJoined) {
-      profileSummaryJoinedRow.hidden = !joined;
-      profileSummaryJoined.textContent = joined;
     }
   };
 
@@ -454,9 +352,6 @@ document.addEventListener("DOMContentLoaded", () => {
       if (api.isAuthError(error)) {
         redirectToLogin();
         return;
-      }
-      if (profileSummaryEmail) {
-        profileSummaryEmail.textContent = "Could not load your profile";
       }
       setAlert(
         profileAlert,
@@ -733,44 +628,36 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   };
 
-  const passwordChecks = (value) => {
-    const text = value || "";
-    return {
-      length: text.length >= 8,
-      case: /[a-z]/.test(text) && /[A-Z]/.test(text),
-      number: /\d/.test(text),
-      symbol: /[^A-Za-z0-9]/.test(text),
-    };
+  const STRENGTH_LABELS = {
+    0: "Use 8+ characters with a number and a symbol.",
+    1: "Weak password \u2014 add a number or symbol.",
+    2: "Medium password \u2014 add mixed case or a symbol.",
+    3: "Strong password.",
   };
-
-  const STRENGTH_LABELS = ["Weak", "Weak", "Fair", "Good", "Strong"];
 
   const updatePasswordStrength = () => {
     if (!passwordStrength) return;
     const value = newPassword ? newPassword.value : "";
 
     if (!value) {
-      passwordStrength.hidden = true;
       passwordStrength.dataset.level = "0";
-      if (passwordStrengthSr) passwordStrengthSr.textContent = "";
-      passwordStrengthRules.forEach((rule) => rule.classList.remove("is-met"));
+      if (passwordStrengthText) {
+        passwordStrengthText.textContent = STRENGTH_LABELS[0];
+      }
       return;
     }
 
-    const checks = passwordChecks(value);
-    const met = Object.keys(checks).filter((key) => checks[key]).length;
-    const level = Math.max(1, met);
-    const label = STRENGTH_LABELS[level] || "Weak";
+    let score = 0;
+    if (value.length >= 8) score += 1;
+    if (/[a-z]/.test(value) && /[A-Z]/.test(value)) score += 1;
+    if (/\d/.test(value)) score += 1;
+    if (/[^A-Za-z0-9]/.test(value)) score += 1;
 
-    passwordStrength.hidden = false;
+    const level = Math.max(1, Math.min(3, score));
     passwordStrength.dataset.level = String(level);
-    if (passwordStrengthLabel) passwordStrengthLabel.textContent = label;
-    if (passwordStrengthSr) {
-      passwordStrengthSr.textContent = "Password strength: " + label + ".";
+    if (passwordStrengthText) {
+      passwordStrengthText.textContent = STRENGTH_LABELS[level];
     }
-    passwordStrengthRules.forEach((rule) => {
-      rule.classList.toggle("is-met", Boolean(checks[rule.dataset.rule]));
-    });
   };
 
   const validatePassword = () => {
@@ -838,15 +725,7 @@ document.addEventListener("DOMContentLoaded", () => {
           if (!input) return;
           input.type = "password";
           button.setAttribute("aria-pressed", "false");
-          button.setAttribute(
-            "aria-label",
-            "Show " +
-              (input === currentPassword
-                ? "current password"
-                : input === newPassword
-                  ? "new password"
-                  : "confirmed password")
-          );
+          button.setAttribute("aria-label", "Show password");
         });
         setAlert(
           passwordAlert,
@@ -871,24 +750,4 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
-
-  document.querySelectorAll("[data-reveal]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const input = document.getElementById(button.getAttribute("data-reveal"));
-      if (!input) return;
-      const isVisible = button.getAttribute("aria-pressed") === "true";
-      input.type = isVisible ? "password" : "text";
-      button.setAttribute("aria-pressed", String(!isVisible));
-      button.setAttribute(
-        "aria-label",
-        (isVisible ? "Show " : "Hide ") +
-          (input === currentPassword
-            ? "current password"
-            : input === newPassword
-              ? "new password"
-              : "confirmed password")
-      );
-      input.focus();
-    });
-  });
 });

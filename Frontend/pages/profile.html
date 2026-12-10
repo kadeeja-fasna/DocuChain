@@ -15,554 +15,401 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="../css/components.css" />
-  <link rel="stylesheet" href="../css/dashboard.css" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/auth.css" />
   <link rel="stylesheet" href="../css/profile.css" />
 </head>
-<body class="dashboard-page profile-page">
-  <div class="dash-shell">
-    <!-- Sidebar -->
-    <aside class="dash-sidebar" id="dashSidebar" aria-label="Dashboard navigation">
-      <div class="dash-sidebar-head">
-        <a href="../index.html" class="dash-brand" aria-label="DocuChain home">
-          <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-            <path d="M20 3L34.7 11.5V28.5L20 37L5.3 28.5V11.5L20 3Z" stroke="#5eb8ff" stroke-width="2.6" stroke-linejoin="round"/>
-            <path d="M20 10L28.5 14.9V24.7L20 29.6L11.5 24.7V14.9L20 10Z" stroke="#5eb8ff" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M11.5 14.9L20 19.8L28.5 14.9M20 19.8V29.6" stroke="#5eb8ff" stroke-width="2" stroke-linejoin="round"/>
-          </svg>
-          <span>DocuChain</span>
-        </a>
+<body class="auth-page profile-page">
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="../index.html" class="brand" aria-label="DocuChain Home">
+        <svg class="brand-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M20 3L34.7 11.5V28.5L20 37L5.3 28.5V11.5L20 3Z" stroke="#0A6CFF" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M20 10L28.5 14.9V24.7L20 29.6L11.5 24.7V14.9L20 10Z" stroke="#0A6CFF" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M11.5 14.9L20 19.8L28.5 14.9M20 19.8V29.6" stroke="#0A6CFF" stroke-width="2.2" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-text">DocuChain</span>
+      </a>
 
-        <button class="dash-close" id="dashClose" type="button" aria-label="Close navigation">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-        </button>
-      </div>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
 
-      <nav class="dash-nav" aria-label="Workspace">
-        <p class="dash-nav-label">Workspace</p>
-        <a href="dashboard.html" class="dash-nav-link">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <rect x="3.5" y="3.5" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.8"/>
-            <rect x="13.5" y="3.5" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.8"/>
-            <rect x="3.5" y="13.5" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.8"/>
-            <rect x="13.5" y="13.5" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.8"/>
-          </svg>
-          <span>Dashboard</span>
-        </a>
-        <a href="verify.html" class="dash-nav-link">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 3L20 6.4V11.5C20 16.8 16.7 20.6 12 22C7.3 20.6 4 16.8 4 11.5V6.4L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-            <path d="M8.8 11.8L11 14L15.4 9.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <span>Verify a document</span>
-        </a>
-        <a href="upload.html" class="dash-nav-link">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 15V4M12 4L8 8M12 4L16 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M4 15.5V19a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-          <span>Upload document</span>
-        </a>
-        <a href="my-documents.html" class="dash-nav-link">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-            <path d="M14 3v5h5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-          </svg>
-          <span>My documents</span>
-        </a>
+      <nav class="nav-menu" id="navMenu" aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="../index.html" class="nav-link">Home</a></li>
+          <li><a href="about.html" class="nav-link">About</a></li>
+          <li><a href="../index.html#features" class="nav-link">Features</a></li>
+          <li><a href="contact.html" class="nav-link">Contact</a></li>
+        </ul>
 
-        <p class="dash-nav-label">Insights</p>
-        <a href="verification-history.html" class="dash-nav-link">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4.5V9H8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M12 7.5V12l3 1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <span>Verification history</span>
-        </a>
-        <a href="reports.html" class="dash-nav-link">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M4 20V11M10 20V4M16 20v-6M22 20H2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-          <span>Reports</span>
-        </a>
-
-        <p class="dash-nav-label">Account</p>
-        <a href="profile.html" class="dash-nav-link is-active" aria-current="page">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.8"/>
-            <path d="M4.7 20a7.3 7.3 0 0 1 14.6 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-          <span>Profile</span>
-        </a>
+        <div class="nav-actions">
+          <a href="dashboard.html" class="btn btn-primary btn-sm">Dashboard</a>
+          <a href="login.html" class="profile-signout" id="dashSignOut">Sign out</a>
+        </div>
       </nav>
+    </div>
+  </header>
 
-      <div class="dash-sidebar-foot">
-        <div class="dash-support">
-          <p class="dash-support-title">Need help?</p>
-          <p class="dash-support-text">Reach the DocuChain team about verification or your account.</p>
-          <a href="contact.html" class="dash-support-link">
-            Contact support
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </a>
-        </div>
-        <a href="../index.html" class="dash-site-link">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M4 10.5L12 4l8 6.5V20h-5v-6H9v6H4V10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-          </svg>
-          <span>Back to website</span>
-        </a>
-      </div>
-    </aside>
+  <main class="auth-shell">
+    <canvas id="authCanvas" class="auth-canvas" aria-hidden="true"></canvas>
 
-    <div class="dash-backdrop" id="dashBackdrop"></div>
+    <section class="auth-panel profile-panel">
+      <div class="auth-card profile-card">
+        <header class="profile-card-head">
+          <h2>Profile settings</h2>
+          <p class="profile-card-sub">
+            Signed in as <strong id="dashUserName">My account</strong>. Update your
+            photo and account details below.
+          </p>
+        </header>
 
-    <div class="dash-main">
-      <!-- Top bar -->
-      <header class="dash-topbar">
-        <button class="dash-menu" id="dashMenu" type="button" aria-label="Open navigation" aria-controls="dashSidebar" aria-expanded="false">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-        </button>
-
-        <p class="dash-crumb" aria-label="You are here">
-          <span>Workspace</span>
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <strong>Profile settings</strong>
-        </p>
-
-        <span class="dash-topbar-spacer"></span>
-
-        <span class="dash-demo" id="dashDemoBadge" title="Showing built-in sample data until the backend is connected" hidden>
-          Demo data
-        </span>
-
-        <div class="dash-user">
-          <button class="dash-user-btn" id="dashUserBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="dashUserMenu">
-            <span class="dash-avatar" id="dashUserAvatar" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.8"/>
-                <path d="M4.7 20a7.3 7.3 0 0 1 14.6 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-              </svg>
-            </span>
-            <span class="dash-user-meta">
-              <strong id="dashUserName">My account</strong>
-              <span id="dashUserWorkspace">Personal workspace</span>
-            </span>
-            <span class="visually-hidden">Open account menu</span>
-            <svg class="dash-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </button>
-
-          <div class="dash-dropdown dash-user-menu" id="dashUserMenu" hidden>
-            <a class="dash-dropdown-item" href="profile.html">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.8"/><path d="M4.7 20a7.3 7.3 0 0 1 14.6 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-              Your profile
-            </a>
-            <a class="dash-dropdown-item" href="dashboard.html">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8" stroke="currentColor" stroke-width="1.8"/></svg>
-              Go to dashboard
-            </a>
-            <a class="dash-dropdown-item" href="../index.html">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20h-5v-6H9v6H4V10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-              Back to website
-            </a>
-            <div class="dash-dropdown-divider" role="separator"></div>
-            <!-- Sign-out is handled by js/profile.js (POST /api/auth/logout). -->
-            <a class="dash-dropdown-item is-danger" id="dashSignOut" href="login.html">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 4h3.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10 8l-4 4 4 4M6 12h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Sign out
-            </a>
-          </div>
-        </div>
-      </header>
-
-      <main class="dash-content" id="main">
-        <section class="profile-head">
-          <div>
-            <p class="profile-eyebrow">Account settings</p>
-            <h1>Profile settings</h1>
-            <p>
-              Manage the details on your account, choose which updates reach
-              you, and keep your sign-in secure.
-            </p>
-          </div>
-          <a href="dashboard.html" class="btn btn-outline profile-back">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M19 12H5M11 6l-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            Back to dashboard
-          </a>
-        </section>
-
-        <div class="profile-layout">
-          <div class="profile-main">
-            <!-- Personal information -->
-            <section class="dash-panel profile-panel" aria-labelledby="profileDetailsTitle">
-              <div class="dash-panel-head profile-panel-head">
-                <div>
-                  <h2 id="profileDetailsTitle">Personal information</h2>
-                  <p class="profile-panel-sub">This is how you appear across DocuChain.</p>
-                </div>
-                <span class="profile-save-state" id="profileSaveState" role="status" aria-live="polite"></span>
+        <!-- Personal information -->
+        <form class="auth-form profile-form" id="profileForm" novalidate>
+          <div class="profile-identity">
+            <div class="profile-avatar-wrap">
+              <span class="profile-avatar" id="profileAvatar" aria-hidden="true">MA</span>
+              <button
+                type="button"
+                class="profile-avatar-camera"
+                id="avatarCameraBtn"
+                aria-label="Upload profile photo"
+                title="Upload profile photo"
+                aria-describedby="avatarHint avatarState"
+              >
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4.5 7.5h2.2l1.3-2h8l1.3 2h2.2A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5V9a1.5 1.5 0 0 1 1.5-1.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                  <circle cx="12" cy="13" r="3.2" stroke="currentColor" stroke-width="1.7"/>
+                </svg>
+              </button>
+            </div>
+            <div class="profile-identity-copy">
+              <strong>Profile photo</strong>
+              <p id="avatarHint">JPG, PNG or WebP, up to 2 MB.</p>
+              <div class="profile-avatar-actions">
+                <button type="button" class="profile-text-btn" id="avatarUploadBtn">
+                  Add photo
+                </button>
+                <button type="button" class="profile-text-btn profile-text-btn-danger" id="avatarRemoveBtn" hidden>
+                  Remove
+                </button>
+                <input id="avatarInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
               </div>
+              <p class="profile-avatar-state" id="avatarState" role="status" aria-live="polite"></p>
+            </div>
+          </div>
 
-              <form class="profile-form" id="profileForm" novalidate>
-                <div class="profile-identity">
-                  <div class="profile-avatar-wrap">
-                    <span class="profile-avatar profile-avatar-lg" id="profileAvatar" aria-hidden="true">MA</span>
-                    <button
-                      type="button"
-                      class="profile-avatar-camera"
-                      id="avatarCameraBtn"
-                      aria-label="Upload profile photo"
-                      title="Upload profile photo"
-                      aria-describedby="avatarHint avatarState"
-                    >
-                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path d="M4.5 7.5h2.2l1.3-2h8l1.3 2h2.2A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5V9a1.5 1.5 0 0 1 1.5-1.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-                        <circle cx="12" cy="13" r="3.2" stroke="currentColor" stroke-width="1.7"/>
-                      </svg>
-                    </button>
-                  </div>
-                  <div class="profile-identity-copy">
-                    <strong>Profile photo</strong>
-                    <p id="avatarHint">Add a photo so people recognise you. JPG, PNG or WebP, up to 2 MB.</p>
-                    <div class="profile-avatar-actions">
-                      <button
-                        type="button"
-                        class="btn btn-outline profile-avatar-btn"
-                        id="avatarUploadBtn"
-                        aria-describedby="avatarHint avatarState"
-                      >
-                        Add photo
-                      </button>
-                      <button
-                        type="button"
-                        class="btn profile-btn-quiet profile-avatar-btn"
-                        id="avatarRemoveBtn"
-                        hidden
-                      >
-                        Remove
-                      </button>
-                      <input
-                        id="avatarInput"
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp"
-                        hidden
-                      />
-                    </div>
-                    <p class="profile-avatar-state" id="avatarState" role="status" aria-live="polite"></p>
-                  </div>
-                </div>
+          <div class="profile-alert" id="profileAlert" role="alert" hidden></div>
 
-                <div class="profile-alert" id="profileAlert" role="alert" hidden></div>
-
-                <div class="profile-fields">
-                  <div class="profile-field" data-field="name">
-                    <label for="profileName">Full name</label>
-                    <input
-                      id="profileName"
-                      name="name"
-                      type="text"
-                      autocomplete="name"
-                      maxlength="80"
-                      placeholder="Your full name"
-                      required
-                    />
-                    <p class="profile-field-error" id="profileNameError" hidden></p>
-                  </div>
-
-                  <div class="profile-field" data-field="email">
-                    <label for="profileEmail">Email address</label>
-                    <input
-                      id="profileEmail"
-                      name="email"
-                      type="email"
-                      autocomplete="email"
-                      maxlength="160"
-                      placeholder="you@example.com"
-                      aria-describedby="profileEmailHint"
-                      required
-                    />
-                    <p class="profile-field-hint" id="profileEmailHint">Used for sign-in and verification updates.</p>
-                    <p class="profile-field-error" id="profileEmailError" hidden></p>
-                  </div>
-
-                  <div class="profile-field" data-field="role">
-                    <label for="profileRole">Role <span>Optional</span></label>
-                    <input
-                      id="profileRole"
-                      name="role"
-                      type="text"
-                      autocomplete="organization-title"
-                      maxlength="80"
-                      placeholder="e.g. Document owner"
-                    />
-                  </div>
-
-                  <div class="profile-field" data-field="phone">
-                    <label for="profilePhone">Phone number <span>Optional</span></label>
-                    <input
-                      id="profilePhone"
-                      name="phone"
-                      type="tel"
-                      autocomplete="tel"
-                      maxlength="30"
-                      placeholder="+91 00000 00000"
-                    />
-                    <p class="profile-field-error" id="profilePhoneError" hidden></p>
-                  </div>
-
-                  <div class="profile-field profile-field-wide" data-field="location">
-                    <label for="profileLocation">Location <span>Optional</span></label>
-                    <input
-                      id="profileLocation"
-                      name="location"
-                      type="text"
-                      autocomplete="address-level2"
-                      maxlength="80"
-                      placeholder="City, country"
-                    />
-                  </div>
-                </div>
-
-                <div class="profile-workspace">
-                  <span class="profile-workspace-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none">
-                      <rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.8"/>
-                      <path d="M3.5 9.5h17M8 4.5v-2M16 4.5v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                    </svg>
-                  </span>
-                  <div>
-                    <p class="profile-workspace-label">Workspace</p>
-                    <p class="profile-workspace-value" id="profileWorkspace">Personal workspace</p>
-                  </div>
-                  <span class="profile-workspace-note">Contact support to change</span>
-                </div>
-
-                <div class="profile-actions">
-                  <button type="reset" class="btn profile-btn-quiet" id="profileReset">Cancel</button>
-                  <button type="submit" class="btn btn-primary profile-btn" id="profileSubmit">
-                    <span id="profileSubmitLabel">Save changes</span>
-                  </button>
-                </div>
-              </form>
-            </section>
-
-            <!-- Password -->
-            <section class="dash-panel profile-panel" aria-labelledby="profileSecurityTitle">
-              <div class="dash-panel-head profile-panel-head">
-                <div>
-                  <h2 id="profileSecurityTitle">Password &amp; security</h2>
-                  <p class="profile-panel-sub">Use a strong password you don&rsquo;t reuse elsewhere.</p>
-                </div>
-              </div>
-
-              <form class="profile-form" id="passwordForm" novalidate>
-                <div class="profile-alert" id="passwordAlert" role="alert" hidden></div>
-
-                <div class="profile-fields profile-password-fields">
-                  <div class="profile-field profile-field-wide" data-field="currentPassword">
-                    <label for="currentPassword">Current password</label>
-                    <div class="profile-input-wrap">
-                      <input
-                        id="currentPassword"
-                        name="currentPassword"
-                        type="password"
-                        autocomplete="current-password"
-                        placeholder="Enter your current password"
-                        required
-                      />
-                      <button class="profile-reveal" type="button" data-reveal="currentPassword" aria-label="Show current password" aria-pressed="false">
-                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                          <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-                          <circle cx="12" cy="12" r="2.8" stroke="currentColor" stroke-width="1.7"/>
-                        </svg>
-                      </button>
-                    </div>
-                    <p class="profile-field-error" id="currentPasswordError" hidden></p>
-                  </div>
-
-                  <div class="profile-field" data-field="newPassword">
-                    <label for="newPassword">New password</label>
-                    <div class="profile-input-wrap">
-                      <input
-                        id="newPassword"
-                        name="newPassword"
-                        type="password"
-                        autocomplete="new-password"
-                        placeholder="At least 8 characters"
-                        minlength="8"
-                        required
-                      />
-                      <button class="profile-reveal" type="button" data-reveal="newPassword" aria-label="Show new password" aria-pressed="false">
-                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                          <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-                          <circle cx="12" cy="12" r="2.8" stroke="currentColor" stroke-width="1.7"/>
-                        </svg>
-                      </button>
-                    </div>
-                    <p class="profile-help">Use 8 or more characters. Mixing cases, numbers and symbols makes it stronger.</p>
-                    <div class="profile-strength" id="passwordStrength" data-level="0" hidden>
-                      <div class="profile-strength-head">
-                        <span>Password strength</span>
-                        <strong id="passwordStrengthLabel" aria-hidden="true">Weak</strong>
-                        <span class="visually-hidden" id="passwordStrengthSr" role="status" aria-live="polite"></span>
-                      </div>
-                      <div class="profile-strength-bar" aria-hidden="true">
-                        <span class="profile-strength-fill"></span>
-                      </div>
-                      <ul class="profile-strength-rules">
-                        <li data-rule="length">8+ characters</li>
-                        <li data-rule="case">Upper &amp; lowercase</li>
-                        <li data-rule="number">A number</li>
-                        <li data-rule="symbol">A symbol</li>
-                      </ul>
-                    </div>
-                    <p class="profile-field-error" id="newPasswordError" hidden></p>
-                  </div>
-
-                  <div class="profile-field" data-field="confirmPassword">
-                    <label for="confirmPassword">Confirm new password</label>
-                    <div class="profile-input-wrap">
-                      <input
-                        id="confirmPassword"
-                        name="confirmPassword"
-                        type="password"
-                        autocomplete="new-password"
-                        placeholder="Repeat the new password"
-                        minlength="8"
-                        required
-                      />
-                      <button class="profile-reveal" type="button" data-reveal="confirmPassword" aria-label="Show confirmed password" aria-pressed="false">
-                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                          <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-                          <circle cx="12" cy="12" r="2.8" stroke="currentColor" stroke-width="1.7"/>
-                        </svg>
-                      </button>
-                    </div>
-                    <p class="profile-field-error" id="confirmPasswordError" hidden></p>
-                  </div>
-                </div>
-
-                <p class="profile-security-note">
-                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M12 3L20 6.4V11.5C20 16.8 16.7 20.6 12 22C7.3 20.6 4 16.8 4 11.5V6.4L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                    <path d="M8.8 11.8L11 14L15.4 9.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <div class="profile-fields">
+            <div class="profile-field auth-field" data-field="name">
+              <label for="profileName">Full name</label>
+              <div class="auth-input-wrap">
+                <input
+                  id="profileName"
+                  name="name"
+                  type="text"
+                  autocomplete="name"
+                  maxlength="80"
+                  placeholder="Alex Morgan"
+                  required
+                />
+                <span class="auth-input-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="8.5" r="3.7" stroke="currentColor" stroke-width="1.7"/>
+                    <path d="M4.8 20C5.4 16.7 8.3 14.6 12 14.6C15.7 14.6 18.6 16.7 19.2 20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
                   </svg>
-                  DocuChain will never ask for your password by email or phone.
-                </p>
+                </span>
+              </div>
+              <p class="profile-field-error auth-error" id="profileNameError" role="alert" hidden></p>
+            </div>
 
-                <div class="profile-actions">
-                  <button type="submit" class="btn btn-primary profile-btn" id="passwordSubmit">
-                    <span id="passwordSubmitLabel">Update password</span>
-                  </button>
-                </div>
-              </form>
-            </section>
+            <div class="profile-field auth-field" data-field="email">
+              <label for="profileEmail">Email address</label>
+              <div class="auth-input-wrap">
+                <input
+                  id="profileEmail"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  inputmode="email"
+                  spellcheck="false"
+                  maxlength="160"
+                  placeholder="you@example.com"
+                  required
+                />
+                <span class="auth-input-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.7"/>
+                    <path d="M4 7.5L11.3 12.5C11.7 12.8 12.3 12.8 12.7 12.5L20 7.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                  </svg>
+                </span>
+              </div>
+              <p class="profile-field-error auth-error" id="profileEmailError" role="alert" hidden></p>
+            </div>
+
+            <div class="profile-field auth-field" data-field="role">
+              <label for="profileRole">Role <span class="profile-optional">Optional</span></label>
+              <div class="auth-input-wrap">
+                <input
+                  id="profileRole"
+                  name="role"
+                  type="text"
+                  autocomplete="organization-title"
+                  maxlength="80"
+                  placeholder="Document owner"
+                />
+                <span class="auth-input-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <rect x="3.5" y="7.5" width="17" height="12" rx="2.2" stroke="currentColor" stroke-width="1.7"/>
+                    <path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 12h17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                  </svg>
+                </span>
+              </div>
+            </div>
+
+            <div class="profile-field auth-field" data-field="phone">
+              <label for="profilePhone">Phone number <span class="profile-optional">Optional</span></label>
+              <div class="auth-input-wrap">
+                <input
+                  id="profilePhone"
+                  name="phone"
+                  type="tel"
+                  autocomplete="tel"
+                  maxlength="30"
+                  placeholder="+91 98765 43210"
+                />
+                <span class="auth-input-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M7 3.8h2.3l1.3 3.6-1.7 1.4a13.5 13.5 0 0 0 5.3 5.3l1.4-1.7 3.6 1.3V16a2 2 0 0 1-2 2A13.5 13.5 0 0 1 5 5.8a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </div>
+              <p class="profile-field-error auth-error" id="profilePhoneError" role="alert" hidden></p>
+            </div>
+
+            <div class="profile-field auth-field" data-field="location">
+              <label for="profileLocation">Location <span class="profile-optional">Optional</span></label>
+              <div class="auth-input-wrap">
+                <input
+                  id="profileLocation"
+                  name="location"
+                  type="text"
+                  autocomplete="address-level2"
+                  maxlength="80"
+                  placeholder="Calicut, Kerala"
+                />
+                <span class="auth-input-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                    <circle cx="12" cy="10" r="2.6" stroke="currentColor" stroke-width="1.7"/>
+                  </svg>
+                </span>
+              </div>
+            </div>
           </div>
 
-          <aside class="profile-side" aria-label="Account summary and preferences">
-            <!-- Account summary -->
-            <section class="dash-panel profile-summary" aria-labelledby="profileSummaryTitle">
-              <h2 class="visually-hidden" id="profileSummaryTitle">Account summary</h2>
-              <span class="profile-avatar profile-avatar-xl" id="profileSummaryAvatar" aria-hidden="true">MA</span>
-              <p class="profile-summary-name" id="profileSummaryName">My account</p>
-              <p class="profile-summary-email" id="profileSummaryEmail">No email on file</p>
-              <span class="profile-summary-badge">
-                <span class="profile-summary-dot" aria-hidden="true"></span>
-                <span id="profileSummaryWorkspace">Personal workspace</span>
-              </span>
-              <dl class="profile-summary-meta">
-                <div id="profileSummaryJoinedRow" hidden>
-                  <dt>Member since</dt>
-                  <dd id="profileSummaryJoined"></dd>
-                </div>
-                <div>
-                  <dt>Role</dt>
-                  <dd id="profileSummaryRole">Not set</dd>
-                </div>
-              </dl>
-            </section>
+          <div class="profile-actions">
+            <p class="profile-save-state" id="profileSaveState" role="status" aria-live="polite"></p>
+            <button type="submit" class="auth-submit profile-submit" id="profileSubmit">
+              <span id="profileSubmitLabel">Save changes</span>
+            </button>
+            <button type="button" class="profile-cancel" id="profileReset">Cancel</button>
+          </div>
+        </form>
 
-            <!-- Notification preferences -->
-            <section class="dash-panel profile-panel profile-prefs" aria-labelledby="profilePrefsTitle">
-              <div class="dash-panel-head profile-panel-head">
-                <div>
-                  <h2 id="profilePrefsTitle">Notifications</h2>
-                  <p class="profile-panel-sub">Choose what lands in your inbox.</p>
-                </div>
-              </div>
+        <!-- Notifications -->
+        <section class="profile-section" aria-labelledby="profilePrefsTitle">
+          <h3 id="profilePrefsTitle">Notifications</h3>
+          <p class="profile-section-sub">Choose the emails you want to receive.</p>
 
-              <form class="profile-pref-form" id="preferencesForm">
-                <div class="profile-alert" id="preferencesAlert" role="alert" hidden></div>
+          <form class="profile-pref-form" id="preferencesForm">
+            <div class="profile-alert" id="preferencesAlert" role="alert" hidden></div>
 
-                <label class="profile-switch">
-                  <span class="profile-switch-copy">
-                    <span class="profile-switch-title">Verification results</span>
-                    <span class="profile-switch-text">When a document is verified, rejected or needs review.</span>
-                  </span>
-                  <input type="checkbox" name="verification" id="prefVerification" />
-                  <span class="profile-switch-track" aria-hidden="true"><span class="profile-switch-thumb"></span></span>
-                </label>
-
-                <label class="profile-switch">
-                  <span class="profile-switch-copy">
-                    <span class="profile-switch-title">Shared document activity</span>
-                    <span class="profile-switch-text">When someone opens a link you shared.</span>
-                  </span>
-                  <input type="checkbox" name="activity" id="prefActivity" />
-                  <span class="profile-switch-track" aria-hidden="true"><span class="profile-switch-thumb"></span></span>
-                </label>
-
-                <label class="profile-switch">
-                  <span class="profile-switch-copy">
-                    <span class="profile-switch-title">Product updates</span>
-                    <span class="profile-switch-text">Occasional news about new DocuChain features.</span>
-                  </span>
-                  <input type="checkbox" name="product" id="prefProduct" />
-                  <span class="profile-switch-track" aria-hidden="true"><span class="profile-switch-thumb"></span></span>
-                </label>
-
-                <div class="profile-pref-actions">
-                  <span class="profile-save-state" id="preferencesState" role="status" aria-live="polite"></span>
-                  <button type="submit" class="btn btn-primary profile-btn profile-btn-sm" id="preferencesSubmit" disabled>
-                    Save preferences
-                  </button>
-                </div>
-              </form>
-            </section>
-
-            <section class="profile-tip">
-              <span class="profile-tip-icon" aria-hidden="true">
+            <label class="profile-check">
+              <input type="checkbox" name="verification" id="prefVerification" />
+              <span class="auth-check-box" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none">
-                  <path d="M12 3L20 6.4V11.5C20 16.8 16.7 20.6 12 22C7.3 20.6 4 16.8 4 11.5V6.4L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                  <path d="M12 8.5v4M12 15.5v.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M4.5 12.5L9.5 17.5L19.5 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </span>
-              <div>
-                <p class="profile-tip-title">Your documents stay private</p>
-                <p class="profile-tip-text">
-                  Your name and email are only shown to people you share a
-                  document with.
-                </p>
+              <span class="profile-check-copy">
+                <strong>Verification results</strong>
+                <span>When a document is verified, rejected or needs review.</span>
+              </span>
+            </label>
+
+            <label class="profile-check">
+              <input type="checkbox" name="activity" id="prefActivity" />
+              <span class="auth-check-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4.5 12.5L9.5 17.5L19.5 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="profile-check-copy">
+                <strong>Shared document activity</strong>
+                <span>When someone opens a link you shared.</span>
+              </span>
+            </label>
+
+            <label class="profile-check">
+              <input type="checkbox" name="product" id="prefProduct" />
+              <span class="auth-check-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4.5 12.5L9.5 17.5L19.5 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="profile-check-copy">
+                <strong>Product updates</strong>
+                <span>Occasional news about new DocuChain features.</span>
+              </span>
+            </label>
+
+            <div class="profile-actions">
+              <span class="profile-save-state" id="preferencesState" role="status" aria-live="polite"></span>
+              <button type="submit" class="auth-submit profile-submit profile-submit-sm" id="preferencesSubmit" disabled>
+                Save preferences
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Password -->
+        <section class="profile-section" aria-labelledby="profileSecurityTitle">
+          <h3 id="profileSecurityTitle">Password &amp; security</h3>
+          <p class="profile-section-sub">Use a strong password you don&rsquo;t reuse elsewhere.</p>
+
+          <form class="profile-password-form" id="passwordForm" novalidate>
+            <div class="profile-alert" id="passwordAlert" role="alert" hidden></div>
+
+            <div class="profile-fields">
+              <div class="profile-field auth-field" data-field="currentPassword">
+                <label for="currentPassword">Current password</label>
+                <div class="auth-input-wrap">
+                  <input
+                    id="currentPassword"
+                    name="currentPassword"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                  />
+                  <span class="auth-input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <rect x="4.5" y="10" width="15" height="10" rx="2.5" stroke="currentColor" stroke-width="1.7"/>
+                      <path d="M8 10V7.5C8 5.3 9.8 3.5 12 3.5C14.2 3.5 16 5.3 16 7.5V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    </svg>
+                  </span>
+                  <button class="auth-toggle" type="button" data-reveal="currentPassword" aria-label="Show password" aria-pressed="false">
+                    <svg class="icon-eye" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M2.5 12S6 5.5 12 5.5S21.5 12 21.5 12S18 18.5 12 18.5S2.5 12 2.5 12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                      <circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.7"/>
+                    </svg>
+                    <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M3 3L21 21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                      <path d="M10.6 5.8C11 5.6 11.5 5.5 12 5.5C18 5.5 21.5 12 21.5 12C20.8 13.3 19.9 14.4 18.9 15.3M6.6 7.1C4.2 8.8 2.5 12 2.5 12C3.9 14.7 7 18.5 12 18.5C13.6 18.5 15 18.1 16.2 17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M9.9 9.9C9.5 10.4 9.3 11 9.3 11.7C9.3 13.2 10.5 14.4 12 14.4C12.7 14.4 13.3 14.2 13.8 13.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                </div>
+                <p class="profile-field-error auth-error" id="currentPasswordError" role="alert" hidden></p>
               </div>
-            </section>
-          </aside>
-        </div>
-      </main>
-    </div>
-  </div>
+
+              <div class="profile-field auth-field" data-field="newPassword">
+                <label for="newPassword">New password</label>
+                <div class="auth-input-wrap">
+                  <input
+                    id="newPassword"
+                    name="newPassword"
+                    type="password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required
+                    aria-describedby="passwordStrengthText newPasswordError"
+                  />
+                  <span class="auth-input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <rect x="4.5" y="10" width="15" height="10" rx="2.5" stroke="currentColor" stroke-width="1.7"/>
+                      <path d="M8 10V7.5C8 5.3 9.8 3.5 12 3.5C14.2 3.5 16 5.3 16 7.5V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    </svg>
+                  </span>
+                  <button class="auth-toggle" type="button" data-reveal="newPassword" aria-label="Show password" aria-pressed="false">
+                    <svg class="icon-eye" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M2.5 12S6 5.5 12 5.5S21.5 12 21.5 12S18 18.5 12 18.5S2.5 12 2.5 12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                      <circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.7"/>
+                    </svg>
+                    <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M3 3L21 21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                      <path d="M10.6 5.8C11 5.6 11.5 5.5 12 5.5C18 5.5 21.5 12 21.5 12C20.8 13.3 19.9 14.4 18.9 15.3M6.6 7.1C4.2 8.8 2.5 12 2.5 12C3.9 14.7 7 18.5 12 18.5C13.6 18.5 15 18.1 16.2 17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M9.9 9.9C9.5 10.4 9.3 11 9.3 11.7C9.3 13.2 10.5 14.4 12 14.4C12.7 14.4 13.3 14.2 13.8 13.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="auth-strength" id="passwordStrength" data-level="0">
+                  <div class="auth-strength-bars" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <p class="auth-strength-text" id="passwordStrengthText" aria-live="polite">
+                    Use 8+ characters with a number and a symbol.
+                  </p>
+                </div>
+                <p class="profile-field-error auth-error" id="newPasswordError" role="alert" hidden></p>
+              </div>
+
+              <div class="profile-field auth-field" data-field="confirmPassword">
+                <label for="confirmPassword">Confirm new password</label>
+                <div class="auth-input-wrap">
+                  <input
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    type="password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required
+                  />
+                  <span class="auth-input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <path d="M12 3L20 6.4V11.5C20 16.8 16.7 20.6 12 22C7.3 20.6 4 16.8 4 11.5V6.4L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                      <path d="M8.8 11.8L11 14L15.4 9.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                  <button class="auth-toggle" type="button" data-reveal="confirmPassword" aria-label="Show password" aria-pressed="false">
+                    <svg class="icon-eye" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M2.5 12S6 5.5 12 5.5S21.5 12 21.5 12S18 18.5 12 18.5S2.5 12 2.5 12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                      <circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.7"/>
+                    </svg>
+                    <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M3 3L21 21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                      <path d="M10.6 5.8C11 5.6 11.5 5.5 12 5.5C18 5.5 21.5 12 21.5 12C20.8 13.3 19.9 14.4 18.9 15.3M6.6 7.1C4.2 8.8 2.5 12 2.5 12C3.9 14.7 7 18.5 12 18.5C13.6 18.5 15 18.1 16.2 17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M9.9 9.9C9.5 10.4 9.3 11 9.3 11.7C9.3 13.2 10.5 14.4 12 14.4C12.7 14.4 13.3 14.2 13.8 13.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                </div>
+                <p class="profile-field-error auth-error" id="confirmPasswordError" role="alert" hidden></p>
+              </div>
+            </div>
+
+            <div class="profile-actions">
+              <button type="submit" class="auth-submit profile-submit" id="passwordSubmit">
+                <span id="passwordSubmitLabel">Update password</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <p class="auth-alt profile-alt">
+          <a href="dashboard.html" class="auth-link">Back to dashboard</a>
+        </p>
+      </div>
+    </section>
+  </main>
 
   <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/profile.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/auth.js"></script>
 </body>
 </html>

@@ -300,7 +300,7 @@ body.dash-nav-open {
   gap: 7px;
   font-size: 0.82rem;
   font-weight: 600;
-  color: #8b9ab4;
+  color: #5b6b83;
   white-space: nowrap;
 }
 
@@ -448,9 +448,21 @@ body.dash-nav-open {
   width: 36px;
   height: 36px;
   border-radius: 10px;
+  overflow: hidden;
   background: linear-gradient(135deg, #0a74ff, #0a3d9c);
   color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
   box-shadow: 0 6px 14px rgba(10, 116, 255, 0.25);
+}
+
+.dash-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
 }
 
 .dash-avatar svg {
@@ -473,7 +485,7 @@ body.dash-nav-open {
 
 .dash-user-meta span {
   font-size: 0.7rem;
-  color: #8493ab;
+  color: #5b6b83;
 }
 
 .dash-chevron {

@@ -1,9 +1,10 @@
 # Dashboard, upload, verify & documents — backend integration
 
 The dashboard (`pages/dashboard.html`), upload page (`pages/upload.html`),
-verify page (`pages/verify.html`) and document library
-(`pages/my-documents.html`) are data-driven. They talk to the backend only
-through `js/api.js`, configured by `js/config.js`.
+verify page (`pages/verify.html`), document library
+(`pages/my-documents.html`) and profile settings (`pages/profile.html`) are
+data-driven. They talk to the backend only through `js/api.js`, configured by
+`js/config.js`.
 
 ## Going live
 
@@ -37,8 +38,73 @@ The dashboard calls `GET /api/me` first:
 ### `GET /api/me`
 
 ```json
-{ "name": "Asha K", "email": "asha@example.com", "workspace": "Personal" }
+{
+  "name": "Asha K",
+  "email": "asha@example.com",
+  "workspace": "Personal",
+  "role": "Document owner",
+  "phone": "+91 98765 43210",
+  "location": "Calicut, Kerala",
+  "joined_at": "2026-01-14",
+  "avatar_url": "https://cdn.example.com/avatars/asha.jpg",
+  "notifications": {
+    "verification": true,
+    "activity": true,
+    "product": false
+  }
+}
 ```
+
+Only `name`, `email` and `workspace` are required. The profile page treats
+`role`, `phone`, `location`, `joined_at`, `avatar_url` and `notifications` as
+optional and hides or defaults anything that is missing.
+
+### `PATCH /api/me`
+
+Updates the signed-in user's profile. Send only the fields that changed:
+
+```json
+{
+  "name": "Asha K",
+  "email": "asha@example.com",
+  "role": "Document owner",
+  "phone": "+91 98765 43210",
+  "location": "Calicut, Kerala"
+}
+```
+
+Notification preferences use the same endpoint:
+
+```json
+{ "notifications": { "verification": true, "activity": false, "product": false } }
+```
+
+Return the updated user object in the same shape as `GET /api/me`. The
+frontend then refreshes the topbar and account summary. Apply the same CSRF
+rule as the other write endpoints.
+
+### `POST /api/me/avatar`
+
+`multipart/form-data` with one field, `avatar`, containing a JPG, PNG or WebP
+image. The browser accepts up to 2 MB, downsizes the photo to fit 512&times;512
+and re-encodes it as JPEG before sending it. Validate the real content type and
+size on the server as well. Return the updated user object (including
+`avatar_url`) or `{ "avatar_url": "..." }`.
+
+### `DELETE /api/me/avatar`
+
+Removes the signed-in user's photo. Return the updated user object or `204`.
+Serve avatars through an authorized or signed URL, not a raw storage path.
+
+### `POST /api/auth/password`
+
+```json
+{ "current_password": "old-secret", "new_password": "new-secret" }
+```
+
+Return `204` on success. Return `400` when the current password is wrong or the
+new password fails the server's password rules. Never log either password, and
+rate-limit repeated attempts.
 
 ### `GET /api/documents?search=&status=&page=&page_size=`
 
@@ -188,7 +254,12 @@ Same shape as notifications. Shown in the "Verification activity" panel.
 - Every `/api/documents*` endpoint must filter by the authenticated user.
 - Return `401` (not an empty list) when there is no session.
 - Set the session cookie `HttpOnly`, `Secure` and `SameSite=Lax`.
-- Enable CSRF protection for `POST` endpoints (Django default).
+- Enable CSRF protection for `POST`, `PATCH` and `PUT` endpoints (Django default).
+- Profile updates must ignore any `workspace` or role change the user is not
+  allowed to make; validate `email` uniqueness and password strength server-side.
+- Never log request bodies for `POST /api/auth/password`.
+- Validate avatar uploads server-side (magic bytes, JPG/PNG/WebP only, max 2 MB)
+  and strip image metadata before storing.
 - Never expose storage paths — serve documents through an authorized view.
 - Share links should be signed/expiring, not guessable IDs.
 
@@ -200,5 +271,8 @@ Same shape as notifications. Shown in the "Verification activity" panel.
   dashboard during the demo session. They are never sent anywhere.
 - Demo verification matches the file name (or verification code) against a
   fixed sample list in `js/api.js`; any other file returns `not_found`.
+- Profile edits, notification preferences and the demo avatar are kept in
+  `sessionStorage` (`docuchain.mockUser`) during the demo. Password changes are
+  not simulated against a server.
 - The dashboard table keeps its own horizontal scroll on small screens. The
   document library turns each row into a stacked card below 700px instead.

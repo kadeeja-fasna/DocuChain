@@ -113,6 +113,7 @@ document.addEventListener("DOMContentLoaded", () => {
      ---------------------------------------------------------- */
   const userNameEl = document.getElementById("dashUserName");
   const userWorkspaceEl = document.getElementById("dashUserWorkspace");
+  const userAvatarEl = document.getElementById("dashUserAvatar");
 
   api
     .getCurrentUser()
@@ -121,6 +122,14 @@ document.addEventListener("DOMContentLoaded", () => {
       if (userNameEl && user.name) userNameEl.textContent = user.name;
       if (userWorkspaceEl && user.workspace) {
         userWorkspaceEl.textContent = user.workspace;
+      }
+      if (userAvatarEl && user.avatarUrl) {
+        userAvatarEl.textContent = "";
+        const image = document.createElement("img");
+        image.src = user.avatarUrl;
+        image.alt = "";
+        image.decoding = "async";
+        userAvatarEl.appendChild(image);
       }
     })
     .catch((error) => {

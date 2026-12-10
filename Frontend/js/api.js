@@ -7,7 +7,19 @@
 
    Expected API contract (JSON):
      GET  /api/me
-       -> { name, email, workspace }
+       -> { name, email, workspace, role?, phone?, location?,
+            joined_at?, notifications?, avatar_url? }
+     PATCH /api/me
+       body: { name?, email?, role?, phone?, location?, notifications? }
+       -> the updated user (same shape as GET /api/me)
+     POST /api/me/avatar   (multipart/form-data)
+       fields: avatar (image file)
+       -> the updated user (including avatar_url) or { avatar_url }
+     DELETE /api/me/avatar
+       -> the updated user or 204
+     POST /api/auth/password
+       body: { current_password, new_password }
+       -> 204
      GET  /api/documents?search=&status=&page=&page_size=
        -> { items: [Document], total, page, page_size }
        or a plain array of Document
@@ -65,8 +77,11 @@
   async function request(path, options) {
     const opts = options || {};
     const method = opts.method || "GET";
+    const hasForm = opts.formData instanceof FormData;
     const headers = { Accept: "application/json" };
-    if (opts.body !== undefined) headers["Content-Type"] = "application/json";
+    if (!hasForm && opts.body !== undefined) {
+      headers["Content-Type"] = "application/json";
+    }
 
     if (method !== "GET" && method !== "HEAD") {
       const token = csrfToken();
@@ -77,7 +92,11 @@
       method: method,
       credentials: "include",
       headers,
-      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+      body: hasForm
+        ? opts.formData
+        : opts.body !== undefined
+          ? JSON.stringify(opts.body)
+          : undefined,
     });
 
     if (response.status === 401 || response.status === 403) {
@@ -172,6 +191,40 @@
     };
   }
 
+  function normalizeUser(payload) {
+    const data = payload || {};
+    const prefs = data.notifications || data.notification_preferences || {};
+    const pref = function (value, fallback) {
+      return value == null ? fallback : Boolean(value);
+    };
+
+    return {
+      id: data.id != null ? data.id : (data.pk != null ? data.pk : null),
+      name: data.name || data.full_name || "My account",
+      email: data.email || "",
+      workspace: data.workspace || data.workspace_name || "Personal workspace",
+      role: data.role || data.job_title || "",
+      phone: data.phone || data.phone_number || "",
+      location: data.location || "",
+      joinedAt: data.joined_at || data.joinedAt || data.created_at || null,
+      avatarUrl: data.avatar_url || data.avatarUrl || data.photo_url || "",
+      notifications: {
+        verification: pref(
+          prefs.verification != null ? prefs.verification : prefs.verification_results,
+          true
+        ),
+        activity: pref(
+          prefs.activity != null ? prefs.activity : prefs.shared_activity,
+          true
+        ),
+        product: pref(
+          prefs.product != null ? prefs.product : prefs.product_updates,
+          false
+        ),
+      },
+    };
+  }
+
   function normalizeVerification(payload) {
     const data = payload || {};
     const status = String(data.status || "").toLowerCase();
@@ -203,6 +256,57 @@
      ---------------------------------------------------------- */
 
   const MOCK_UPLOAD_KEY = "docuchain.mockUploads";
+  const MOCK_USER_KEY = "docuchain.mockUser";
+
+  function defaultMockUser() {
+    return {
+      name: "My account",
+      email: "",
+      workspace: "Personal workspace",
+      role: "",
+      phone: "",
+      location: "",
+      joined_at: "",
+      avatar_url: "",
+      notifications: {
+        verification: true,
+        activity: true,
+        product: false,
+      },
+    };
+  }
+
+  function readMockUser() {
+    try {
+      const raw = window.sessionStorage.getItem(MOCK_USER_KEY);
+      const saved = raw ? JSON.parse(raw) : null;
+      return normalizeUser(Object.assign(defaultMockUser(), saved || {}));
+    } catch (error) {
+      return normalizeUser(defaultMockUser());
+    }
+  }
+
+  function writeMockUser(user) {
+    try {
+      window.sessionStorage.setItem(MOCK_USER_KEY, JSON.stringify(user));
+    } catch (error) {
+      /* Storage can be unavailable (private mode); edits then last only
+         until the page is reloaded. */
+    }
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise(function (resolve, reject) {
+      const reader = new FileReader();
+      reader.onload = function () {
+        resolve(String(reader.result || ""));
+      };
+      reader.onerror = function () {
+        reject(reader.error || new Error("Could not read the image."));
+      };
+      reader.readAsDataURL(file);
+    });
+  }
 
   function readMockUploads() {
     try {
@@ -502,15 +606,71 @@
      ---------------------------------------------------------- */
 
   async function getCurrentUser() {
-    if (config.useMockData) {
-      return { name: "My account", workspace: "Personal workspace", email: "" };
-    }
+    if (config.useMockData) return readMockUser();
     const data = await request("/me");
-    return {
-      name: (data && (data.name || data.full_name)) || "My account",
-      workspace: (data && (data.workspace || data.workspace_name)) || "Personal workspace",
-      email: (data && data.email) || "",
-    };
+    return normalizeUser(data);
+  }
+
+  async function updateCurrentUser(patch) {
+    const updates = patch || {};
+
+    if (config.useMockData) {
+      const current = readMockUser();
+      const next = normalizeUser(
+        Object.assign({}, current, updates, {
+          notifications: Object.assign(
+            {},
+            current.notifications,
+            updates.notifications || {}
+          ),
+        })
+      );
+      writeMockUser(next);
+      return next;
+    }
+
+    const data = await request("/me", { method: "PATCH", body: updates });
+    return normalizeUser(data);
+  }
+
+  async function updatePassword(payload) {
+    const body = payload || {};
+    if (config.useMockData) return;
+    await request("/auth/password", { method: "POST", body: body });
+  }
+
+  async function uploadAvatar(file) {
+    if (!file) throw new Error("No image selected.");
+
+    if (config.useMockData) {
+      const dataUrl = await readFileAsDataUrl(file);
+      const next = normalizeUser(
+        Object.assign({}, readMockUser(), { avatar_url: dataUrl })
+      );
+      writeMockUser(next);
+      return next;
+    }
+
+    const form = new FormData();
+    form.append("avatar", file, file.name || "avatar.jpg");
+    const data = await request("/me/avatar", {
+      method: "POST",
+      formData: form,
+    });
+    return data ? normalizeUser(data) : getCurrentUser();
+  }
+
+  async function removeAvatar() {
+    if (config.useMockData) {
+      const next = normalizeUser(
+        Object.assign({}, readMockUser(), { avatar_url: "", avatarUrl: "" })
+      );
+      writeMockUser(next);
+      return next;
+    }
+
+    const data = await request("/me/avatar", { method: "DELETE" });
+    return data ? normalizeUser(data) : getCurrentUser();
   }
 
   async function getDocumentStats() {
@@ -794,6 +954,10 @@
     isAuthError: isAuthError,
     request: request,
     getCurrentUser: getCurrentUser,
+    updateCurrentUser: updateCurrentUser,
+    updatePassword: updatePassword,
+    uploadAvatar: uploadAvatar,
+    removeAvatar: removeAvatar,
     getDocumentStats: getDocumentStats,
     getDocuments: getDocuments,
     getNotifications: getNotifications,

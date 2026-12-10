@@ -17,15 +17,6 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
 
-  if (config.useMockData) {
-    const demoBadge = document.getElementById("dashDemoBadge");
-    if (demoBadge) demoBadge.hidden = false;
-    console.warn(
-      "DocuChain profile settings is running on demo data. " +
-        "Set useMockData: false in js/config.js to use the real API."
-    );
-  }
-
   const redirectToLogin = () => {
     window.location.replace(config.loginUrl || "login.html");
   };
@@ -80,8 +71,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const confirmPassword = document.getElementById("confirmPassword");
   const passwordSubmit = document.getElementById("passwordSubmit");
   const passwordSubmitLabel = document.getElementById("passwordSubmitLabel");
-  const passwordStrength = document.getElementById("passwordStrength");
-  const passwordStrengthText = document.getElementById("passwordStrengthText");
 
   const preferencesForm = document.getElementById("preferencesForm");
   const preferencesAlert = document.getElementById("preferencesAlert");
@@ -179,7 +168,7 @@ document.addEventListener("DOMContentLoaded", () => {
       image.src = url;
     });
 
-  /* Shrink the photo before it leaves the browser. This keeps demo
+  /* Shrink the photo before it leaves the browser. This keeps mock
      storage (sessionStorage) small and matches the 512 px avatar the
      backend should store. */
   const prepareAvatar = async (file) => {
@@ -618,6 +607,22 @@ document.addEventListener("DOMContentLoaded", () => {
   /* ----------------------------------------------------------
      Password
      ---------------------------------------------------------- */
+  document.querySelectorAll("[data-reveal]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const input = document.getElementById(button.getAttribute("data-reveal"));
+      if (!input) return;
+
+      const isVisible = button.getAttribute("aria-pressed") === "true";
+      input.type = isVisible ? "password" : "text";
+      button.setAttribute("aria-pressed", String(!isVisible));
+      button.setAttribute(
+        "aria-label",
+        isVisible ? "Show password" : "Hide password"
+      );
+      input.focus({ preventScroll: true });
+    });
+  });
+
   const setPasswordBusy = (busy) => {
     if (passwordSubmit) passwordSubmit.disabled = busy;
     if (passwordSubmitLabel) {
@@ -626,38 +631,6 @@ document.addEventListener("DOMContentLoaded", () => {
     [currentPassword, newPassword, confirmPassword].forEach((input) => {
       if (input) input.disabled = busy;
     });
-  };
-
-  const STRENGTH_LABELS = {
-    0: "Use 8+ characters with a number and a symbol.",
-    1: "Weak password \u2014 add a number or symbol.",
-    2: "Medium password \u2014 add mixed case or a symbol.",
-    3: "Strong password.",
-  };
-
-  const updatePasswordStrength = () => {
-    if (!passwordStrength) return;
-    const value = newPassword ? newPassword.value : "";
-
-    if (!value) {
-      passwordStrength.dataset.level = "0";
-      if (passwordStrengthText) {
-        passwordStrengthText.textContent = STRENGTH_LABELS[0];
-      }
-      return;
-    }
-
-    let score = 0;
-    if (value.length >= 8) score += 1;
-    if (/[a-z]/.test(value) && /[A-Z]/.test(value)) score += 1;
-    if (/\d/.test(value)) score += 1;
-    if (/[^A-Za-z0-9]/.test(value)) score += 1;
-
-    const level = Math.max(1, Math.min(3, score));
-    passwordStrength.dataset.level = String(level);
-    if (passwordStrengthText) {
-      passwordStrengthText.textContent = STRENGTH_LABELS[level];
-    }
   };
 
   const validatePassword = () => {
@@ -706,7 +679,6 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!event.target.matches("input")) return;
       setFieldError(event.target, "");
       clearAlert(passwordAlert);
-      if (event.target === newPassword) updatePasswordStrength();
     });
 
     passwordForm.addEventListener("submit", async (event) => {
@@ -719,7 +691,6 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         await api.updatePassword(values);
         passwordForm.reset();
-        updatePasswordStrength();
         document.querySelectorAll("[data-reveal]").forEach((button) => {
           const input = document.getElementById(button.getAttribute("data-reveal"));
           if (!input) return;
@@ -727,13 +698,7 @@ document.addEventListener("DOMContentLoaded", () => {
           button.setAttribute("aria-pressed", "false");
           button.setAttribute("aria-label", "Show password");
         });
-        setAlert(
-          passwordAlert,
-          config.useMockData
-            ? "Demo mode: the password form works, but nothing is changed on a server."
-            : "Your password has been updated.",
-          "info"
-        );
+        setAlert(passwordAlert, "Your password has been updated.", "info");
       } catch (error) {
         if (api.isAuthError(error)) {
           redirectToLogin();

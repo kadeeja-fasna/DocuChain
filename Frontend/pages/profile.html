@@ -69,8 +69,7 @@
         </p>
       </div>
 
-      <div class="profile-grid">
-        <div class="profile-column">
+      <div class="profile-stack">
           <!-- Personal information -->
           <section class="profile-card" aria-labelledby="detailsTitle">
             <header class="profile-card-head">
@@ -200,7 +199,7 @@
                   <p class="profile-field-error" id="profilePhoneError" role="alert" hidden></p>
                 </div>
 
-                <div class="profile-field" data-field="location">
+                <div class="profile-field profile-field-wide" data-field="location">
                   <label for="profileLocation">Location <span class="profile-optional">Optional</span></label>
                   <div class="profile-input-wrap">
                     <input
@@ -241,7 +240,7 @@
             <form class="profile-form" id="passwordForm" novalidate>
               <div class="profile-alert" id="passwordAlert" role="alert" hidden></div>
 
-              <div class="profile-fields">
+              <div class="profile-fields profile-fields-3">
                 <div class="profile-field" data-field="currentPassword">
                   <label for="currentPassword">Current password</label>
                   <div class="profile-input-wrap">
@@ -345,9 +344,7 @@
               </div>
             </form>
           </section>
-        </div>
 
-        <aside class="profile-column">
           <!-- Notifications -->
           <section class="profile-card" aria-labelledby="preferencesTitle">
             <header class="profile-card-head">
@@ -358,7 +355,8 @@
             <form class="profile-form" id="preferencesForm">
               <div class="profile-alert" id="preferencesAlert" role="alert" hidden></div>
 
-              <label class="profile-check">
+              <div class="profile-checks">
+                <label class="profile-check">
                 <input type="checkbox" name="verification" id="prefVerification" />
                 <span class="profile-check-box" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none">
@@ -396,6 +394,7 @@
                   <span>Occasional news about new DocuChain features.</span>
                 </span>
               </label>
+              </div>
 
               <div class="profile-actions">
                 <p class="profile-save-state" id="preferencesState" role="status" aria-live="polite"></p>
@@ -405,10 +404,28 @@
               </div>
             </form>
           </section>
-        </aside>
       </div>
     </div>
   </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer-inner">
+      <div class="site-footer-brand">
+        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M20 3L34.7 11.5V28.5L20 37L5.3 28.5V11.5L20 3Z" stroke="#5eb8ff" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M20 10L28.5 14.9V24.7L20 29.6L11.5 24.7V14.9L20 10Z" stroke="#5eb8ff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M11.5 14.9L20 19.8L28.5 14.9M20 19.8V29.6" stroke="#5eb8ff" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        <span>DocuChain</span>
+      </div>
+      <p>&copy; 2026 DocuChain. Blockchain-based document verification.</p>
+      <ul class="site-footer-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+  </footer>
 
   <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>

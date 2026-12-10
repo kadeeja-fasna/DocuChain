@@ -66,17 +66,9 @@
 /* ------------------------------------------------------------
    Layout
    ------------------------------------------------------------ */
-.profile-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  gap: 22px;
-  align-items: start;
-}
-
-.profile-column {
+.profile-stack {
   display: grid;
   gap: 22px;
-  min-width: 0;
 }
 
 .profile-card {
@@ -301,9 +293,17 @@
    ------------------------------------------------------------ */
 .profile-fields {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   margin-top: 20px;
+}
+
+.profile-fields-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.profile-field-wide {
+  grid-column: 1 / -1;
 }
 
 .profile-field {
@@ -564,16 +564,31 @@
 /* ------------------------------------------------------------
    Notification checkboxes
    ------------------------------------------------------------ */
+.profile-checks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 18px;
+}
+
 .profile-check {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 14px 0;
+  padding: 4px 22px;
   cursor: pointer;
 }
 
+.profile-check:first-child {
+  padding-left: 0;
+}
+
+.profile-check:last-child {
+  padding-right: 0;
+}
+
 .profile-check + .profile-check {
-  border-top: 1px solid #f1f5f9;
+  border-left: 1px solid #eef2f7;
 }
 
 .profile-check input {
@@ -647,13 +662,36 @@
 /* ------------------------------------------------------------
    Responsive
    ------------------------------------------------------------ */
-@media (max-width: 960px) {
-  .profile-grid {
+@media (max-width: 900px) {
+  .profile-main {
+    padding: 30px 0 48px;
+  }
+
+  .profile-fields-3 {
     grid-template-columns: 1fr;
   }
 
-  .profile-main {
-    padding: 30px 0 48px;
+  .profile-checks {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-check {
+    padding: 14px 0;
+  }
+
+  .profile-check + .profile-check {
+    border-left: 0;
+    border-top: 1px solid #f1f5f9;
+  }
+}
+
+@media (max-width: 700px) {
+  .profile-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-field-wide {
+    grid-column: auto;
   }
 }
 

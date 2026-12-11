@@ -863,6 +863,7 @@
      ---------------------------------------------------------- */
 
   const MOCK_ADMIN_DECISIONS_KEY = "docuchain.mockAdminDecisions";
+  const MOCK_ADMIN_USER_CHANGES_KEY = "docuchain.mockAdminUserChanges";
 
   const MOCK_ADMIN_USERS = [
     { id: 101, name: "Aisha Rahman", email: "aisha.rahman@gmail.com", role: "member", status: "active", documents: 14, joined_at: "2026-11-02", last_active_at: "2026-12-11T08:40:00Z" },
@@ -873,6 +874,10 @@
     { id: 106, name: "Mohammed Shafi", email: "mohammed.shafi@gmail.com", role: "admin", status: "active", documents: 31, joined_at: "2026-08-17", last_active_at: "2026-12-11T09:10:00Z" },
     { id: 107, name: "Divya Krishnan", email: "divya.krishnan@gmail.com", role: "member", status: "active", documents: 5, joined_at: "2026-12-04", last_active_at: "2026-12-11T06:30:00Z" },
     { id: 108, name: "Karan Das", email: "karan.das@gmail.com", role: "member", status: "invited", documents: 0, joined_at: "2026-12-09", last_active_at: "" },
+    { id: 109, name: "Nikhil Varma", email: "nikhil.varma@gmail.com", role: "member", status: "active", documents: 8, joined_at: "2026-12-10", last_active_at: "2026-12-11T09:25:00Z" },
+    { id: 110, name: "Anjali Menon", email: "anjali.menon@gmail.com", role: "reviewer", status: "active", documents: 12, joined_at: "2026-12-08", last_active_at: "2026-12-10T18:10:00Z" },
+    { id: 111, name: "Vivek Thomas", email: "vivek.thomas@gmail.com", role: "member", status: "active", documents: 2, joined_at: "2026-12-06", last_active_at: "2026-12-09T11:42:00Z" },
+    { id: 112, name: "Meera Krishnan", email: "meera.krishnan@gmail.com", role: "member", status: "suspended", documents: 7, joined_at: "2026-11-30", last_active_at: "2026-12-04T08:15:00Z" },
   ];
 
   const MOCK_ADMIN_REVIEWS = [
@@ -919,6 +924,28 @@
     }
   }
 
+  function readMockAdminUserChanges() {
+    try {
+      const raw = window.sessionStorage.getItem(MOCK_ADMIN_USER_CHANGES_KEY);
+      const data = raw ? JSON.parse(raw) : {};
+      return data && typeof data === "object" ? data : {};
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function writeMockAdminUserChanges(changes) {
+    try {
+      window.sessionStorage.setItem(
+        MOCK_ADMIN_USER_CHANGES_KEY,
+        JSON.stringify(changes)
+      );
+    } catch (error) {
+      /* Storage can be unavailable (private mode); changes then live
+         only until the page is reloaded. */
+    }
+  }
+
   function mockAdminReviews() {
     const decided = readMockAdminDecisions().map(function (item) {
       return item.id;
@@ -940,6 +967,12 @@
       joinedAt: data.joined_at || data.joinedAt || data.created_at || null,
       lastActiveAt: data.last_active_at || data.lastActiveAt || data.last_seen || null,
     };
+  }
+
+  function applyMockAdminUserChange(user) {
+    const changes = readMockAdminUserChanges();
+    const patch = changes[String(user.id)];
+    return patch ? normalizeAdminUser(Object.assign({}, user, patch)) : user;
   }
 
   function normalizeAdminUsersList(payload) {
@@ -1269,7 +1302,7 @@
     const status = String(options.status || "all").toLowerCase();
 
     if (config.useMockData) {
-      let users = MOCK_ADMIN_USERS.map(normalizeAdminUser);
+      let users = MOCK_ADMIN_USERS.map(normalizeAdminUser).map(applyMockAdminUserChange);
       if (search) {
         const needle = search.toLowerCase();
         users = users.filter(function (user) {
@@ -1277,11 +1310,23 @@
         });
       }
       if (role !== "all") {
-        users = users.filter(function (user) { return user.role === role; });
+        const adminRoles = ["admin", "administrator", "owner", "superadmin", "staff"];
+        if (role === "admin") {
+          users = users.filter(function (user) {
+            return adminRoles.indexOf(user.role) !== -1;
+          });
+        } else {
+          users = users.filter(function (user) { return user.role === role; });
+        }
       }
       if (status !== "all") {
         users = users.filter(function (user) { return user.status === status; });
       }
+      users = users.slice().sort(function (a, b) {
+        const left = a.joinedAt ? Date.parse(a.joinedAt) : 0;
+        const right = b.joinedAt ? Date.parse(b.joinedAt) : 0;
+        return (Number.isNaN(right) ? 0 : right) - (Number.isNaN(left) ? 0 : left);
+      });
       const total = users.length;
       const start = (page - 1) * pageSize;
       return {
@@ -1296,9 +1341,53 @@
     if (search) query.set("search", search);
     if (role !== "all") query.set("role", role);
     if (status !== "all") query.set("status", status);
+    query.set("ordering", "-joined_at");
     query.set("page", String(page));
     query.set("page_size", String(pageSize));
     return normalizeAdminUsersList(await request("/admin/users?" + query.toString()));
+  }
+
+  async function updateAdminUser(id, patch) {
+    const updates = patch || {};
+    const next = {};
+
+    if (updates.role != null) {
+      const role = String(updates.role).trim().toLowerCase();
+      if (["member", "reviewer", "admin"].indexOf(role) === -1) {
+        throw new Error("Unknown role: " + updates.role);
+      }
+      next.role = role;
+    }
+
+    if (updates.status != null) {
+      const status = String(updates.status).trim().toLowerCase();
+      if (["active", "suspended", "invited"].indexOf(status) === -1) {
+        throw new Error("Unknown status: " + updates.status);
+      }
+      next.status = status;
+    }
+
+    if (!Object.keys(next).length) {
+      throw new Error("Nothing to update.");
+    }
+
+    if (config.useMockData) {
+      const changes = readMockAdminUserChanges();
+      const key = String(id);
+      changes[key] = Object.assign({}, changes[key], next);
+      writeMockAdminUserChanges(changes);
+
+      const base = MOCK_ADMIN_USERS.filter(function (user) {
+        return String(user.id) === key;
+      })[0];
+      return normalizeAdminUser(Object.assign({}, base || { id: id }, changes[key]));
+    }
+
+    const data = await request("/admin/users/" + encodeURIComponent(String(id)), {
+      method: "PATCH",
+      body: next,
+    });
+    return data ? normalizeAdminUser(data) : Object.assign({ id: id }, next);
   }
 
   async function getAdminReviews(params) {
@@ -1577,6 +1666,7 @@
     getAdminStats: getAdminStats,
     getAdminGrowth: getAdminGrowth,
     getAdminUsers: getAdminUsers,
+    updateAdminUser: updateAdminUser,
     getAdminReviews: getAdminReviews,
     getAdminActivity: getAdminActivity,
     decideAdminReview: decideAdminReview,

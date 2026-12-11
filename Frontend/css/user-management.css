@@ -1,0 +1,505 @@
+/* ============================================================
+   DocuChain — User management
+   ------------------------------------------------------------
+   Extends css/admin-dashboard.css. Adds the filter toolbar,
+   manage action, account dialog and success toast used by
+   pages/user-management.html.
+   ============================================================ */
+
+/* Keep the footer at the bottom on short lists. */
+.um-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.um-page .adm-main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+.um-panel {
+  margin-top: 0;
+}
+
+/* ------------------------------------------------------------
+   Filter toolbar
+   ------------------------------------------------------------ */
+.um-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  border-bottom: 1px solid #eef2f8;
+}
+
+.um-search {
+  flex: 1 1 260px;
+  width: auto;
+  max-width: 380px;
+  margin-left: 0;
+}
+
+.um-filter {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.um-filter select {
+  width: 100%;
+  height: 40px;
+  padding: 0 34px 0 12px;
+  border: 1.5px solid #dce5f1;
+  border-radius: 9px;
+  background-color: #f7fafd;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 16px;
+  color: #334155;
+  font-family: inherit;
+  font-size: 0.83rem;
+  font-weight: 600;
+  appearance: none;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.um-filter select:hover {
+  border-color: #c9dcf5;
+}
+
+.um-filter select:focus {
+  background-color: #ffffff;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(10, 116, 255, 0.12);
+}
+
+.um-filter select:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+.um-reset {
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: #0864d6;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.um-reset:hover {
+  text-decoration: underline;
+}
+
+.um-reset[hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------------------
+   Directory table
+   ------------------------------------------------------------ */
+.um-table {
+  min-width: 780px;
+}
+
+.um-last-active {
+  color: #64748b;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.um-table td.um-cell-action {
+  width: 108px;
+  text-align: right;
+}
+
+.um-manage {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid #dce5f1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #334155;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.um-manage svg {
+  width: 14px;
+  height: 14px;
+}
+
+.um-manage:hover {
+  border-color: #c9dcf5;
+  background: #eef6ff;
+  color: #0864d6;
+}
+
+.um-inline-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #0864d6;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.um-inline-btn:hover {
+  text-decoration: underline;
+}
+
+/* ------------------------------------------------------------
+   Manage dialog
+   ------------------------------------------------------------ */
+.um-dialog {
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100vh - 40px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--dash-border);
+  border-radius: 16px;
+  background: #ffffff;
+  color: var(--dash-text);
+  box-shadow: 0 30px 70px rgba(2, 12, 48, 0.28);
+}
+
+.um-dialog::backdrop {
+  background: rgba(2, 12, 48, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.um-dialog-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.um-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 22px;
+  border-bottom: 1px solid #eef2f8;
+}
+
+.um-dialog-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.um-dialog-avatar {
+  width: 44px;
+  height: 44px;
+  font-size: 0.8rem;
+}
+
+.um-dialog-identity {
+  min-width: 0;
+}
+
+.um-dialog-identity h2 {
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--dash-text);
+}
+
+.um-dialog-eyebrow {
+  margin-bottom: 2px;
+  color: #0864d6;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.um-dialog-identity p {
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.um-dialog-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #475569;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.um-dialog-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+.um-dialog-close:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.um-dialog-body {
+  display: grid;
+  gap: 16px;
+  padding: 20px 22px;
+}
+
+.um-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #eef2f8;
+  border-radius: 10px;
+  background: #f7fafd;
+}
+
+.um-meta dt {
+  color: #64748b;
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.um-meta dd {
+  margin-top: 2px;
+  color: #334155;
+  font-size: 0.79rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.um-dialog-self {
+  padding: 10px 12px;
+  border: 1px solid #fde68a;
+  border-radius: 9px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 0.76rem;
+  line-height: 1.55;
+}
+
+.um-field label {
+  display: block;
+  margin-bottom: 6px;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.um-field select {
+  width: 100%;
+  height: 42px;
+  padding: 0 34px 0 12px;
+  border: 1.5px solid #dce5f1;
+  border-radius: 9px;
+  background-color: #f7fafd;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  color: #334155;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  appearance: none;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.um-field select:focus {
+  background-color: #ffffff;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(10, 116, 255, 0.12);
+}
+
+.um-field select:disabled {
+  background-color: #f1f5f9;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.um-hint {
+  margin-top: 6px;
+  color: #5f6f86;
+  font-size: 0.72rem;
+  line-height: 1.55;
+}
+
+.um-dialog-error {
+  padding: 10px 12px;
+  border: 1px solid #fecaca;
+  border-radius: 9px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.um-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 22px;
+  border-top: 1px solid #eef2f8;
+  background: #fbfdff;
+}
+
+.um-dialog-actions .btn {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 9px;
+  font-size: 0.82rem;
+}
+
+/* .btn-outline is light-on-dark by default. */
+.um-dialog-actions .btn-outline {
+  border-color: var(--dash-border);
+  background: #ffffff;
+  color: #5a6a85;
+  box-shadow: none;
+}
+
+.um-dialog-actions .btn-outline:hover:not(:disabled) {
+  border-color: #c9dcf5;
+  background: #f1f7ff;
+  color: var(--color-primary);
+}
+
+.um-dialog-actions .btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------
+   Success toast
+   ------------------------------------------------------------ */
+.um-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #0b1b3d;
+  color: #ffffff;
+  box-shadow: 0 18px 40px rgba(2, 12, 48, 0.3);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.45;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.um-toast[hidden] {
+  display: none;
+}
+
+.um-toast.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.um-toast-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.um-toast-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ------------------------------------------------------------
+   Responsive
+   ------------------------------------------------------------ */
+@media (max-width: 720px) {
+  .um-toolbar {
+    padding: 14px 16px;
+  }
+
+  .um-search {
+    display: block;
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .um-filter {
+    flex: 1 1 140px;
+  }
+
+  .um-filter select {
+    width: 100%;
+  }
+
+  .um-reset {
+    flex-basis: 100%;
+    text-align: left;
+  }
+}
+
+@media (max-width: 520px) {
+  .um-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .um-dialog-head,
+  .um-dialog-body,
+  .um-dialog-actions {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .um-dialog-actions .btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .um-toast {
+    transition: none;
+  }
+}

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="DocuChain user management — search accounts, change roles, suspend access and keep the directory up to date."
+    />
+    <title>User management — DocuChain</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/dashboard.css" />
+    <link rel="stylesheet" href="../css/admin-dashboard.css" />
+    <link rel="stylesheet" href="../css/user-management.css" />
+  </head>
+  <body class="dashboard-page admin-page um-page">
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+      <div class="container navbar-inner">
+        <a href="../index.html" class="brand" aria-label="DocuChain Home">
+          <svg class="brand-logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M20 3L34.7 11.5V28.5L20 37L5.3 28.5V11.5L20 3Z" stroke="#0A6CFF" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M20 10L28.5 14.9V24.7L20 29.6L11.5 24.7V14.9L20 10Z" stroke="#0A6CFF" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M11.5 14.9L20 19.8L28.5 14.9M20 19.8V29.6" stroke="#0A6CFF" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-text">DocuChain</span>
+        </a>
+
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <nav class="nav-menu" id="navMenu" aria-label="Administration navigation">
+          <ul class="nav-links">
+            <li><a href="admin-dashboard.html" class="nav-link">Overview</a></li>
+            <li><a href="user-management.html" class="nav-link active" aria-current="page">Users</a></li>
+            <li><a href="verification-history.html" class="nav-link">History</a></li>
+            <li><a href="reports.html" class="nav-link">Reports</a></li>
+            <li><a href="blockchain-explorer.html" class="nav-link">Explorer</a></li>
+          </ul>
+
+          <div class="nav-actions">
+            <a href="dashboard.html" class="btn btn-primary btn-sm">My dashboard</a>
+            <a href="login.html" class="adm-signout" id="dashSignOut">Sign out</a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="adm-main">
+      <div class="container adm-shell">
+        <div class="adm-intro">
+          <a href="admin-dashboard.html" class="adm-back">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M19 12H5M10.5 6.5L5 12L10.5 17.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Back to admin overview
+          </a>
+
+          <div class="adm-head">
+            <div>
+              <p class="adm-eyebrow">Administration · Directory</p>
+              <div class="adm-title-row">
+                <h1>User management</h1>
+                <span class="adm-top-pill">Admin</span>
+              </div>
+              <p>
+                Signed in as <strong id="dashUserName">your account</strong>. Search the
+                directory, change roles and control account access. Every change should be
+                recorded in the backend audit log.
+              </p>
+            </div>
+            <div class="adm-actions">
+              <button type="button" class="btn btn-outline" id="umExport">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 3v12M7.5 10.5L12 15l4.5-4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M4 17.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <span id="umExportLabel">Export CSV</span>
+              </button>
+              <a href="admin-dashboard.html" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="3.5" y="3.5" width="7" height="7" rx="1.6" stroke="currentColor" stroke-width="1.8"/>
+                  <rect x="13.5" y="13.5" width="7" height="7" rx="1.6" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M10.5 7h3.5a2 2 0 0 1 2 2v4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                Admin overview
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <p class="adm-alert" id="umAlert" role="alert" hidden></p>
+
+        <section class="adm-denied" id="umDenied" hidden aria-labelledby="umDeniedTitle">
+          <span class="adm-denied-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect x="4.5" y="10" width="15" height="10.5" rx="2" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M8 10V7.5a4 4 0 0 1 8 0V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <h1 id="umDeniedTitle">Administrator access required</h1>
+          <p>This area is limited to DocuChain administrators. Sign in with an admin account or return to your dashboard.</p>
+          <div class="adm-denied-actions">
+            <a class="btn btn-primary" href="dashboard.html">Back to dashboard</a>
+            <a class="btn btn-outline" href="contact.html">Contact support</a>
+          </div>
+        </section>
+
+        <div id="umContent">
+          <section class="dash-panel um-panel" aria-labelledby="umTitle">
+            <div class="dash-panel-head">
+              <h2 id="umTitle">
+                All accounts
+                <span class="adm-count" id="umCount" aria-live="polite">&mdash;</span>
+              </h2>
+              <span class="adm-panel-note" id="umNote">Newest first</span>
+            </div>
+
+            <div class="um-toolbar">
+              <div class="dash-search um-search">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M16 16l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <label class="visually-hidden" for="umSearchInput">Search accounts</label>
+                <input
+                  type="search"
+                  id="umSearchInput"
+                  placeholder="Search name or email&hellip;"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+
+              <label class="um-filter">
+                <span class="visually-hidden">Filter by role</span>
+                <select id="umRoleFilter" aria-label="Filter by role">
+                  <option value="all">All roles</option>
+                  <option value="member">Members</option>
+                  <option value="reviewer">Reviewers</option>
+                  <option value="admin">Administrators</option>
+                </select>
+              </label>
+
+              <label class="um-filter">
+                <span class="visually-hidden">Filter by status</span>
+                <select id="umStatusFilter" aria-label="Filter by status">
+                  <option value="all">All statuses</option>
+                  <option value="active">Active</option>
+                  <option value="invited">Invited</option>
+                  <option value="suspended">Suspended</option>
+                </select>
+              </label>
+
+              <button type="button" class="um-reset" id="umReset" hidden>Clear filters</button>
+            </div>
+
+            <div class="dash-table-wrap">
+              <table class="dash-table um-table">
+                <caption class="visually-hidden">
+                  DocuChain accounts with role, status, document count and last activity.
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Account</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Documents</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Last active</th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="umBody">
+                  <tr>
+                    <td class="dash-state" colspan="6">Loading accounts&hellip;</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="dash-table-foot">
+              <span id="umResult" aria-live="polite">Loading accounts&hellip;</span>
+              <div class="dash-pager" id="umPager" hidden>
+                <button type="button" class="dash-pager-btn" id="umPrev" aria-label="Previous accounts page">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <span class="dash-pager-label" id="umLabel">Page 1</span>
+                <button type="button" class="dash-pager-btn" id="umNext" aria-label="Next accounts page">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <p class="visually-hidden" id="umLive" role="status" aria-live="polite"></p>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer-inner">
+        <div class="site-footer-brand">
+          <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M20 3L34.7 11.5V28.5L20 37L5.3 28.5V11.5L20 3Z" stroke="#5eb8ff" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M20 10L28.5 14.9V24.7L20 29.6L11.5 24.7V14.9L20 10Z" stroke="#5eb8ff" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M11.5 14.9L20 19.8L28.5 14.9M20 19.8V29.6" stroke="#5eb8ff" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+          <span>DocuChain</span>
+        </div>
+        <p>&copy; 2026 DocuChain. Blockchain-based document verification.</p>
+        <ul class="site-footer-links">
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+    </footer>
+
+    <!-- Cloned by js/user-management.js for each account. -->
+    <template id="umUserRowTemplate">
+      <tr>
+        <td>
+          <div class="adm-user">
+            <span class="adm-user-avatar" data-field="initials" aria-hidden="true"></span>
+            <span class="adm-user-info">
+              <strong data-field="name"></strong>
+              <span data-field="email"></span>
+            </span>
+          </div>
+        </td>
+        <td><span class="adm-role" data-field="role"></span></td>
+        <td class="adm-docs" data-field="documents"></td>
+        <td>
+          <span class="adm-status" data-field="status">
+            <span class="adm-status-dot" aria-hidden="true"></span>
+            <span data-field="statusLabel"></span>
+          </span>
+        </td>
+        <td><time class="um-last-active" data-field="lastActive"></time></td>
+        <td class="um-cell-action">
+          <button type="button" class="um-manage" data-field="manage" data-manage>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 7h10M18 7h2M4 17h2M10 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="16" cy="7" r="2.2" stroke="currentColor" stroke-width="1.8"/>
+              <circle cx="8" cy="17" r="2.2" stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+            Manage
+          </button>
+        </td>
+      </tr>
+    </template>
+
+    <dialog class="um-dialog" id="umDialog" aria-labelledby="umDialogTitle">
+      <form class="um-dialog-form" id="umDialogForm" novalidate>
+        <div class="um-dialog-head">
+          <div class="um-dialog-user">
+            <span class="adm-user-avatar um-dialog-avatar" id="umDialogAvatar" aria-hidden="true"></span>
+            <div class="um-dialog-identity">
+              <p class="um-dialog-eyebrow">Manage account</p>
+              <h2 id="umDialogTitle">Account</h2>
+              <p id="umDialogEmail"></p>
+            </div>
+          </div>
+          <button type="button" class="um-dialog-close" id="umDialogClose" aria-label="Close dialog">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="um-dialog-body">
+          <dl class="um-meta">
+            <div>
+              <dt>Joined</dt>
+              <dd id="umDialogJoined">&mdash;</dd>
+            </div>
+            <div>
+              <dt>Documents</dt>
+              <dd id="umDialogDocs">&mdash;</dd>
+            </div>
+            <div>
+              <dt>Last active</dt>
+              <dd id="umDialogActive">&mdash;</dd>
+            </div>
+          </dl>
+
+          <p class="um-dialog-self" id="umDialogSelf" hidden>
+            This is your own account. Ask another administrator to change your role or
+            suspend access.
+          </p>
+
+          <div class="um-field">
+            <label for="umDialogRole">Role</label>
+            <select id="umDialogRole" aria-describedby="umRoleHint">
+              <option value="member">Member</option>
+              <option value="reviewer">Reviewer</option>
+              <option value="admin">Administrator</option>
+            </select>
+            <p class="um-hint" id="umRoleHint"></p>
+          </div>
+
+          <div class="um-field">
+            <label for="umDialogStatus">Account status</label>
+            <select id="umDialogStatus" aria-describedby="umStatusHint">
+              <option value="active">Active</option>
+              <option value="invited">Invited</option>
+              <option value="suspended">Suspended</option>
+            </select>
+            <p class="um-hint" id="umStatusHint"></p>
+          </div>
+
+          <p class="um-dialog-error" id="umDialogError" role="alert" hidden></p>
+        </div>
+
+        <div class="um-dialog-actions">
+          <button type="button" class="btn btn-outline" id="umDialogCancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="umDialogSave" disabled>Save changes</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="um-toast" id="umToast" hidden>
+      <span class="um-toast-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5L9.5 17 19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span id="umToastText"></span>
+    </div>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/user-management.js"></script>
+    <script src="../js/main.js"></script>
+  </body>
+</html>

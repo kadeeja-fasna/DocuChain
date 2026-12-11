@@ -383,7 +383,15 @@ document.addEventListener("DOMContentLoaded", () => {
         if (statusLabel) statusLabel.textContent = capitalize(user.status || "active");
 
         const link = field(row, "link");
-        if (link) link.setAttribute("aria-label", "Open account for " + user.name);
+        if (link) {
+          link.setAttribute(
+            "href",
+            "user-management.html?user=" +
+              encodeURIComponent(String(user.id)) +
+              (user.email ? "&search=" + encodeURIComponent(user.email) : "")
+          );
+          link.setAttribute("aria-label", "Manage account for " + user.name);
+        }
 
         usersBody.appendChild(row);
       });

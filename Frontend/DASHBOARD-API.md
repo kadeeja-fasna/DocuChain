@@ -3,9 +3,10 @@
 The dashboard (`pages/dashboard.html`), upload page (`pages/upload.html`),
 verify page (`pages/verify.html`), verification history
 (`pages/verification-history.html`), document library
-(`pages/my-documents.html`), profile settings (`pages/profile.html`) and admin
-console (`pages/admin-dashboard.html`) are data-driven. They talk to the backend
-only through `js/api.js`, configured by `js/config.js`.
+(`pages/my-documents.html`), profile settings (`pages/profile.html`), admin
+console (`pages/admin-dashboard.html`) and user management
+(`pages/user-management.html`) are data-driven. They talk to the backend only
+through `js/api.js`, configured by `js/config.js`.
 
 ## Going live
 
@@ -326,10 +327,14 @@ Sign-ups (or verifications) per period for the growth chart:
 
 `label` and `users` are accepted as aliases for `month` and `value`.
 
-### `GET /api/admin/users?search=&role=&status=&page=&page_size=`
+### `GET /api/admin/users?search=&role=&status=&ordering=&page=&page_size=`
 
-Paginated user directory for the Users table. `role` and `status` are
-`all | member | reviewer | admin` and `all | active | suspended`.
+Paginated user directory used by the admin overview and the user management
+page. `role` and `status` are
+`all | member | reviewer | admin` and `all | active | invited | suspended`.
+`role=admin` should match administrator-style roles (`admin`, `administrator`,
+`owner`, `superadmin`, `staff`). The frontend sends `ordering=-joined_at` and
+expects newest accounts first.
 
 ```json
 {
@@ -352,7 +357,30 @@ Paginated user directory for the Users table. `role` and `status` are
 ```
 
 `full_name`, `document_count`, `created_at` and `last_seen` are accepted as
-aliases. A plain array is also accepted.
+aliases. A plain array is also accepted. Return `403` for non-admin callers.
+
+### `PATCH /api/admin/users/{id}`
+
+Updates an account's role and/or status from the user management dialog.
+
+```json
+{ "role": "reviewer", "status": "active" }
+```
+
+Both fields are optional. `role` is `member | reviewer | admin`; `status` is
+`active | invited | suspended`. Return the updated user object using the same
+shape as the list endpoint.
+
+- Require an admin role, CSRF protection and a valid session. Return `403` for
+  non-admins and `400` for unknown values.
+- Record an audit entry with the actor, target account, changed fields, old and
+  new values, and a timestamp.
+- Refuse to suspend the caller's own account and refuse to remove the last
+  remaining administrator (`409` or `400`).
+- Return `409` if the account was changed by another admin since it was loaded,
+  so the UI can ask the user to reload.
+- Admins can keep their existing role variants (for example `owner` or
+  `staff`); the dialog only sends `role` when the selection actually changes.
 
 ### `GET /api/admin/reviews?status=&page=&page_size=`
 

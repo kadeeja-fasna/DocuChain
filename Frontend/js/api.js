@@ -47,6 +47,20 @@
        -> [ { id, document_name, message, type, created_at } ]
      POST /api/auth/logout
        -> 204
+     GET  /api/explorer/stats
+       -> { block_height, transactions, documents, avg_block_time,
+            chain_id, network, consensus, validator, latest_block_at,
+            status }
+     GET  /api/explorer/blocks?page=&page_size=
+       -> { items: [Block], total, page, page_size }
+     GET  /api/explorer/blocks/{height-or-hash}
+       -> Block
+     GET  /api/explorer/anchors?search=&page=&page_size=
+       -> { items: [AnchoredDocument], total, page, page_size }
+     GET  /api/explorer/search?q=
+       -> { type: "block" | "transaction" | "document" | "address",
+            block?, transaction?, document?, address? }
+       -> 404 when nothing matches
 
    Document:
      { id, name, file_type, size, size_label, status, category,
@@ -1447,6 +1461,481 @@
   }
 
   /* ----------------------------------------------------------
+     Blockchain explorer
+     ---------------------------------------------------------- */
+
+  const EXPLORER_BASE_HEIGHT = 1048231;
+  const EXPLORER_BASE_TIME = Date.now() - 60000;
+  const EXPLORER_BLOCK_TIME = 12400;
+  const EXPLORER_VALIDATOR = "0x8f3c9b1a2d4e6f0b8a7c5d3e1f9a2b4c6d8e0f2a";
+
+  /* Deterministic hex generator so the sample chain looks like real
+     hashes but stays identical on every render. */
+  function explorerHex(seed, length) {
+    let state = 0;
+    const text = String(seed || "docuchain");
+    for (let i = 0; i < text.length; i += 1) {
+      state = (Math.imul(state, 31) + text.charCodeAt(i)) >>> 0;
+    }
+    if (!state) state = 0x9e3779b9;
+    let out = "";
+    while (out.length < length) {
+      state ^= state << 13;
+      state >>>= 0;
+      state ^= state >>> 17;
+      state ^= state << 5;
+      state >>>= 0;
+      out += state.toString(16).padStart(8, "0");
+    }
+    return out.slice(0, length);
+  }
+
+  function explorerBlockTime(height) {
+    const diff = EXPLORER_BASE_HEIGHT - Number(height);
+    return new Date(EXPLORER_BASE_TIME - diff * EXPLORER_BLOCK_TIME).toISOString();
+  }
+
+  const MOCK_EXPLORER_ANCHOR_SEEDS = [
+    ["Degree Certificate.pdf", "Aisha Rahman", "education", "DC-EDU-2026-1042", 1048231],
+    ["Property Deed 2026.pdf", "Rahul Menon", "property", "DC-PRP-2026-2210", 1048231],
+    ["Medical Record Summary.pdf", "Sneha Pillai", "medical", "DC-MED-2026-3311", 1048230],
+    ["B.Tech Marksheet.pdf", "Arjun Nair", "education", "DC-EDU-2026-1188", 1048229],
+    ["Employment Contract.pdf", "Fatima Noor", "employment", "DC-EMP-2026-4420", 1048227],
+    ["Vehicle Registration.pdf", "Mohammed Shafi", "legal", "DC-LGL-2026-5531", 1048226],
+    ["Bank Statement Q3.pdf", "Divya Krishnan", "financial", "DC-FIN-2026-6642", 1048224],
+    ["Ownership Affidavit.pdf", "Meera Krishnan", "legal", "DC-LGL-2026-7753", 1048221],
+    ["Internship Certificate.pdf", "Vivek Thomas", "education", "DC-EDU-2026-8864", 1048219],
+    ["Insurance Policy.pdf", "Anjali Menon", "financial", "DC-FIN-2026-9975", 1048217],
+    ["Land Tax Receipt.pdf", "Karan Das", "property", "DC-PRP-2026-2086", 1048215],
+    ["Medical Fitness Certificate.pdf", "Nikhil Varma", "medical", "DC-MED-2026-3197", 1048212],
+  ];
+
+  const MOCK_EXPLORER_ANCHORS = MOCK_EXPLORER_ANCHOR_SEEDS.map(function (seed, index) {
+    const name = seed[0];
+    const owner = seed[1];
+    const category = seed[2];
+    const reference = seed[3];
+    const blockHeight = seed[4];
+    return {
+      id: "anchor-" + (index + 1),
+      name: name,
+      owner: owner,
+      category: category,
+      reference: reference,
+      fingerprint: explorerHex("fingerprint:" + reference, 64),
+      txHash: "0x" + explorerHex("tx:" + reference, 64),
+      blockHeight: blockHeight,
+      anchoredAt: new Date(
+        Date.parse(explorerBlockTime(blockHeight)) - 1200 * (index % 3)
+      ).toISOString(),
+      status: "anchored",
+    };
+  });
+
+  const MOCK_EXPLORER_BLOCKS = Array.from({ length: 24 }, function (_, index) {
+    const height = EXPLORER_BASE_HEIGHT - index;
+    const anchors = MOCK_EXPLORER_ANCHORS.filter(function (anchor) {
+      return anchor.blockHeight === height;
+    });
+    const transactions = 8 + ((index * 7) % 19) + anchors.length;
+    return {
+      height: height,
+      hash: "0x" + explorerHex("block:" + height, 64),
+      timestamp: explorerBlockTime(height),
+      transactions: transactions,
+      size: (12.4 + ((index * 13) % 47) / 10).toFixed(1) + " KB",
+      proposer: EXPLORER_VALIDATOR,
+      gasUsed: transactions * 21000 + 15000 + index * 3211,
+      previousHash:
+        height > 1
+          ? "0x" + explorerHex("block:" + (height - 1), 64)
+          : "0x" + "0".repeat(64),
+      anchors: anchors,
+    };
+  });
+
+  function mockExplorerStats() {
+    const latest = MOCK_EXPLORER_BLOCKS[0];
+    return normalizeExplorerStats({
+      block_height: latest.height,
+      transactions: 48213,
+      documents: 1042,
+      avg_block_time: 12.4,
+      chain_id: "docuchain-mainnet",
+      network: "DocuChain Mainnet",
+      consensus: "Proof of Authority",
+      validator: EXPLORER_VALIDATOR,
+      latest_block_at: latest.timestamp,
+      status: "operational",
+    });
+  }
+
+  function normalizeExplorerStats(item) {
+    const data = item || {};
+    return {
+      blockHeight:
+        Number(data.block_height != null ? data.block_height : data.height) || 0,
+      transactions:
+        Number(
+          data.transactions != null ? data.transactions : data.total_transactions
+        ) || 0,
+      documents:
+        Number(
+          data.documents != null ? data.documents : data.anchored_documents
+        ) || 0,
+      avgBlockTime:
+        Number(data.avg_block_time != null ? data.avg_block_time : data.block_time) ||
+        0,
+      chainId: data.chain_id || data.chainId || "",
+      network: data.network || data.network_name || "",
+      consensus: data.consensus || data.consensus_algorithm || "",
+      validator: data.validator || data.validator_address || "",
+      latestBlockAt: data.latest_block_at || data.latestBlockAt || null,
+      status: String(data.status || "operational").toLowerCase(),
+    };
+  }
+
+  function normalizeExplorerAnchor(item) {
+    const data = item || {};
+    const reference =
+      data.reference || data.verification_code || data.document_reference || "";
+    return {
+      id: data.id != null ? data.id : reference || data.tx_hash || "",
+      name: data.name || data.document_name || data.title || "Document",
+      owner: data.owner || data.owner_name || data.submitted_by || "",
+      category: String(data.category || "").toLowerCase(),
+      reference: reference,
+      fingerprint: data.fingerprint || data.sha256 || data.hash || "",
+      txHash: data.tx_hash || data.txHash || data.transaction_hash || "",
+      blockHeight:
+        Number(data.block_height != null ? data.block_height : data.blockHeight) || 0,
+      anchoredAt:
+        data.anchored_at || data.anchoredAt || data.created_at || data.timestamp || null,
+      status: String(data.status || "anchored").toLowerCase(),
+    };
+  }
+
+  function normalizeExplorerBlock(item) {
+    const data = item || {};
+    const hasTransactionList = Array.isArray(data.transactions);
+    const links =
+      data.anchors ||
+      data.documents ||
+      (hasTransactionList ? data.transactions : null);
+    const rawSize = data.size_label || data.size || "";
+    const txCount = hasTransactionList ? data.transactions.length : data.transactions;
+    return {
+      height: Number(data.height != null ? data.height : data.block_number) || 0,
+      hash: data.hash || data.block_hash || "",
+      timestamp: data.timestamp || data.created_at || data.anchored_at || null,
+      transactions:
+        Number(txCount != null ? txCount : data.tx_count) || 0,
+      size: typeof rawSize === "number" ? formatSize(rawSize) : String(rawSize || ""),
+      proposer: data.proposer || data.validator || "",
+      gasUsed: Number(data.gas_used != null ? data.gas_used : data.gasUsed) || 0,
+      previousHash: data.previous_hash || data.parent_hash || "",
+      anchors: Array.isArray(links) ? links.map(normalizeExplorerAnchor) : [],
+    };
+  }
+
+  function normalizeExplorerBlocksList(payload) {
+    const list = Array.isArray(payload) ? payload : (payload && payload.items) || [];
+    const items = list.map(normalizeExplorerBlock);
+    return {
+      items: items,
+      total: Array.isArray(payload) ? items.length : Number(payload.total) || items.length,
+      page: Array.isArray(payload) ? 1 : Number(payload.page) || 1,
+      pageSize: Array.isArray(payload)
+        ? items.length
+        : Number(payload.page_size) || config.pageSize || 6,
+    };
+  }
+
+  function normalizeExplorerAnchorsList(payload) {
+    const list = Array.isArray(payload) ? payload : (payload && payload.items) || [];
+    const items = list.map(normalizeExplorerAnchor);
+    return {
+      items: items,
+      total: Array.isArray(payload) ? items.length : Number(payload.total) || items.length,
+      page: Array.isArray(payload) ? 1 : Number(payload.page) || 1,
+      pageSize: Array.isArray(payload)
+        ? items.length
+        : Number(payload.page_size) || config.pageSize || 6,
+    };
+  }
+
+  function normalizeExplorerTransaction(item) {
+    const data = item || {};
+    return {
+      hash: data.hash || data.tx_hash || data.transaction_hash || "",
+      blockHeight:
+        Number(data.block_height != null ? data.block_height : data.blockHeight) || 0,
+      timestamp: data.timestamp || data.created_at || data.anchored_at || null,
+      status: String(data.status || "confirmed").toLowerCase(),
+      from: data.from || data.sender || "",
+      to: data.to || data.recipient || "",
+      method: data.method || data.function || "anchorDocument",
+      document: data.document ? normalizeExplorerAnchor(data.document) : null,
+    };
+  }
+
+  function normalizeExplorerAddress(item) {
+    const data = item || {};
+    return {
+      address: data.address || data.wallet || "",
+      balance: data.balance != null ? String(data.balance) : "",
+      transactions: Number(data.transactions != null ? data.transactions : data.tx_count) || 0,
+      documents:
+        Number(data.documents != null ? data.documents : data.anchored_documents) || 0,
+      firstSeen: data.first_seen || data.firstSeen || data.joined_at || null,
+      role: data.role || data.type || "Wallet",
+    };
+  }
+
+  function normalizeExplorerSearch(payload) {
+    const source = payload || {};
+    let type = String(source.type || "").toLowerCase();
+
+    if (!type) {
+      if (source.block) type = "block";
+      else if (source.transaction) type = "transaction";
+      else if (source.document || source.anchor) type = "document";
+      else if (source.address) type = "address";
+      else if (source.height) type = "block";
+      else type = "none";
+    }
+
+    const body = source.result || source.item || source.data || source;
+
+    if (type === "block") {
+      return {
+        type: "block",
+        block: normalizeExplorerBlock(source.block || body),
+      };
+    }
+    if (type === "transaction") {
+      return {
+        type: "transaction",
+        transaction: normalizeExplorerTransaction(source.transaction || body),
+      };
+    }
+    if (type === "document") {
+      return {
+        type: "document",
+        document: normalizeExplorerAnchor(source.document || source.anchor || body),
+      };
+    }
+    if (type === "address") {
+      const raw =
+        source.address && typeof source.address === "object" ? source.address : body;
+      return {
+        type: "address",
+        address: normalizeExplorerAddress(raw),
+      };
+    }
+    return { type: "none" };
+  }
+
+  function mockExplorerTransaction(anchor) {
+    return normalizeExplorerTransaction({
+      hash: anchor.txHash,
+      block_height: anchor.blockHeight,
+      timestamp: anchor.anchoredAt,
+      status: "confirmed",
+      from: EXPLORER_VALIDATOR,
+      to: "0x" + explorerHex("recipient:" + anchor.reference, 40),
+      method: "anchorDocument(bytes32,string)",
+      document: anchor,
+    });
+  }
+
+  function mockExplorerAddress() {
+    return normalizeExplorerAddress({
+      address: EXPLORER_VALIDATOR,
+      balance: "12,480.55 DOC",
+      transactions: 48213,
+      documents: 1042,
+      first_seen: "2024-01-12",
+      role: "Validator",
+    });
+  }
+
+  function mockExplorerSearch(query) {
+    const text = String(query || "").trim();
+    if (!text) return { type: "none" };
+
+    const lower = text.toLowerCase();
+    const bare = lower.replace(/^0x/, "");
+
+    if (/^\d+$/.test(text)) {
+      const height = Number(text);
+      const block = MOCK_EXPLORER_BLOCKS.filter(function (item) {
+        return item.height === height;
+      })[0];
+      return block
+        ? { type: "block", block: normalizeExplorerBlock(block) }
+        : { type: "none" };
+    }
+
+    if (/^[0-9a-f]{64}$/.test(bare)) {
+      const block = MOCK_EXPLORER_BLOCKS.filter(function (item) {
+        return item.hash.toLowerCase().replace(/^0x/, "") === bare;
+      })[0];
+      if (block) return { type: "block", block: normalizeExplorerBlock(block) };
+
+      const txAnchor = MOCK_EXPLORER_ANCHORS.filter(function (item) {
+        return item.txHash.toLowerCase().replace(/^0x/, "") === bare;
+      })[0];
+      if (txAnchor) {
+        return { type: "transaction", transaction: mockExplorerTransaction(txAnchor) };
+      }
+
+      const docAnchor = MOCK_EXPLORER_ANCHORS.filter(function (item) {
+        return item.fingerprint.toLowerCase() === bare;
+      })[0];
+      if (docAnchor) {
+        return { type: "document", document: normalizeExplorerAnchor(docAnchor) };
+      }
+      return { type: "none" };
+    }
+
+    if (/^[0-9a-f]{40}$/.test(bare)) {
+      return bare === EXPLORER_VALIDATOR.slice(2)
+        ? { type: "address", address: mockExplorerAddress() }
+        : { type: "none" };
+    }
+
+    let anchor = MOCK_EXPLORER_ANCHORS.filter(function (item) {
+      return item.reference.toLowerCase() === lower;
+    })[0];
+
+    if (!anchor && lower.length >= 3) {
+      anchor = MOCK_EXPLORER_ANCHORS.filter(function (item) {
+        return (
+          item.name.toLowerCase().indexOf(lower) !== -1 ||
+          item.owner.toLowerCase().indexOf(lower) !== -1 ||
+          item.reference.toLowerCase().indexOf(lower) !== -1
+        );
+      })[0];
+    }
+
+    return anchor
+      ? { type: "document", document: normalizeExplorerAnchor(anchor) }
+      : { type: "none" };
+  }
+
+  async function getExplorerStats() {
+    if (config.useMockData) return mockExplorerStats();
+    return normalizeExplorerStats(await request("/explorer/stats"));
+  }
+
+  async function getExplorerBlocks(params) {
+    const options = params || {};
+    const page = Math.max(1, Number(options.page) || 1);
+    const pageSize = Math.max(1, Number(options.pageSize) || 6);
+
+    if (config.useMockData) {
+      const items = MOCK_EXPLORER_BLOCKS.slice().sort(function (a, b) {
+        return b.height - a.height;
+      });
+      const total = items.length;
+      const start = (page - 1) * pageSize;
+      return {
+        items: items.slice(start, start + pageSize),
+        total: total,
+        page: page,
+        pageSize: pageSize,
+      };
+    }
+
+    const query = new URLSearchParams();
+    query.set("page", String(page));
+    query.set("page_size", String(pageSize));
+    return normalizeExplorerBlocksList(
+      await request("/explorer/blocks?" + query.toString())
+    );
+  }
+
+  async function getExplorerBlock(identifier) {
+    const value = String(identifier || "").trim();
+    if (!value) throw new ApiError("Block not found", 404);
+
+    if (config.useMockData) {
+      const lower = value.toLowerCase();
+      const block = /^\d+$/.test(value)
+        ? MOCK_EXPLORER_BLOCKS.filter(function (item) {
+            return item.height === Number(value);
+          })[0]
+        : MOCK_EXPLORER_BLOCKS.filter(function (item) {
+            return (
+              item.hash.toLowerCase() === lower ||
+              item.hash.toLowerCase().replace(/^0x/, "") === lower.replace(/^0x/, "")
+            );
+          })[0];
+
+      if (!block) throw new ApiError("Block not found", 404);
+      return normalizeExplorerBlock(block);
+    }
+
+    return normalizeExplorerBlock(
+      await request("/explorer/blocks/" + encodeURIComponent(value))
+    );
+  }
+
+  async function getExplorerAnchors(params) {
+    const options = params || {};
+    const page = Math.max(1, Number(options.page) || 1);
+    const pageSize = Math.max(1, Number(options.pageSize) || 6);
+    const search = String(options.search || "").trim().toLowerCase();
+
+    if (config.useMockData) {
+      let items = MOCK_EXPLORER_ANCHORS.slice().sort(function (a, b) {
+        return Date.parse(b.anchoredAt) - Date.parse(a.anchoredAt);
+      });
+      if (search) {
+        items = items.filter(function (item) {
+          return (
+            item.name.toLowerCase().indexOf(search) !== -1 ||
+            item.owner.toLowerCase().indexOf(search) !== -1 ||
+            item.reference.toLowerCase().indexOf(search) !== -1
+          );
+        });
+      }
+      const total = items.length;
+      const start = (page - 1) * pageSize;
+      return {
+        items: items.slice(start, start + pageSize).map(normalizeExplorerAnchor),
+        total: total,
+        page: page,
+        pageSize: pageSize,
+      };
+    }
+
+    const query = new URLSearchParams();
+    if (search) query.set("search", search);
+    query.set("page", String(page));
+    query.set("page_size", String(pageSize));
+    return normalizeExplorerAnchorsList(
+      await request("/explorer/anchors?" + query.toString())
+    );
+  }
+
+  async function searchExplorer(query) {
+    const text = String(query || "").trim();
+    if (!text) return { type: "none" };
+    if (config.useMockData) return mockExplorerSearch(text);
+
+    try {
+      return normalizeExplorerSearch(
+        await request("/explorer/search?q=" + encodeURIComponent(text))
+      );
+    } catch (error) {
+      if (error && error.status === 404) return { type: "none" };
+      throw error;
+    }
+  }
+
+  /* ----------------------------------------------------------
      Upload
      ---------------------------------------------------------- */
 
@@ -1670,6 +2159,11 @@
     getAdminReviews: getAdminReviews,
     getAdminActivity: getAdminActivity,
     decideAdminReview: decideAdminReview,
+    getExplorerStats: getExplorerStats,
+    getExplorerBlocks: getExplorerBlocks,
+    getExplorerBlock: getExplorerBlock,
+    getExplorerAnchors: getExplorerAnchors,
+    searchExplorer: searchExplorer,
     uploadDocument: uploadDocument,
     verifyDocument: verifyDocument,
     formatSize: formatSize,

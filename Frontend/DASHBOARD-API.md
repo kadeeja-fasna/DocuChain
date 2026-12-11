@@ -4,9 +4,10 @@ The dashboard (`pages/dashboard.html`), upload page (`pages/upload.html`),
 verify page (`pages/verify.html`), verification history
 (`pages/verification-history.html`), document library
 (`pages/my-documents.html`), profile settings (`pages/profile.html`), admin
-console (`pages/admin-dashboard.html`) and user management
-(`pages/user-management.html`) are data-driven. They talk to the backend only
-through `js/api.js`, configured by `js/config.js`.
+console (`pages/admin-dashboard.html`), user management
+(`pages/user-management.html`) and blockchain explorer
+(`pages/blockchain-explorer.html`) are data-driven. They talk to the backend
+only through `js/api.js`, configured by `js/config.js`.
 
 ## Going live
 
@@ -443,12 +444,154 @@ Recent admin/reviewer activity for the activity timeline:
 `user`, `message`, `document_name` and `time` are accepted as aliases. A plain
 array is also accepted.
 
+### `GET /api/explorer/stats`
+
+Network summary shown at the top of the blockchain explorer. The explorer is
+read-only and admin-only; every `/api/explorer/*` endpoint must require a session
+and return `403` to explicit non-admin roles. Never return documents that are
+still under review.
+
+```json
+{
+  "block_height": 1048231,
+  "transactions": 48213,
+  "documents": 1042,
+  "avg_block_time": 12.4,
+  "chain_id": "docuchain-mainnet",
+  "network": "DocuChain Mainnet",
+  "consensus": "Proof of Authority",
+  "validator": "0x8f3c9b1a2d4e6f0b8a7c5d3e1f9a2b4c6d8e0f2a",
+  "latest_block_at": "2026-12-11T09:45:00Z",
+  "status": "operational"
+}
+```
+
+`height`, `total_transactions`, `anchored_documents`, `block_time`,
+`network_name`, `consensus_algorithm`, `validator_address` and `latestBlockAt`
+are accepted as aliases. `avg_block_time` is in seconds. `status` is
+`operational | degraded | offline` (unknown values are shown as operational).
+
+### `GET /api/explorer/blocks?page=&page_size=`
+
+Paginated list of the newest blocks first. A plain array is also accepted.
+
+```json
+{
+  "items": [
+    {
+      "height": 1048231,
+      "hash": "0x7f8c...b21e",
+      "timestamp": "2026-12-11T09:45:00Z",
+      "transactions": 18,
+      "size": 18432,
+      "proposer": "0x8f3c9b1a2d4e6f0b8a7c5d3e1f9a2b4c6d8e0f2a",
+      "gas_used": 393000,
+      "previous_hash": "0x4a90...ff02",
+      "anchors": [
+        {
+          "id": "anchor-1",
+          "name": "Degree Certificate.pdf",
+          "owner": "Aisha Rahman",
+          "category": "education",
+          "reference": "DC-EDU-2026-1042",
+          "fingerprint": "9f86d081884c7d659a2feaa0c55ad015...",
+          "tx_hash": "0x51b9...83cd",
+          "block_height": 1048231,
+          "anchored_at": "2026-12-11T09:44:58Z",
+          "status": "anchored"
+        }
+      ]
+    }
+  ],
+  "total": 24,
+  "page": 1,
+  "page_size": 6
+}
+```
+
+`block_number`, `block_hash`, `created_at`, `tx_count`, `size_label`,
+`validator`, `gasUsed` and `parent_hash` are accepted as aliases. `size` may be
+bytes (formatted by the frontend) or a ready label through `size_label`. The
+anchored documents may be sent as `anchors` or `documents`; an array in
+`transactions` is also treated as the document list, with its length used as the
+transaction count.
+
+### `GET /api/explorer/blocks/{height-or-hash}`
+
+Returns one block in the same shape as a list item, including its `anchors`
+array. Height is numeric (`1048231`); a hash may be sent with or without `0x`.
+Return `404` when the block is unknown.
+
+### `GET /api/explorer/anchors?search=&page=&page_size=`
+
+Recently anchored documents, newest first. `search` matches the document name,
+owner or reference. A plain array is also accepted.
+
+```json
+{
+  "items": [
+    {
+      "id": "anchor-1",
+      "name": "Degree Certificate.pdf",
+      "owner": "Aisha Rahman",
+      "category": "education",
+      "reference": "DC-EDU-2026-1042",
+      "fingerprint": "9f86d081884c7d659a2feaa0c55ad015...",
+      "tx_hash": "0x51b9...83cd",
+      "block_height": 1048231,
+      "anchored_at": "2026-12-11T09:44:58Z",
+      "status": "anchored"
+    }
+  ],
+  "total": 12,
+  "page": 1,
+  "page_size": 6
+}
+```
+
+`document_name`, `owner_name`, `submitted_by`, `verification_code`,
+`document_reference`, `sha256`, `hash`, `transaction_hash`, `block_number`,
+`created_at` and `timestamp` are accepted as aliases. `fingerprint` must be the
+64-character SHA-256 digest that was anchored; treat it as case-insensitive.
+`status` is normally `anchored`; `pending` and `revoked` are rendered as amber
+and red badges.
+
+### `GET /api/explorer/search?q=`
+
+Universal chain search. `q` may be a block height, a 64-character block or
+transaction hash, a document reference, a SHA-256 fingerprint or a 40-character
+wallet address. Return exactly one result:
+
+```json
+{ "type": "block", "block": { "height": 1048231, "...": "..." } }
+```
+
+```json
+{ "type": "transaction", "transaction": { "hash": "0x51b9...", "block_height": 1048231, "timestamp": "2026-12-11T09:44:58Z", "status": "confirmed", "from": "0x8f3c...", "to": "0xa71d...", "method": "anchorDocument(bytes32,string)", "document": { "name": "Degree Certificate.pdf", "reference": "DC-EDU-2026-1042", "...": "..." } } }
+```
+
+```json
+{ "type": "document", "document": { "name": "Degree Certificate.pdf", "reference": "DC-EDU-2026-1042", "...": "..." } }
+```
+
+```json
+{ "type": "address", "address": { "address": "0x8f3c...", "balance": "12,480.55 DOC", "transactions": 48213, "documents": 1042, "first_seen": "2024-01-12", "role": "Validator" } }
+```
+
+Return `404` when nothing matches; the frontend shows a "no results" note.
+Results may also be wrapped as `{ "result": ... }` or `{ "item": ... }`. The
+search endpoint must be rate-limited, must not allow wildcard scans, and must
+never reveal documents the caller is not allowed to see.
+
 ## Security checklist
 
 - Every `/api/documents*` endpoint must filter by the authenticated user.
-- Every `/api/admin/*` endpoint must check the caller's role server-side and
-  return `403` to non-admins. The client-side role guard and the hidden sidebar
-  link are convenience only.
+- Every `/api/admin/*` and `/api/explorer/*` endpoint must check the caller's
+  role server-side and return `403` to non-admins. The client-side role guard and
+  the hidden sidebar link are convenience only.
+- Explorer endpoints are read-only: do not expose draft, rejected or private
+  documents, and never accept a client-supplied fingerprint as proof. Recompute
+  hashes server-side when verifying.
 - Return `401` (not an empty list) when there is no session.
 - Set the session cookie `HttpOnly`, `Secure` and `SameSite=Lax`.
 - Enable CSRF protection for `POST`, `PATCH` and `PUT` endpoints (Django default).
@@ -478,5 +621,9 @@ array is also accepted.
   and while the role is still unknown in demo mode, so the console can be
   previewed. The admin page repeats the role check and shows an
   access-restricted state for members and other non-admin roles.
+- The blockchain explorer is read-only. Its sample blocks, anchored documents
+  and network summary are generated deterministically in `js/api.js`; the page
+  never writes to the backend and keeps the search query and page numbers in
+  the URL (`?q=&bpage=&apage=`).
 - The dashboard table keeps its own horizontal scroll on small screens. The
   document library turns each row into a stacked card below 700px instead.

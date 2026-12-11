@@ -19,15 +19,6 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
 
-  if (config.useMockData) {
-    const demoBadge = document.getElementById("dashDemoBadge");
-    if (demoBadge) demoBadge.hidden = false;
-    console.warn(
-      "DocuChain document library is running on demo data. " +
-        "Set useMockData: false in js/config.js to use the real API."
-    );
-  }
-
   const redirectToLogin = () => {
     window.location.replace(config.loginUrl || "login.html");
   };

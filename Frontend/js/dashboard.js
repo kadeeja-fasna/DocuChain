@@ -1,9 +1,8 @@
 /* ============================================================
    DocuChain dashboard — behaviour
    ------------------------------------------------------------
-   Renders the dashboard from DocuChainAPI (js/api.js). While
-   config.useMockData is true it runs on demo data; flip that flag
-   in js/config.js to use the real backend.
+   Renders the dashboard from DocuChainAPI (js/api.js). Point the
+   API at the real backend in js/config.js when it is ready.
    ============================================================ */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -16,16 +15,6 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!api) {
     console.error("DocuChain: js/api.js did not load.");
     return;
-  }
-
-  /* Make it obvious when the page is running on sample data. */
-  if (config.useMockData) {
-    const demoBadge = document.getElementById("dashDemoBadge");
-    if (demoBadge) demoBadge.hidden = false;
-    console.warn(
-      "DocuChain dashboard is running on demo data. " +
-        "Set useMockData: false in js/config.js to use the real API."
-    );
   }
 
   /* ----------------------------------------------------------
@@ -189,6 +178,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const userNameEl = document.getElementById("dashUserName");
   const userWorkspaceEl = document.getElementById("dashUserWorkspace");
   const userAvatarEl = document.getElementById("dashUserAvatar");
+  const adminLinkEl = document.getElementById("navAdminLink");
+
+  const ADMIN_ROLES = ["admin", "administrator", "owner", "superadmin", "staff"];
+  const canOpenAdmin = (role) => {
+    const value = String(role || "").trim().toLowerCase();
+    /* An empty role means the backend has not told us yet; the
+       admin page and the server still enforce real permissions. */
+    return !value || ADMIN_ROLES.indexOf(value) !== -1;
+  };
 
   const renderUser = (user) => {
     if (!user) return;
@@ -196,6 +194,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (userWorkspaceEl && user.workspace) {
       userWorkspaceEl.textContent = user.workspace;
     }
+    if (adminLinkEl) adminLinkEl.hidden = !canOpenAdmin(user.role);
     if (userAvatarEl && user.avatarUrl) {
       userAvatarEl.textContent = "";
       const image = document.createElement("img");

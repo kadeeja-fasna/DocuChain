@@ -94,6 +94,13 @@
           </svg>
           <span>Profile</span>
         </a>
+        <a href="admin-dashboard.html" class="dash-nav-link" id="navAdminLink" hidden>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3L20 6.4V11.5C20 16.8 16.7 20.6 12 22C7.3 20.6 4 16.8 4 11.5V6.4L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Admin overview</span>
+        </a>
       </nav>
 
       <div class="dash-sidebar-foot">
@@ -143,10 +150,6 @@
           <label class="visually-hidden" for="dashSearch">Search your documents</label>
           <input id="dashSearch" type="search" placeholder="Search documents…" autocomplete="off" />
         </div>
-
-        <span class="dash-demo" id="dashDemoBadge" title="Showing built-in sample data until the backend is connected" hidden>
-          Demo data
-        </span>
 
         <div class="dash-notif">
           <button class="dash-icon-btn" id="dashBell" type="button" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="dashNotifPanel">

@@ -1,10 +1,9 @@
 /* ============================================================
    DocuChain — Upload document page
    ------------------------------------------------------------
-   Handles the app shell (sidebar, account menu, sign-out), the
-   file picker / drag-and-drop, client-side validation, upload
-   progress and the success state. Uploads go through
-   DocuChainAPI.uploadDocument (js/api.js).
+   Handles the sign-out link, the file picker / drag-and-drop,
+   client-side validation, upload progress and the success state.
+   Uploads go through DocuChainAPI.uploadDocument (js/api.js).
    ============================================================ */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -12,99 +11,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const config = window.DOCUCHAIN_CONFIG || {};
   const api = window.DocuChainAPI;
-  const body = document.body;
 
   if (!api) {
     console.error("DocuChain: js/api.js did not load.");
     return;
   }
 
-  if (config.useMockData) {
-    const demoBadge = document.getElementById("dashDemoBadge");
-    if (demoBadge) demoBadge.hidden = false;
-    console.warn(
-      "DocuChain is running on demo data. " +
-        "Set useMockData: false in js/config.js to use the real API."
-    );
-  }
-
   const redirectToLogin = () => {
     window.location.replace(config.loginUrl || "login.html");
   };
-
-  /* ----------------------------------------------------------
-     Mobile sidebar
-     ---------------------------------------------------------- */
-  const sidebar = document.getElementById("dashSidebar");
-  const backdrop = document.getElementById("dashBackdrop");
-  const menuBtn = document.getElementById("dashMenu");
-  const closeBtn = document.getElementById("dashClose");
-
-  const openSidebar = () => {
-    sidebar.classList.add("is-open");
-    backdrop.classList.add("is-visible");
-    body.classList.add("dash-nav-open");
-    menuBtn.setAttribute("aria-expanded", "true");
-    if (closeBtn) closeBtn.focus();
-  };
-
-  const closeSidebar = (returnFocus) => {
-    sidebar.classList.remove("is-open");
-    backdrop.classList.remove("is-visible");
-    body.classList.remove("dash-nav-open");
-    menuBtn.setAttribute("aria-expanded", "false");
-    if (returnFocus) menuBtn.focus();
-  };
-
-  if (sidebar && backdrop && menuBtn) {
-    menuBtn.addEventListener("click", openSidebar);
-    backdrop.addEventListener("click", () => closeSidebar(true));
-    if (closeBtn) closeBtn.addEventListener("click", () => closeSidebar(true));
-
-    sidebar.querySelectorAll(".dash-nav-link").forEach((link) => {
-      link.addEventListener("click", () => {
-        if (window.innerWidth <= 1024) closeSidebar(false);
-      });
-    });
-
-    window.addEventListener("resize", () => {
-      if (window.innerWidth > 1024 && sidebar.classList.contains("is-open")) {
-        closeSidebar(false);
-      }
-    });
-  }
-
-  /* ----------------------------------------------------------
-     Account menu
-     ---------------------------------------------------------- */
-  const userBtn = document.getElementById("dashUserBtn");
-  const userMenu = document.getElementById("dashUserMenu");
-  const userWrap = userBtn ? userBtn.closest(".dash-user") : null;
-
-  const closeAccountMenu = () => {
-    if (!userBtn || !userMenu) return;
-    userMenu.hidden = true;
-    userBtn.setAttribute("aria-expanded", "false");
-  };
-
-  if (userBtn && userMenu && userWrap) {
-    userBtn.addEventListener("click", (event) => {
-      event.stopPropagation();
-      const willOpen = userMenu.hidden;
-      userMenu.hidden = !willOpen;
-      userBtn.setAttribute("aria-expanded", String(willOpen));
-    });
-
-    document.addEventListener("click", (event) => {
-      if (!userWrap.contains(event.target)) closeAccountMenu();
-    });
-  }
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    closeAccountMenu();
-    if (sidebar && sidebar.classList.contains("is-open")) closeSidebar(true);
-  });
 
   /* ----------------------------------------------------------
      Auth guard + account details

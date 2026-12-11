@@ -1,7 +1,7 @@
 /* ============================================================
    DocuChain — Verify a document page
-   Builds on dashboard.css + upload.css (same shell and form
-   components). Adds the result panel, steps and demo hint.
+   Builds on dashboard.css + upload.css (same layout and form
+   components). Adds the result panel and the steps card.
    ============================================================ */
 
 .verify-fields {
@@ -118,7 +118,7 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #94a3b8;
+  color: #64748b;
 }
 
 .verify-meta dd {
@@ -152,7 +152,7 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #7d8ea9;
+  color: #5f6f86;
 }
 
 .verify-fingerprint code {
@@ -174,7 +174,7 @@
   font-weight: 700;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--color-primary);
+  color: #0864d6;
   cursor: pointer;
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
@@ -210,7 +210,7 @@
   flex-shrink: 0;
   border-radius: 50%;
   background: #e5f0ff;
-  color: var(--color-primary);
+  color: #0864d6;
   font-size: 0.73rem;
   font-weight: 800;
 }
@@ -226,74 +226,6 @@
   font-size: 0.76rem;
   line-height: 1.5;
   color: var(--dash-muted);
-}
-
-/* ------------------------------------------------------------
-   Demo hint
-   ------------------------------------------------------------ */
-.verify-demo-hint {
-  border-color: #dbe7f8;
-  background: #f8fbff;
-}
-
-.verify-demo-hint h2 {
-  margin-bottom: 4px;
-}
-
-.verify-demo-hint p {
-  font-size: 0.76rem;
-  line-height: 1.5;
-  color: var(--dash-muted);
-}
-
-.verify-demo-hint ul {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin: 10px 0;
-}
-
-.verify-demo-hint li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.verify-demo-hint code {
-  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-  font-size: 0.7rem;
-  color: #334155;
-  overflow-wrap: anywhere;
-}
-
-.verify-demo-note {
-  font-size: 0.72rem !important;
-  color: #8b9ab4 !important;
-}
-
-.verify-sample {
-  flex-shrink: 0;
-  padding: 2px 7px;
-  border-radius: 999px;
-  font-size: 0.61rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-}
-
-.verify-sample.is-verified {
-  background: #e9f9ef;
-  color: #15803d;
-}
-
-.verify-sample.is-pending {
-  background: #fef7e6;
-  color: #b45309;
-}
-
-.verify-sample.is-rejected {
-  background: #fef2f2;
-  color: #b91c1c;
 }
 
 /* ------------------------------------------------------------

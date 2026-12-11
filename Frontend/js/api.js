@@ -859,6 +859,160 @@
   }
 
   /* ----------------------------------------------------------
+     Admin console demo data
+     ---------------------------------------------------------- */
+
+  const MOCK_ADMIN_DECISIONS_KEY = "docuchain.mockAdminDecisions";
+
+  const MOCK_ADMIN_USERS = [
+    { id: 101, name: "Aisha Rahman", email: "aisha.rahman@gmail.com", role: "member", status: "active", documents: 14, joined_at: "2026-11-02", last_active_at: "2026-12-11T08:40:00Z" },
+    { id: 102, name: "Rahul Menon", email: "rahul.menon@gmail.com", role: "member", status: "active", documents: 9, joined_at: "2026-11-14", last_active_at: "2026-12-10T19:22:00Z" },
+    { id: 103, name: "Fatima Noor", email: "fatima.noor@gmail.com", role: "reviewer", status: "active", documents: 22, joined_at: "2026-10-21", last_active_at: "2026-12-11T07:05:00Z" },
+    { id: 104, name: "Arjun Nair", email: "arjun.nair@gmail.com", role: "member", status: "active", documents: 6, joined_at: "2026-11-28", last_active_at: "2026-12-09T15:48:00Z" },
+    { id: 105, name: "Sneha Pillai", email: "sneha.pillai@gmail.com", role: "member", status: "suspended", documents: 3, joined_at: "2026-09-09", last_active_at: "2026-11-30T10:12:00Z" },
+    { id: 106, name: "Mohammed Shafi", email: "mohammed.shafi@gmail.com", role: "admin", status: "active", documents: 31, joined_at: "2026-08-17", last_active_at: "2026-12-11T09:10:00Z" },
+    { id: 107, name: "Divya Krishnan", email: "divya.krishnan@gmail.com", role: "member", status: "active", documents: 5, joined_at: "2026-12-04", last_active_at: "2026-12-11T06:30:00Z" },
+    { id: 108, name: "Karan Das", email: "karan.das@gmail.com", role: "member", status: "invited", documents: 0, joined_at: "2026-12-09", last_active_at: "" },
+  ];
+
+  const MOCK_ADMIN_REVIEWS = [
+    { id: "rev-4101", name: "Property Deed.pdf", owner: "Rahul Menon", reference: "DOC-2026-118", category: "property", risk: "standard", submitted_at: "2026-12-11T07:20:00Z" },
+    { id: "rev-4102", name: "Employment Contract.pdf", owner: "Arjun Nair", reference: "DOC-2026-114", category: "employment", risk: "standard", submitted_at: "2026-12-10T16:05:00Z" },
+    { id: "rev-4103", name: "Degree Certificate.pdf", owner: "Divya Krishnan", reference: "DOC-2026-109", category: "education", risk: "priority", submitted_at: "2026-12-10T09:12:00Z" },
+    { id: "rev-4104", name: "Medical Report.pdf", owner: "Fatima Noor", reference: "DOC-2026-103", category: "medical", risk: "priority", submitted_at: "2026-12-09T14:44:00Z" },
+    { id: "rev-4105", name: "Invoice #2041.pdf", owner: "Karan Das", reference: "DOC-2026-098", category: "financial", risk: "flagged", submitted_at: "2026-12-09T08:30:00Z" },
+  ];
+
+  const MOCK_ADMIN_ACTIVITY = [
+    { id: "aa-1", actor: "Mohammed Shafi", action: "approved", target: "Property Deed.pdf", type: "review", created_at: "2026-12-11T09:02:00Z" },
+    { id: "aa-2", actor: "Divya Krishnan", action: "created an account", target: "", type: "user", created_at: "2026-12-11T06:18:00Z" },
+    { id: "aa-3", actor: "Fatima Noor", action: "flagged a duplicate hash on", target: "Invoice #2041.pdf", type: "review", created_at: "2026-12-10T17:41:00Z" },
+    { id: "aa-4", actor: "Arjun Nair", action: "uploaded", target: "Employment Contract.pdf", type: "document", created_at: "2026-12-10T16:05:00Z" },
+    { id: "aa-5", actor: "Mohammed Shafi", action: "suspended", target: "Sneha Pillai's account", type: "user", created_at: "2026-12-10T11:26:00Z" },
+  ];
+
+  const MOCK_ADMIN_GROWTH = [
+    { month: "Jul", value: 12 },
+    { month: "Aug", value: 17 },
+    { month: "Sep", value: 14 },
+    { month: "Oct", value: 23 },
+    { month: "Nov", value: 28 },
+    { month: "Dec", value: 34 },
+  ];
+
+  function readMockAdminDecisions() {
+    try {
+      const raw = window.sessionStorage.getItem(MOCK_ADMIN_DECISIONS_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function writeMockAdminDecisions(list) {
+    try {
+      window.sessionStorage.setItem(MOCK_ADMIN_DECISIONS_KEY, JSON.stringify(list));
+    } catch (error) {
+      /* Storage can be unavailable (private mode); decisions then live
+         only until the page is reloaded. */
+    }
+  }
+
+  function mockAdminReviews() {
+    const decided = readMockAdminDecisions().map(function (item) {
+      return item.id;
+    });
+    return MOCK_ADMIN_REVIEWS.filter(function (item) {
+      return decided.indexOf(item.id) === -1;
+    });
+  }
+
+  function normalizeAdminUser(item) {
+    const data = item || {};
+    return {
+      id: data.id != null ? data.id : data.pk,
+      name: data.name || data.full_name || data.email || "Account",
+      email: data.email || "",
+      role: String(data.role || "member").toLowerCase(),
+      status: String(data.status || "active").toLowerCase(),
+      documents: Number(data.documents != null ? data.documents : data.document_count) || 0,
+      joinedAt: data.joined_at || data.joinedAt || data.created_at || null,
+      lastActiveAt: data.last_active_at || data.lastActiveAt || data.last_seen || null,
+    };
+  }
+
+  function normalizeAdminUsersList(payload) {
+    const list = Array.isArray(payload) ? payload : (payload && payload.items) || [];
+    const items = list.map(normalizeAdminUser);
+    return {
+      items,
+      total: Array.isArray(payload) ? items.length : Number(payload.total) || items.length,
+      page: Array.isArray(payload) ? 1 : Number(payload.page) || 1,
+      pageSize: Array.isArray(payload)
+        ? items.length
+        : Number(payload.page_size) || config.pageSize || 8,
+    };
+  }
+
+  function normalizeAdminReview(item) {
+    const data = item || {};
+    return {
+      id: data.id != null ? data.id : data.pk,
+      name: data.name || data.document_name || data.title || "Untitled document",
+      owner: data.owner || data.owner_name || data.submitted_by || "",
+      reference: data.reference || data.verification_code || "",
+      category: String(data.category || "").toLowerCase(),
+      risk: String(data.risk || "standard").toLowerCase(),
+      submittedAt: data.submitted_at || data.submittedAt || data.created_at || null,
+    };
+  }
+
+  function normalizeAdminReviewsList(payload) {
+    const list = Array.isArray(payload) ? payload : (payload && payload.items) || [];
+    const items = list.map(normalizeAdminReview);
+    return {
+      items,
+      total: Array.isArray(payload) ? items.length : Number(payload.total) || items.length,
+      page: Array.isArray(payload) ? 1 : Number(payload.page) || 1,
+      pageSize: Array.isArray(payload)
+        ? items.length
+        : Number(payload.page_size) || config.pageSize || 8,
+    };
+  }
+
+  function normalizeAdminActivity(item) {
+    const data = item || {};
+    return {
+      id: data.id != null ? data.id : data.pk,
+      actor: data.actor || data.user || data.user_name || "System",
+      action: data.action || data.message || "",
+      target: data.target || data.document_name || "",
+      type: String(data.type || "system").toLowerCase(),
+      createdAt: data.created_at || data.createdAt || data.time || null,
+    };
+  }
+
+  function normalizeAdminGrowth(item) {
+    const data = item || {};
+    return {
+      month: String(data.month || data.label || ""),
+      value: Number(data.value != null ? data.value : data.users) || 0,
+    };
+  }
+
+  function mockAdminStats() {
+    return {
+      users: 128,
+      documents: 1042,
+      pending: mockAdminReviews().length,
+      verifications: 386,
+      newUsers: 34,
+      verifiedRate: 91,
+    };
+  }
+
+  /* ----------------------------------------------------------
      Public API
      ---------------------------------------------------------- */
 
@@ -1078,6 +1232,132 @@
   }
 
   /* ----------------------------------------------------------
+     Admin console
+     ---------------------------------------------------------- */
+
+  async function getAdminStats() {
+    if (config.useMockData) return mockAdminStats();
+
+    const data = (await request("/admin/stats")) || {};
+    return {
+      users: Number(data.users != null ? data.users : data.total_users) || 0,
+      documents: Number(data.documents != null ? data.documents : data.total_documents) || 0,
+      pending: Number(data.pending != null ? data.pending : data.pending_reviews) || 0,
+      verifications: Number(data.verifications != null ? data.verifications : data.checks) || 0,
+      newUsers: Number(data.new_users != null ? data.new_users : data.newUsers) || 0,
+      verifiedRate:
+        Number(data.verified_rate != null ? data.verified_rate : data.verifiedRate) || 0,
+    };
+  }
+
+  async function getAdminGrowth() {
+    if (config.useMockData) {
+      return MOCK_ADMIN_GROWTH.map(normalizeAdminGrowth);
+    }
+
+    const data = await request("/admin/stats/growth");
+    const list = Array.isArray(data) ? data : (data && data.items) || [];
+    return list.map(normalizeAdminGrowth);
+  }
+
+  async function getAdminUsers(params) {
+    const options = params || {};
+    const page = Math.max(1, Number(options.page) || 1);
+    const pageSize = Math.max(1, Number(options.pageSize) || 6);
+    const search = String(options.search || "").trim();
+    const role = String(options.role || "all").toLowerCase();
+    const status = String(options.status || "all").toLowerCase();
+
+    if (config.useMockData) {
+      let users = MOCK_ADMIN_USERS.map(normalizeAdminUser);
+      if (search) {
+        const needle = search.toLowerCase();
+        users = users.filter(function (user) {
+          return [user.name, user.email].join(" ").toLowerCase().indexOf(needle) !== -1;
+        });
+      }
+      if (role !== "all") {
+        users = users.filter(function (user) { return user.role === role; });
+      }
+      if (status !== "all") {
+        users = users.filter(function (user) { return user.status === status; });
+      }
+      const total = users.length;
+      const start = (page - 1) * pageSize;
+      return {
+        items: users.slice(start, start + pageSize),
+        total,
+        page,
+        pageSize,
+      };
+    }
+
+    const query = new URLSearchParams();
+    if (search) query.set("search", search);
+    if (role !== "all") query.set("role", role);
+    if (status !== "all") query.set("status", status);
+    query.set("page", String(page));
+    query.set("page_size", String(pageSize));
+    return normalizeAdminUsersList(await request("/admin/users?" + query.toString()));
+  }
+
+  async function getAdminReviews(params) {
+    const options = params || {};
+    const page = Math.max(1, Number(options.page) || 1);
+    const pageSize = Math.max(1, Number(options.pageSize) || 6);
+
+    if (config.useMockData) {
+      const items = mockAdminReviews()
+        .slice()
+        .sort(function (a, b) {
+          return String(b.submitted_at).localeCompare(String(a.submitted_at));
+        })
+        .map(normalizeAdminReview);
+      const total = items.length;
+      const start = (page - 1) * pageSize;
+      return {
+        items: items.slice(start, start + pageSize),
+        total,
+        page,
+        pageSize,
+      };
+    }
+
+    const query = new URLSearchParams();
+    query.set("status", options.status || "pending");
+    query.set("page", String(page));
+    query.set("page_size", String(pageSize));
+    return normalizeAdminReviewsList(await request("/admin/reviews?" + query.toString()));
+  }
+
+  async function getAdminActivity() {
+    if (config.useMockData) {
+      return MOCK_ADMIN_ACTIVITY.map(normalizeAdminActivity);
+    }
+    const data = await request("/admin/activity");
+    const list = Array.isArray(data) ? data : (data && data.items) || [];
+    return list.map(normalizeAdminActivity);
+  }
+
+  async function decideAdminReview(id, decision) {
+    const value = decision === "rejected" ? "rejected" : "approved";
+
+    if (config.useMockData) {
+      const decisions = readMockAdminDecisions().filter(function (item) {
+        return item.id !== id;
+      });
+      decisions.push({ id: id, decision: value });
+      writeMockAdminDecisions(decisions);
+      return { id: id, decision: value };
+    }
+
+    return request("/admin/reviews/" + encodeURIComponent(String(id)) + "/decision", {
+      method: "POST",
+      body: { decision: value },
+    });
+  }
+
+  /* ----------------------------------------------------------
      Upload
      ---------------------------------------------------------- */
 
@@ -1294,6 +1574,12 @@
     getNotifications: getNotifications,
     markNotificationsRead: markNotificationsRead,
     getActivity: getActivity,
+    getAdminStats: getAdminStats,
+    getAdminGrowth: getAdminGrowth,
+    getAdminUsers: getAdminUsers,
+    getAdminReviews: getAdminReviews,
+    getAdminActivity: getAdminActivity,
+    decideAdminReview: decideAdminReview,
     uploadDocument: uploadDocument,
     verifyDocument: verifyDocument,
     formatSize: formatSize,

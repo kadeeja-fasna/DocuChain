@@ -1,10 +1,11 @@
 # Dashboard, upload, verify & documents — backend integration
 
 The dashboard (`pages/dashboard.html`), upload page (`pages/upload.html`),
-verify page (`pages/verify.html`), document library
-(`pages/my-documents.html`) and profile settings (`pages/profile.html`) are
-data-driven. They talk to the backend only through `js/api.js`, configured by
-`js/config.js`.
+verify page (`pages/verify.html`), verification history
+(`pages/verification-history.html`), document library
+(`pages/my-documents.html`), profile settings (`pages/profile.html`) and admin
+console (`pages/admin-dashboard.html`) are data-driven. They talk to the backend
+only through `js/api.js`, configured by `js/config.js`.
 
 ## Going live
 
@@ -18,8 +19,10 @@ data-driven. They talk to the backend only through `js/api.js`, configured by
    over HTTPS.
 6. Keep `maxUploadSizeMb` in sync with the backend's upload limit.
 
-While `useMockData` is `true`, the topbar shows a **Demo data** badge and the
-console prints a reminder. In production it stays hidden.
+While `useMockData` is `true`, every page renders from the built-in sample data
+in `js/api.js` and nothing is sent to the backend. Set it to `false` to talk to
+the API. The public-facing pages show the same empty/error states either way;
+sample data is never written into the HTML.
 
 ## Authentication
 
@@ -287,9 +290,137 @@ no-match results). `status` is `all | verified | pending | rejected | not_found`
 { "total": 11, "verified": 6, "pending": 3, "rejected": 1, "not_found": 1 }
 ```
 
+### `GET /api/admin/stats`
+
+The admin console (`pages/admin-dashboard.html`) is only reachable by admin
+roles. Every `/api/admin/*` endpoint must return `403` for a signed-in
+non-admin user, not just hide the link in the UI.
+
+```json
+{
+  "users": 128,
+  "documents": 1042,
+  "pending": 5,
+  "verifications": 386,
+  "verified_rate": 91,
+  "new_users": 34
+}
+```
+
+`total_users`, `total_documents`, `pending_reviews` and `checks` are accepted as
+aliases. `new_users` is the count for the current growth period; `verified_rate`
+is a percentage.
+
+### `GET /api/admin/stats/growth`
+
+Sign-ups (or verifications) per period for the growth chart:
+
+```json
+{
+  "items": [
+    { "month": "2026-07", "value": 18 },
+    { "month": "2026-08", "value": 26 }
+  ]
+}
+```
+
+`label` and `users` are accepted as aliases for `month` and `value`.
+
+### `GET /api/admin/users?search=&role=&status=&page=&page_size=`
+
+Paginated user directory for the Users table. `role` and `status` are
+`all | member | reviewer | admin` and `all | active | suspended`.
+
+```json
+{
+  "items": [
+    {
+      "id": 101,
+      "name": "Aisha Rahman",
+      "email": "aisha.rahman@gmail.com",
+      "role": "member",
+      "status": "active",
+      "documents": 14,
+      "joined_at": "2026-11-02",
+      "last_active_at": "2026-12-11T08:40:00Z"
+    }
+  ],
+  "total": 128,
+  "page": 1,
+  "page_size": 6
+}
+```
+
+`full_name`, `document_count`, `created_at` and `last_seen` are accepted as
+aliases. A plain array is also accepted.
+
+### `GET /api/admin/reviews?status=&page=&page_size=`
+
+The reviewer queue. `status` defaults to `pending`; `risk` is
+`standard | elevated | high`.
+
+```json
+{
+  "items": [
+    {
+      "id": "rev-4101",
+      "name": "Property Deed.pdf",
+      "owner": "Rahul Menon",
+      "reference": "DOC-2026-118",
+      "category": "property",
+      "risk": "standard",
+      "submitted_at": "2026-12-11T07:20:00Z"
+    }
+  ],
+  "total": 5,
+  "page": 1,
+  "page_size": 6
+}
+```
+
+`document_name`, `submitted_by`, `verification_code` and `created_at` are
+accepted as aliases. A plain array is also accepted.
+
+### `POST /api/admin/reviews/{id}/decision`
+
+Records a reviewer decision and returns the updated review.
+
+```json
+{ "decision": "approved" }
+```
+
+`decision` is `approved` or `rejected`. The view must re-check the caller's admin
+role, require CSRF, and return `409` if the review was already decided by
+someone else.
+
+### `GET /api/admin/activity`
+
+Recent admin/reviewer activity for the activity timeline:
+
+```json
+{
+  "items": [
+    {
+      "id": 1,
+      "actor": "Fatima Noor",
+      "action": "approved a document",
+      "target": "Degree Certificate.pdf",
+      "type": "review",
+      "created_at": "2026-12-11T08:05:00Z"
+    }
+  ]
+}
+```
+
+`user`, `message`, `document_name` and `time` are accepted as aliases. A plain
+array is also accepted.
+
 ## Security checklist
 
 - Every `/api/documents*` endpoint must filter by the authenticated user.
+- Every `/api/admin/*` endpoint must check the caller's role server-side and
+  return `403` to non-admins. The client-side role guard and the hidden sidebar
+  link are convenience only.
 - Return `401` (not an empty list) when there is no session.
 - Set the session cookie `HttpOnly`, `Secure` and `SameSite=Lax`.
 - Enable CSRF protection for `POST`, `PATCH` and `PUT` endpoints (Django default).
@@ -312,5 +443,11 @@ no-match results). `status` is `all | verified | pending | rejected | not_found`
 - Profile edits, notification preferences and the demo avatar are kept in
   `sessionStorage` (`docuchain.mockUser`) during the demo. Password changes are
   not simulated against a server.
+- Admin review decisions made in the demo are kept in
+  `sessionStorage` (`docuchain.mockAdminDecisions`), so an approved item stays
+  out of the queue until the tab is closed.
+- The "Admin overview" link appears in the dashboard sidebar for admin roles
+  (and while the role is still unknown in mock mode). The admin page repeats
+  the role check and shows an access-restricted state for members.
 - The dashboard table keeps its own horizontal scroll on small screens. The
   document library turns each row into a stacked card below 700px instead.

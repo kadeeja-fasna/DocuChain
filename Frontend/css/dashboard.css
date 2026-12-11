@@ -8,8 +8,8 @@
   --dash-card: #ffffff;
   --dash-border: #e5ecf6;
   --dash-text: #0b1b3d;
-  --dash-muted: #71809b;
-  --dash-soft: #94a3b8;
+  --dash-muted: #5f6f86;
+  --dash-soft: #64748b;
   --dash-sidebar-w: 264px;
   background: var(--dash-bg);
   color: var(--color-text-dark);
@@ -146,6 +146,10 @@ body.dash-nav-open {
   font-weight: 600;
   color: #b6c6e3;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.dash-nav-link[hidden] {
+  display: none;
 }
 
 .dash-nav-link svg {
@@ -900,7 +904,7 @@ body.dash-nav-open {
   gap: 5px;
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--color-primary);
+  color: #0864d6;
   white-space: nowrap;
 }
 
@@ -971,7 +975,7 @@ body.dash-nav-open {
   letter-spacing: 0.08em;
   text-align: left;
   text-transform: uppercase;
-  color: #8b9ab4;
+  color: #64748b;
 }
 
 .dash-table td {
@@ -1090,7 +1094,7 @@ body.dash-nav-open {
   padding: 13px 20px;
   border-top: 1px solid #eef2f8;
   font-size: 0.74rem;
-  color: #8b9ab4;
+  color: #64748b;
 }
 
 /* Loading / error / empty table states */
@@ -1098,7 +1102,7 @@ body.dash-nav-open {
   padding: 34px 20px;
   font-size: 0.85rem;
   text-align: center;
-  color: #8b9ab4;
+  color: #64748b;
 }
 
 .dash-table td.dash-state.is-error {
@@ -1168,7 +1172,7 @@ body.dash-nav-open {
 .dash-pager-label {
   font-size: 0.74rem;
   white-space: nowrap;
-  color: #8b9ab4;
+  color: #64748b;
 }
 
 /* Dropdown / activity placeholders */
@@ -1176,13 +1180,13 @@ body.dash-nav-open {
   padding: 18px 14px;
   font-size: 0.8rem;
   text-align: center;
-  color: #8b9ab4;
+  color: #64748b;
 }
 
 .dash-activity-empty {
   padding: 6px 0;
   font-size: 0.8rem;
-  color: #8b9ab4;
+  color: #64748b;
 }
 
 /* Side column */

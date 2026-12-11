@@ -1,0 +1,789 @@
+/* ============================================================
+   DocuChain — Verification history
+   Builds on dashboard.css (shell, stat cards, table, badges and
+   pager). This file adds the audit-trail heading, toolbar, date
+   filter, expandable audit details and the stacked card layout.
+   ============================================================ */
+
+.vh-page {
+  background-color: #f4f7fb;
+}
+
+.vh-page .navbar .btn-primary {
+  background-color: #005ce6;
+  border-color: #005ce6;
+}
+
+.vh-page .navbar .btn-primary:hover {
+  background-color: #0047b3;
+  border-color: #0047b3;
+}
+
+.vh-signout {
+  padding: 8px 2px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #475569;
+  transition: color var(--transition);
+}
+
+.vh-signout:hover {
+  color: #dc2626;
+}
+
+/* ------------------------------------------------------------
+   Page layout
+   ------------------------------------------------------------ */
+.vh-main {
+  padding: 38px 0 64px;
+}
+
+.vh-shell {
+  max-width: 1200px;
+}
+
+.vh-intro {
+  margin-bottom: 24px;
+}
+
+.vh-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 18px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #475569;
+  transition: color var(--transition);
+}
+
+.vh-back svg {
+  width: 17px;
+  height: 17px;
+}
+
+.vh-back:hover {
+  color: #005ce6;
+}
+
+/* ------------------------------------------------------------
+   Page heading
+   ------------------------------------------------------------ */
+.vh-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.vh-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.vh-head h1 {
+  margin: 5px 0 7px;
+  font-size: clamp(1.7rem, 3vw, 2.15rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--dash-text);
+}
+
+.vh-head p:not(.vh-eyebrow) {
+  max-width: 68ch;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: #475569;
+}
+
+.vh-head strong {
+  font-weight: 700;
+  color: #334155;
+}
+
+.vh-inline-action {
+  font-weight: 700;
+  color: #334155;
+}
+
+.vh-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.vh-actions .btn {
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 9px;
+  font-size: 0.84rem;
+}
+
+.vh-actions .btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* .btn-outline is light-on-dark by default (used on the dashboard
+   banner). On this white content area it needs a light treatment. */
+.vh-actions .btn-outline {
+  border-color: var(--dash-border);
+  background: #ffffff;
+  color: #5a6a85;
+  box-shadow: none;
+}
+
+.vh-actions .btn-outline:hover:not(:disabled) {
+  border-color: #c9dcf5;
+  background: #f1f7ff;
+  color: var(--color-primary);
+}
+
+.vh-export:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+@keyframes vh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vh-export.is-busy svg {
+  animation: vh-spin 0.9s linear infinite;
+}
+
+/* ------------------------------------------------------------
+   Summary cards
+   ------------------------------------------------------------ */
+.dash-stats.vh-stats {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-top: 0;
+}
+
+.dash-stat-icon.is-slate {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+/* ------------------------------------------------------------
+   History panel
+   ------------------------------------------------------------ */
+.vh-panel {
+  margin-top: 20px;
+}
+
+.vh-panel-head {
+  align-items: flex-start;
+}
+
+.vh-panel-sub {
+  margin-top: 2px;
+  font-size: 0.74rem;
+  color: var(--dash-soft);
+}
+
+.vh-refresh {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: 1px solid #e0e8f3;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #5a6a85;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.vh-refresh:hover:not(:disabled) {
+  border-color: #c9dcf5;
+  background: #eef6ff;
+  color: var(--color-primary);
+}
+
+.vh-refresh:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.vh-refresh svg {
+  width: 16px;
+  height: 16px;
+}
+
+.vh-refresh.is-busy svg {
+  animation: vh-spin 0.9s linear infinite;
+}
+
+/* ------------------------------------------------------------
+   Toolbar
+   ------------------------------------------------------------ */
+.vh-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 20px 4px;
+}
+
+.vh-search {
+  position: relative;
+  flex: 1 1 250px;
+  max-width: 380px;
+  min-width: 0;
+}
+
+.vh-search svg {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: 17px;
+  height: 17px;
+  color: #93a1b8;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.vh-search input {
+  width: 100%;
+  height: 40px;
+  padding: 0 14px 0 38px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  color: var(--dash-text);
+  background: #f7fafd;
+  border: 1.5px solid #dce5f1;
+  border-radius: 9px;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.vh-search input::placeholder {
+  color: #9aa8bd;
+}
+
+.vh-search input:focus {
+  background: #ffffff;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(10, 116, 255, 0.12);
+}
+
+.vh-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.vh-filters {
+  padding: 0;
+}
+
+/* Date range select */
+.vh-date {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.vh-date select {
+  height: 40px;
+  padding: 0 34px 0 36px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #5a6a85;
+  background: #f7fafd;
+  border: 1.5px solid #dce5f1;
+  border-radius: 9px;
+  outline: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.vh-date select:hover {
+  border-color: #c9dcf5;
+  background: #eef6ff;
+  color: var(--color-primary);
+}
+
+.vh-date select:focus {
+  background: #ffffff;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(10, 116, 255, 0.12);
+}
+
+.vh-date-icon,
+.vh-date-chevron {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  color: #93a1b8;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.vh-date-icon {
+  left: 12px;
+}
+
+.vh-date-chevron {
+  right: 11px;
+}
+
+.vh-clear {
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.vh-clear:hover {
+  text-decoration: underline;
+}
+
+.vh-clear[hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------------------
+   Table
+   ------------------------------------------------------------ */
+.vh-table {
+  min-width: 660px;
+}
+
+.vh-table .vh-actions-col,
+.vh-table .vh-row td[data-col="actions"] {
+  width: 94px;
+}
+
+.vh-table .vh-row td[data-col="actions"] {
+  text-align: right;
+}
+
+.vh-table tbody tr[hidden] {
+  display: none;
+}
+
+.vh-table .vh-row.is-open td {
+  background: #fbfdff;
+}
+
+.vh-clock {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.7rem;
+  color: #8b9ab4;
+}
+
+.dash-badge.is-not_found {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.vh-expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #5a6a85;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.vh-expand:hover {
+  background: #eef6ff;
+  color: var(--color-primary);
+}
+
+.vh-expand svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.2s ease;
+}
+
+.vh-expand[aria-expanded="true"] {
+  background: #eef6ff;
+  color: var(--color-primary);
+}
+
+.vh-expand[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+/* ------------------------------------------------------------
+   Expandable audit details
+   ------------------------------------------------------------ */
+.vh-details-row td {
+  width: auto;
+  padding: 0;
+  background: #fbfdff;
+  border-top: 1px solid #eef2f8;
+  text-align: left;
+}
+
+.vh-table .vh-details-row:hover td {
+  background: #fbfdff;
+}
+
+.vh-details {
+  padding: 18px 20px 20px;
+}
+
+.vh-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 20px;
+  margin: 0;
+}
+
+.vh-detail-grid > div {
+  min-width: 0;
+}
+
+.vh-detail-grid .vh-detail-wide {
+  grid-column: 1 / -1;
+}
+
+.vh-detail-grid dt {
+  margin-bottom: 3px;
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8b9ab4;
+}
+
+.vh-detail-grid dd {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #334155;
+  overflow-wrap: anywhere;
+}
+
+.vh-detail-grid code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: #0b1b3d;
+  word-break: break-all;
+}
+
+.vh-detail-message {
+  margin-top: 15px;
+  padding: 10px 12px;
+  border-left: 3px solid #bcd9ff;
+  border-radius: 0 8px 8px 0;
+  background: #f2f8ff;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.vh-detail-message[hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------------------
+   Table states
+   ------------------------------------------------------------ */
+.vh-state-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.vh-state-inner .dash-retry {
+  margin-left: 0;
+}
+
+.vh-state-action {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border: 1px solid #bcd9ff;
+  border-radius: 7px;
+  background: #eef6ff;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.vh-state-action:hover {
+  border-color: #9ac8ff;
+  background: #e0efff;
+}
+
+/* ------------------------------------------------------------
+   Export feedback
+   ------------------------------------------------------------ */
+.vh-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 80;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 12px 16px;
+  border: 1px solid #bcd9ff;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 16px 40px rgba(2, 12, 48, 0.18);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--dash-text);
+}
+
+.vh-toast.is-error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.vh-toast[hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------------------
+   Responsive
+   ------------------------------------------------------------ */
+@media (max-width: 1280px) {
+  .dash-stats.vh-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .dash-stats.vh-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .vh-toolbar {
+    align-items: stretch;
+  }
+
+  .vh-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .vh-tools {
+    justify-content: space-between;
+    width: 100%;
+  }
+}
+
+/* Turn the table into a stack of cards so the audit trail stays
+   readable on phones, without hiding any information. */
+@media (max-width: 700px) {
+  .vh-table-wrap {
+    overflow: visible;
+    contain: none;
+  }
+
+  .vh-table {
+    min-width: 0;
+  }
+
+  .vh-table thead {
+    display: none;
+  }
+
+  .vh-table tbody,
+  .vh-table tr,
+  .vh-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .vh-table tbody tr[hidden] {
+    display: none;
+  }
+
+  .vh-table .vh-row {
+    position: relative;
+    padding: 15px 16px;
+    border-top: 1px solid #f0f4f9;
+  }
+
+  .vh-table tbody .vh-row:first-child {
+    border-top: 0;
+  }
+
+  .vh-table tbody .vh-row:hover td,
+  .vh-table tbody .vh-row.is-open td {
+    background: transparent;
+  }
+
+  .vh-table .vh-row td {
+    padding: 0;
+    border: 0;
+  }
+
+  .vh-table .vh-row td[data-col="document"] {
+    padding-right: 46px;
+  }
+
+  .vh-table .vh-row td[data-col="status"] {
+    margin-top: 9px;
+  }
+
+  .vh-table .vh-row td[data-col="date"] {
+    margin-top: 7px;
+    font-size: 0.74rem;
+    color: #8b9ab4;
+  }
+
+  .vh-table .vh-row td[data-col="date"]::before {
+    content: "Checked ";
+  }
+
+  .vh-table .vh-row td[data-col="date"] time {
+    display: inline;
+    font-size: inherit;
+  }
+
+  .vh-table .vh-row .vh-clock {
+    display: inline;
+    margin: 0 0 0 4px;
+    font-size: inherit;
+  }
+
+  .vh-table .vh-row td[data-col="actions"] {
+    position: absolute;
+    top: 13px;
+    right: 13px;
+    width: auto;
+  }
+
+  .vh-table .vh-details-row {
+    border-top: 0;
+    background: #fbfdff;
+  }
+
+  .vh-details {
+    padding: 4px 16px 18px;
+  }
+
+  .vh-detail-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .vh-table td.dash-state {
+    padding: 30px 16px;
+  }
+}
+
+@media (max-width: 620px) {
+  .vh-head {
+    align-items: flex-start;
+    margin-bottom: 18px;
+  }
+
+  .vh-actions {
+    width: 100%;
+  }
+
+  .vh-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .vh-toolbar {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .vh-panel-head {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}
+
+@media (max-width: 560px) {
+  .dash-stats.vh-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .vh-tools {
+    justify-content: flex-start;
+  }
+
+  .vh-date,
+  .vh-date select {
+    width: 100%;
+  }
+
+  .vh-toast {
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    max-width: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .vh-actions .btn {
+    width: 100%;
+  }
+
+  .vh-page .dash-crumb {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vh-actions .btn,
+  .vh-refresh,
+  .vh-search input,
+  .vh-date select,
+  .vh-clear,
+  .vh-expand,
+  .vh-expand svg,
+  .vh-state-action {
+    transition: none;
+  }
+
+  .vh-refresh.is-busy svg,
+  .vh-export.is-busy svg {
+    animation: none;
+  }
+}

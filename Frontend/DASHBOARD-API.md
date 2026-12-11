@@ -249,6 +249,44 @@ Marks all notifications read. Return `204`.
 
 Same shape as notifications. Shown in the "Verification activity" panel.
 
+### `GET /api/verifications?search=&status=&page=&page_size=&from=&to=`
+
+Returns the signed-in user's verification audit trail (every check run, including
+no-match results). `status` is `all | verified | pending | rejected | not_found`.
+`from` and `to` are optional ISO datetimes used for date filtering.
+
+```json
+{
+  "items": [
+    {
+      "id": "ver-901",
+      "name": "Degree Certificate.pdf",
+      "file_type": "pdf",
+      "reference": "DOC-2024-018",
+      "category": "education",
+      "status": "verified",
+      "owner": "A. Rahman",
+      "issuer": "University of Calicut",
+      "fingerprint": "9f86d081884c7d659a2feaa0c55ad015...",
+      "block_number": "1048231",
+      "network": "Polygon Amoy",
+      "checked_at": "2026-12-10T09:02:00Z",
+      "message": "File hash matches the anchored record.",
+      "detail_url": "document-details.html?id=doc-901"
+    }
+  ],
+  "total": 11,
+  "page": 1,
+  "page_size": 8
+}
+```
+
+### `GET /api/verifications/stats`
+
+```json
+{ "total": 11, "verified": 6, "pending": 3, "rejected": 1, "not_found": 1 }
+```
+
 ## Security checklist
 
 - Every `/api/documents*` endpoint must filter by the authenticated user.

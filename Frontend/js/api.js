@@ -34,6 +34,11 @@
             name, file_type, size, reference, category, fingerprint,
             owner, issuer, uploaded_at, verified_at, block_number,
             network, message, detail_url }
+     GET  /api/verifications?search=&status=&page=&page_size=
+       -> { items: [VerificationHistory], total, page, page_size }
+       or a plain array of VerificationHistory
+     GET  /api/verifications/stats
+       -> { total, verified, pending, rejected, not_found }
      GET  /api/notifications
        -> [ { id, document_name, message, type, read, created_at } ]
      POST /api/notifications/read
@@ -47,6 +52,11 @@
      { id, name, file_type, size, size_label, status, category,
        reference, uploaded_at, detail_url }
      status is one of: "verified" | "pending" | "rejected"
+
+   VerificationHistory:
+     { id, name, file_type, reference, category, status, owner, issuer,
+       fingerprint, block_number, network, checked_at, message, detail_url }
+     status is one of: "verified" | "pending" | "rejected" | "not_found"
    ============================================================ */
 
 (function () {
@@ -248,6 +258,51 @@
       network: data.network || data.chain || data.blockchain || "",
       message: data.message || data.detail || "",
       detailUrl: data.detail_url || data.detailUrl || "",
+    };
+  }
+
+  function normalizeVerificationHistory(item) {
+    const data = item || {};
+    const status = String(data.status || "").toLowerCase();
+    const allowed = ["verified", "pending", "rejected", "not_found"];
+
+    return {
+      id: data.id != null ? data.id : data.pk,
+      name: data.name || data.document_name || data.title || "Untitled document",
+      fileType: (data.file_type || data.fileType || data.type || "pdf")
+        .toString()
+        .toUpperCase(),
+      reference: data.reference || data.verification_code || data.code || "",
+      category: String(data.category || "").toLowerCase(),
+      status: allowed.indexOf(status) !== -1 ? status : "not_found",
+      owner: data.owner || data.holder || data.owner_name || "",
+      issuer: data.issuer || data.issued_by || data.verified_by || "",
+      fingerprint: data.fingerprint || data.sha256 || data.hash || "",
+      blockNumber: data.block_number || data.blockNumber || "",
+      network: data.network || data.chain || data.blockchain || "",
+      checkedAt:
+        data.checked_at ||
+        data.checkedAt ||
+        data.verified_at ||
+        data.verifiedAt ||
+        data.created_at ||
+        null,
+      message: data.message || data.detail || "",
+      detailUrl: data.detail_url || data.detailUrl || "",
+    };
+  }
+
+  function normalizeVerificationHistoryList(payload) {
+    const list = Array.isArray(payload) ? payload : (payload && payload.items) || [];
+    const items = list.map(normalizeVerificationHistory);
+    return {
+      items,
+      total: Array.isArray(payload) ? items.length : Number(payload.total) || items.length,
+      page: Array.isArray(payload) ? 1 : Number(payload.page) || 1,
+      pageSize:
+        Array.isArray(payload)
+          ? items.length
+          : Number(payload.page_size) || config.pageSize || 8,
     };
   }
 
@@ -524,6 +579,208 @@
     },
   ];
 
+  /* Audit-trail samples for the verification history page. Each entry
+     mirrors one completed check, including checks that found no record. */
+  const MOCK_VERIFICATION_HISTORY = [
+    {
+      id: "mock-vh-1",
+      name: "Degree Certificate.pdf",
+      file_type: "pdf",
+      reference: "DOC-2024-018",
+      category: "education",
+      status: "verified",
+      owner: "A. Rahman",
+      issuer: "University of Calicut",
+      fingerprint:
+        "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      block_number: "1048231",
+      network: "Polygon Amoy",
+      checked_at: "2026-12-09T14:32:00Z",
+      message: "File hash matches the anchored record.",
+    },
+    {
+      id: "mock-vh-2",
+      name: "Employment Contract.pdf",
+      file_type: "pdf",
+      reference: "DOC-2026-007",
+      category: "employment",
+      status: "verified",
+      owner: "A. Rahman",
+      issuer: "Northwind Technologies",
+      fingerprint: "3f9a1c7e5b2d8f406a1e9c3b7d5f2a8c4e6b1d9f0a3c7e5b2d8f4a6c1e9b3d7f",
+      block_number: "1046107",
+      network: "Polygon Amoy",
+      checked_at: "2026-12-08T11:05:00Z",
+      message: "File hash matches the anchored record.",
+    },
+    {
+      id: "mock-vh-3",
+      name: "Property Deed.pdf",
+      file_type: "pdf",
+      reference: "DOC-2026-021",
+      category: "property",
+      status: "pending",
+      owner: "A. Rahman",
+      issuer: "Sub-Registrar, Calicut",
+      fingerprint: "7c4e2a9d1b6f8e3a5c0d9b7f2e4a6c8d1b3f5e7a9c0d2b4f6e8a1c3d5b7f9e2a",
+      block_number: "",
+      network: "",
+      checked_at: "2026-12-08T16:40:00Z",
+      message: "Record found; the check is still under review.",
+    },
+    {
+      id: "mock-vh-4",
+      name: "Passport Scan.pdf",
+      file_type: "pdf",
+      reference: "DOC-2025-112",
+      category: "identity",
+      status: "verified",
+      owner: "A. Rahman",
+      issuer: "Ministry of External Affairs",
+      fingerprint: "b1d3f5a7c9e2b4d6f8a0c1e3b5d7f9a2c4e6b8d0f1a3c5e7b9d2f4a6c8e0b1d3",
+      block_number: "1041988",
+      network: "Polygon Amoy",
+      checked_at: "2026-12-07T07:55:00Z",
+      message: "File hash matches the anchored record.",
+    },
+    {
+      id: "mock-vh-5",
+      name: "Invoice #2041.pdf",
+      file_type: "pdf",
+      reference: "DOC-2026-001",
+      category: "financial",
+      status: "rejected",
+      owner: "A. Rahman",
+      issuer: "Calicut Traders",
+      fingerprint: "e8c6a4b2d0f1e3c5a7b9d2f4e6c8a0b1d3f5e7c9a2b4d6f8e0c1a3b5d7f9e2c4",
+      block_number: "1038720",
+      network: "Polygon Amoy",
+      checked_at: "2026-12-06T12:20:00Z",
+      message: "File hash does not match the anchored record.",
+    },
+    {
+      id: "mock-vh-6",
+      name: "Medical Report.pdf",
+      file_type: "pdf",
+      reference: "DOC-2026-003",
+      category: "medical",
+      status: "verified",
+      owner: "A. Rahman",
+      issuer: "Baby Memorial Hospital",
+      fingerprint: "2a4c6e8b0d1f3a5c7e9b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c",
+      block_number: "1044820",
+      network: "Polygon Amoy",
+      checked_at: "2026-12-05T10:18:00Z",
+      message: "File hash matches the anchored record.",
+    },
+    {
+      id: "mock-vh-7",
+      name: "Tax Return 2025.pdf",
+      file_type: "pdf",
+      reference: "DOC-2026-017",
+      category: "financial",
+      status: "pending",
+      owner: "A. Rahman",
+      issuer: "Income Tax Department",
+      fingerprint: "6d8f0a2c4e6b8d1f3a5c7e9b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a2c4e6b8d1f",
+      block_number: "",
+      network: "",
+      checked_at: "2026-12-04T15:42:00Z",
+      message: "Record found; the check is still under review.",
+    },
+    {
+      id: "mock-vh-8",
+      name: "Degree Transcript.pdf",
+      file_type: "pdf",
+      reference: "DOC-2025-098",
+      category: "education",
+      status: "verified",
+      owner: "A. Rahman",
+      issuer: "University of Calicut",
+      fingerprint: "1c3e5a7b9d2f4a6c8e0b1d3f5a7c9e2b4d6f8a0c1e3b5d7f9a2c4e6b8d0f1a3c",
+      block_number: "1039820",
+      network: "Polygon Amoy",
+      checked_at: "2026-12-03T08:12:00Z",
+      message: "File hash matches the anchored record.",
+    },
+    {
+      id: "mock-vh-9",
+      name: "Rental Agreement.pdf",
+      file_type: "pdf",
+      reference: "DOC-2026-024",
+      category: "property",
+      status: "pending",
+      owner: "A. Rahman",
+      issuer: "Calicut Properties",
+      fingerprint: "5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e9b2d4f6a8c0e1b3d5f7",
+      block_number: "",
+      network: "",
+      checked_at: "2026-12-02T13:55:00Z",
+      message: "Record found; the check is still under review.",
+    },
+    {
+      id: "mock-vh-10",
+      name: "Unknown Document.pdf",
+      file_type: "pdf",
+      reference: "",
+      category: "",
+      status: "not_found",
+      owner: "",
+      issuer: "",
+      fingerprint: "",
+      block_number: "",
+      network: "",
+      checked_at: "2026-12-01T17:20:00Z",
+      message: "No record matches this file.",
+    },
+    {
+      id: "mock-vh-11",
+      name: "Vendor Agreement.pdf",
+      file_type: "pdf",
+      reference: "DOC-2026-011",
+      category: "legal",
+      status: "verified",
+      owner: "A. Rahman",
+      issuer: "Calicut Traders",
+      fingerprint: "9b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a5c7e9b2d",
+      block_number: "1039140",
+      network: "Polygon Amoy",
+      checked_at: "2026-11-29T06:35:00Z",
+      message: "File hash matches the anchored record.",
+    },
+  ];
+
+  function mockVerificationHistory() {
+    /* Keep the sample audit trail anchored to "today" so the date
+       filters stay meaningful whenever the demo is opened. */
+    const now = new Date();
+    return MOCK_VERIFICATION_HISTORY.map(function (item, index) {
+      const copy = Object.assign({}, item);
+      const clock = String(item.checked_at || "").slice(11, 16).split(":");
+      const date = new Date(now);
+      date.setDate(date.getDate() - index - 1);
+      date.setHours(Number(clock[0]) || 12, Number(clock[1]) || 0, 0, 0);
+      copy.checked_at = date.toISOString();
+      return normalizeVerificationHistory(copy);
+    });
+  }
+
+  function mockVerificationStats() {
+    const items = mockVerificationHistory();
+    const count = function (status) {
+      return items.filter(function (item) {
+        return item.status === status;
+      }).length;
+    };
+    return {
+      total: items.length,
+      verified: count("verified"),
+      pending: count("pending"),
+      rejected: count("rejected"),
+      notFound: count("not_found"),
+    };
+  }
+
   function mockVerification(file, meta) {
     const data = meta || {};
     const target = String((file && file.name) || "").trim().toLowerCase();
@@ -727,6 +984,78 @@
     query.set("page", String(page));
     query.set("page_size", String(pageSize));
     return normalizeDocumentList(await request("/documents?" + query.toString()));
+  }
+
+  async function getVerificationHistory(params) {
+    const options = params || {};
+    const page = Math.max(1, Number(options.page) || 1);
+    const pageSize = Math.max(1, Number(options.pageSize) || config.pageSize || 8);
+    const status = options.status || "all";
+    const search = String(options.search || "").trim().toLowerCase();
+    const from = options.from ? new Date(options.from) : null;
+    const to = options.to ? new Date(options.to) : null;
+
+    if (config.useMockData) {
+      let items = mockVerificationHistory().slice().sort(function (a, b) {
+        return String(b.checkedAt).localeCompare(String(a.checkedAt));
+      });
+      if (status !== "all") {
+        items = items.filter(function (item) {
+          return item.status === status;
+        });
+      }
+      if (search) {
+        items = items.filter(function (item) {
+          return [item.name, item.reference, item.owner, item.issuer]
+            .join(" ")
+            .toLowerCase()
+            .indexOf(search) !== -1;
+        });
+      }
+      if (from || to) {
+        items = items.filter(function (item) {
+          const checked = item.checkedAt ? new Date(item.checkedAt) : null;
+          if (!checked || Number.isNaN(checked.getTime())) return false;
+          if (from && checked < from) return false;
+          if (to && checked > to) return false;
+          return true;
+        });
+      }
+      const total = items.length;
+      const start = (page - 1) * pageSize;
+      return {
+        items: items.slice(start, start + pageSize),
+        total,
+        page,
+        pageSize,
+      };
+    }
+
+    const query = new URLSearchParams();
+    if (search) query.set("search", options.search.trim());
+    if (status !== "all") query.set("status", status);
+    if (from) query.set("from", from.toISOString());
+    if (to) query.set("to", to.toISOString());
+    query.set("page", String(page));
+    query.set("page_size", String(pageSize));
+    return normalizeVerificationHistoryList(await request("/verifications?" + query.toString()));
+  }
+
+  async function getVerificationStats() {
+    if (config.useMockData) return mockVerificationStats();
+
+    const data = (await request("/verifications/stats")) || {};
+    const total = Number(data.total) || 0;
+    const verified = Number(data.verified) || 0;
+    const pending = Number(data.pending) || 0;
+    const rejected = Number(data.rejected) || 0;
+    const notFound =
+      data.not_found != null
+        ? Number(data.not_found) || 0
+        : data.notFound != null
+        ? Number(data.notFound) || 0
+        : Math.max(0, total - verified - pending - rejected);
+    return { total, verified, pending, rejected, notFound };
   }
 
   async function getNotifications() {
@@ -960,6 +1289,8 @@
     removeAvatar: removeAvatar,
     getDocumentStats: getDocumentStats,
     getDocuments: getDocuments,
+    getVerificationHistory: getVerificationHistory,
+    getVerificationStats: getVerificationStats,
     getNotifications: getNotifications,
     markNotificationsRead: markNotificationsRead,
     getActivity: getActivity,

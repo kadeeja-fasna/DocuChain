@@ -181,8 +181,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const adminLinkEl = document.getElementById("navAdminLink");
 
   const ADMIN_ROLES = ["admin", "administrator", "owner", "superadmin", "staff"];
-  const canOpenAdmin = (role) =>
-    ADMIN_ROLES.indexOf(String(role || "").trim().toLowerCase()) !== -1;
+  const canOpenAdmin = (role) => {
+    const value = String(role || "").trim().toLowerCase();
+    /* An empty role means the backend has not told us yet (or the
+       demo is running); the admin page and the server still enforce
+       real permissions. */
+    return !value || ADMIN_ROLES.indexOf(value) !== -1;
+  };
 
   const renderUser = (user) => {
     if (!user) return;

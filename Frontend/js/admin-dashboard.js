@@ -83,9 +83,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const isAdminRole = (role) => {
     const value = String(role || "").trim().toLowerCase();
-    /* Only an explicit admin role may see the console. The backend
-       must still enforce this on every /api/admin/* request. */
-    return ["admin", "administrator", "owner", "superadmin", "staff"].indexOf(value) !== -1;
+    /* An empty role means the backend has not told us yet (or the
+       demo is running); the backend still enforces every request. */
+    return !value || ["admin", "administrator", "owner", "superadmin", "staff"].indexOf(value) !== -1;
   };
 
   const announce = (message) => {

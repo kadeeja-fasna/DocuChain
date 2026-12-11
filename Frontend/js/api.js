@@ -318,7 +318,7 @@
       name: "My account",
       email: "",
       workspace: "Personal workspace",
-      role: "member",
+      role: "",
       phone: "",
       location: "",
       joined_at: "",

@@ -446,10 +446,9 @@ array is also accepted.
 - Admin review decisions made in the demo are kept in
   `sessionStorage` (`docuchain.mockAdminDecisions`), so an approved item stays
   out of the queue until the tab is closed.
-- The "Admin overview" link appears in the dashboard sidebar only for an
-  explicit admin role (`admin`, `administrator`, `owner`, `superadmin`,
-  `staff`). The admin page repeats the role check and shows an
-  access-restricted state for everyone else. In the demo, set the mock user's
-  role to `admin` to preview the console.
+- The "Admin overview" link appears in the dashboard sidebar for admin roles,
+  and while the role is still unknown in demo mode, so the console can be
+  previewed. The admin page repeats the role check and shows an
+  access-restricted state for members and other non-admin roles.
 - The dashboard table keeps its own horizontal scroll on small screens. The
   document library turns each row into a stacked card below 700px instead.

@@ -1,0 +1,189 @@
+/* ============================================================
+   DocuChain — Sign-out confirmation
+   ------------------------------------------------------------
+   Shared by the user dashboard and the admin pages. The markup
+   is injected by js/logout.js, so only this file and that script
+   need to be included on a page that has a #dashSignOut control.
+   ============================================================ */
+
+body.logout-open {
+  overflow: hidden;
+}
+
+.logout-dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-width: 100%;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background-color: #ffffff;
+  color: #0b1b3d;
+  box-shadow: 0 32px 90px rgba(2, 12, 48, 0.42);
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.logout-dialog[open] {
+  opacity: 1;
+  transform: none;
+}
+
+.logout-dialog::backdrop {
+  background-color: rgba(4, 14, 36, 0.55);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.logout-inner {
+  padding: 30px 28px 26px;
+  text-align: center;
+}
+
+.logout-icon {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 18px;
+  color: #b91c1c;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 19px;
+  box-shadow: 0 12px 26px rgba(185, 28, 28, 0.12);
+}
+
+.logout-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.logout-dialog h2 {
+  font-family: inherit;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: #0b1b3d;
+}
+
+.logout-text {
+  max-width: 340px;
+  margin: 9px auto 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #5b6b82;
+}
+
+.logout-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.logout-btn {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease,
+    color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.logout-btn--ghost {
+  color: #334155;
+  background-color: #ffffff;
+  border-color: #dbe4f0;
+}
+
+.logout-btn--ghost:hover {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.logout-btn--danger {
+  color: #ffffff;
+  background-color: #b91c1c;
+  box-shadow: 0 10px 22px rgba(185, 28, 28, 0.24);
+}
+
+.logout-btn--danger:hover {
+  background-color: #991b1b;
+}
+
+.logout-btn:focus-visible {
+  outline: 3px solid rgba(10, 108, 255, 0.45);
+  outline-offset: 2px;
+}
+
+.logout-btn--danger:focus-visible {
+  outline-color: rgba(185, 28, 28, 0.5);
+}
+
+.logout-btn[disabled] {
+  cursor: progress;
+  opacity: 0.78;
+}
+
+.logout-spinner {
+  display: none;
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: logout-spin 0.7s linear infinite;
+}
+
+.logout-btn.is-busy .logout-spinner {
+  display: inline-block;
+}
+
+.logout-footnote {
+  margin-top: 15px;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+@keyframes logout-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 420px) {
+  .logout-inner {
+    padding: 26px 20px 22px;
+  }
+
+  .logout-actions {
+    flex-direction: column;
+  }
+
+  .logout-btn {
+    flex: none;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logout-dialog {
+    transition: none;
+  }
+
+  .logout-spinner {
+    animation-duration: 1.6s;
+  }
+}

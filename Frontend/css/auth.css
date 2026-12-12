@@ -1,36 +1,24 @@
 /* ============================================================
    DocuChain — Authentication pages (login / register)
-   Centered card on the home page's navy gradient.
+   Centered card on a light neutral surface.
    Tokens shared with components.css: #0a74ff, 10px radius,
    Plus Jakarta Sans.
    ============================================================ */
 
 .auth-page {
-  min-height: 100vh;
-  background-color: #020b2d;
-  color: var(--color-white);
+  background-color: #f6f8fc;
+  color: var(--color-text-dark);
 }
 
 .auth-shell {
   position: relative;
-  min-height: calc(100vh - 58px);
-  min-height: calc(100dvh - 58px);
+  min-height: calc(100vh - 59px);
+  min-height: calc(100dvh - 59px);
   display: grid;
   place-items: center;
   padding: 40px 20px;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 50% 38%, rgba(16, 102, 230, 0.34) 0%, transparent 58%),
-    linear-gradient(105deg, #020b2d 0%, #04194d 45%, #062b78 100%);
-}
-
-.auth-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
+  background: linear-gradient(180deg, #f9fbfd 0%, #eef2f8 100%);
 }
 
 /* ---------------- Centered column ---------------- */
@@ -54,9 +42,10 @@
   border-radius: 20px;
   background-color: var(--color-white);
   color: var(--color-text-dark);
+  border: 1px solid #e6ecf5;
   box-shadow:
-    0 34px 90px rgba(0, 8, 32, 0.55),
-    0 1px 0 rgba(255, 255, 255, 0.5) inset;
+    0 24px 60px rgba(15, 23, 42, 0.1),
+    0 2px 8px rgba(15, 23, 42, 0.05);
 }
 
 .auth-card h2 {
@@ -116,7 +105,7 @@
   place-items: center;
   width: 18px;
   height: 18px;
-  color: #94a3b8;
+  color: #7c8ba1;
   pointer-events: none;
   transition: color var(--transition);
 }
@@ -142,7 +131,7 @@
 }
 
 .auth-input-wrap input::placeholder {
-  color: #a3aec0;
+  color: #64748b;
 }
 
 .auth-input-wrap input:hover {
@@ -445,7 +434,7 @@
 
 .auth-strength-text {
   font-size: 0.78rem;
-  color: #94a3b8;
+  color: #64748b;
 }
 
 .auth-strength[data-level="1"] .auth-strength-text {

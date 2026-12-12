@@ -1,0 +1,190 @@
+/* ============================================================
+   DocuChain — shared sign-in / register popup
+   ------------------------------------------------------------
+   A single native <dialog> used from any public page. The form
+   markup is borrowed from login.html / register.html so there is
+   only one copy of each form to maintain.
+
+   Include auth.css first (card, fields, buttons), then this file.
+   ============================================================ */
+
+body.auth-modal-open {
+  overflow: hidden;
+}
+
+.auth-modal {
+  width: min(450px, calc(100vw - 32px));
+  max-width: 100%;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  color: var(--color-text-dark);
+  background-color: var(--color-white);
+  box-shadow:
+    0 34px 80px rgba(2, 11, 45, 0.32),
+    0 2px 10px rgba(2, 11, 45, 0.12);
+  overflow: visible;
+}
+
+.auth-modal[open] {
+  animation: auth-modal-in 0.22s ease both;
+}
+
+.auth-modal::backdrop {
+  background-color: rgba(6, 15, 38, 0.56);
+  backdrop-filter: blur(3px);
+}
+
+.auth-modal-inner {
+  position: relative;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  border-radius: inherit;
+  overscroll-behavior: contain;
+}
+
+/* The card is the dialog surface, so drop its page-level chrome. */
+.auth-modal .auth-card {
+  width: 100%;
+  border: 0;
+  border-radius: inherit;
+  box-shadow: none;
+}
+
+.auth-modal .auth-card > :first-child {
+  padding-right: 44px;
+}
+
+/* Close */
+.auth-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: #64748b;
+  background-color: #f1f5f9;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.auth-modal-close:hover {
+  color: var(--color-text-dark);
+  background-color: #e2e8f0;
+}
+
+.auth-modal-close:focus-visible {
+  outline: 3px solid rgba(10, 116, 255, 0.45);
+  outline-offset: 2px;
+}
+
+.auth-modal-close svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Loading */
+.auth-modal-loader {
+  display: grid;
+  place-items: center;
+  min-height: 280px;
+}
+
+.auth-modal-loader span {
+  width: 34px;
+  height: 34px;
+  border: 3px solid #dbe3ef;
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: auth-modal-spin 0.75s linear infinite;
+}
+
+/* Fallback when the form cannot be fetched */
+.auth-modal-fallback {
+  padding: 40px 32px;
+  text-align: center;
+}
+
+.auth-modal-fallback p {
+  margin-bottom: 18px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #475569;
+}
+
+.auth-modal-fallback .auth-submit {
+  margin-top: 0;
+}
+
+@keyframes auth-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes auth-modal-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* On login.html / register.html the real home page fills the
+   screen behind the dialog. */
+.auth-bg-frame {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #f6f8fc;
+}
+
+body.auth-popup-page .navbar,
+body.auth-popup-page .auth-shell {
+  display: none;
+}
+
+/* ---------------- Responsive ---------------- */
+
+@media (max-width: 480px) {
+  .auth-modal {
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+    border-radius: 18px;
+  }
+
+  .auth-modal-inner {
+    max-height: calc(100dvh - 20px);
+  }
+
+  .auth-modal-close {
+    top: 10px;
+    right: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-modal[open] {
+    animation: none;
+  }
+
+  .auth-modal-loader span {
+    animation-duration: 1.6s;
+  }
+}

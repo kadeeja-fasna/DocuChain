@@ -3,7 +3,6 @@
    - client-side form validation
    - show / hide password
    - password strength meter (register)
-   - subtle network animation behind the page
 
    NOTE: submit handlers are front-end demos. Replace the blocks
    marked "BACKEND INTEGRATION" with fetch() calls to your Django
@@ -11,7 +10,6 @@
    ============================================================ */
 
 document.addEventListener("DOMContentLoaded", () => {
-  initNetworkCanvas();
   initPasswordToggles();
   initLoginForm();
   initRegisterForm();
@@ -19,90 +17,10 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /* ------------------------------------------------------------
-   Glowing network mesh (same idea as the home page hero)
-   ------------------------------------------------------------ */
-function initNetworkCanvas() {
-  const canvas = document.getElementById("authCanvas");
-  if (!canvas) return;
-
-  const ctx = canvas.getContext("2d");
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let particles = [];
-  let animationId = null;
-
-  function resizeCanvas() {
-    const shell = canvas.parentElement;
-    canvas.width = shell.clientWidth;
-    canvas.height = shell.clientHeight;
-    initParticles();
-  }
-
-  function initParticles() {
-    const count = Math.min(34, Math.floor(canvas.width / 44));
-    particles = Array.from({ length: count }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      vx: (Math.random() - 0.5) * 0.26,
-      vy: (Math.random() - 0.5) * 0.26,
-      radius: Math.random() * 1.7 + 0.9
-    }));
-  }
-
-  function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-
-      if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
-      if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
-
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(125, 211, 252, 0.42)";
-      ctx.fill();
-
-      for (let j = i + 1; j < particles.length; j++) {
-        const q = particles[j];
-        const dist = Math.hypot(p.x - q.x, p.y - q.y);
-
-        if (dist < 150) {
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(q.x, q.y);
-          ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 150) * 0.15})`;
-          ctx.lineWidth = 1;
-          ctx.stroke();
-        }
-      }
-    }
-
-    if (!reduceMotion) {
-      animationId = requestAnimationFrame(draw);
-    }
-  }
-
-  resizeCanvas();
-  draw();
-
-  let resizeTimer;
-  window.addEventListener("resize", () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      if (animationId) cancelAnimationFrame(animationId);
-      resizeCanvas();
-      draw();
-    }, 150);
-  });
-}
-
-/* ------------------------------------------------------------
    Password visibility (works for every .auth-toggle on the page)
    ------------------------------------------------------------ */
-function initPasswordToggles() {
-  document.querySelectorAll(".auth-toggle").forEach((toggle) => {
+function initPasswordToggles(root = document) {
+  root.querySelectorAll(".auth-toggle").forEach((toggle) => {
     const wrap = toggle.closest(".auth-input-wrap");
     const input = wrap ? wrap.querySelector("input") : null;
     if (!input) return;
@@ -155,19 +73,20 @@ function resetButton(btn, label, text) {
 /* ------------------------------------------------------------
    Login
    ------------------------------------------------------------ */
-function initLoginForm() {
-  const form = document.getElementById("loginForm");
+function initLoginForm(root = document, idPrefix = "") {
+  const byId = (id) => root.querySelector("#" + idPrefix + id);
+  const form = byId("loginForm");
   if (!form) return;
 
-  const emailField = document.getElementById("emailField");
-  const emailInput = document.getElementById("email");
-  const emailError = document.getElementById("emailError");
-  const passwordField = document.getElementById("passwordField");
-  const passwordInput = document.getElementById("password");
-  const passwordError = document.getElementById("passwordError");
-  const submitBtn = document.getElementById("loginBtn");
-  const submitLabel = document.getElementById("loginBtnLabel");
-  const status = document.getElementById("loginStatus");
+  const emailField = byId("emailField");
+  const emailInput = byId("email");
+  const emailError = byId("emailError");
+  const passwordField = byId("passwordField");
+  const passwordInput = byId("password");
+  const passwordError = byId("passwordError");
+  const submitBtn = byId("loginBtn");
+  const submitLabel = byId("loginBtnLabel");
+  const status = byId("loginStatus");
   const successUrl = form.getAttribute("data-success-url") || "dashboard.html";
 
   const setEmailError = makeFieldValidator(emailField, emailError);
@@ -265,30 +184,31 @@ function initLoginForm() {
 /* ------------------------------------------------------------
    Register
    ------------------------------------------------------------ */
-function initRegisterForm() {
-  const form = document.getElementById("registerForm");
+function initRegisterForm(root = document, idPrefix = "") {
+  const byId = (id) => root.querySelector("#" + idPrefix + id);
+  const form = byId("registerForm");
   if (!form) return;
 
-  const nameField = document.getElementById("nameField");
-  const nameInput = document.getElementById("fullName");
-  const nameError = document.getElementById("nameError");
-  const emailField = document.getElementById("emailField");
-  const emailInput = document.getElementById("email");
-  const emailError = document.getElementById("emailError");
-  const passwordField = document.getElementById("passwordField");
-  const passwordInput = document.getElementById("password");
-  const passwordError = document.getElementById("passwordError");
-  const confirmField = document.getElementById("confirmField");
-  const confirmInput = document.getElementById("confirmPassword");
-  const confirmError = document.getElementById("confirmError");
-  const termsField = document.getElementById("termsField");
-  const termsInput = document.getElementById("terms");
-  const termsError = document.getElementById("termsError");
-  const strength = document.getElementById("passwordStrength");
-  const strengthText = document.getElementById("passwordStrengthText");
-  const submitBtn = document.getElementById("registerBtn");
-  const submitLabel = document.getElementById("registerBtnLabel");
-  const status = document.getElementById("registerStatus");
+  const nameField = byId("nameField");
+  const nameInput = byId("fullName");
+  const nameError = byId("nameError");
+  const emailField = byId("emailField");
+  const emailInput = byId("email");
+  const emailError = byId("emailError");
+  const passwordField = byId("passwordField");
+  const passwordInput = byId("password");
+  const passwordError = byId("passwordError");
+  const confirmField = byId("confirmField");
+  const confirmInput = byId("confirmPassword");
+  const confirmError = byId("confirmError");
+  const termsField = byId("termsField");
+  const termsInput = byId("terms");
+  const termsError = byId("termsError");
+  const strength = byId("passwordStrength");
+  const strengthText = byId("passwordStrengthText");
+  const submitBtn = byId("registerBtn");
+  const submitLabel = byId("registerBtnLabel");
+  const status = byId("registerStatus");
 
   const setNameError = makeFieldValidator(nameField, nameError);
   const setEmailError = makeFieldValidator(emailField, emailError);

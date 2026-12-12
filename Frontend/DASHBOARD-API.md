@@ -5,7 +5,8 @@ verify page (`pages/verify.html`), verification history
 (`pages/verification-history.html`), document library
 (`pages/my-documents.html`), profile settings (`pages/profile.html`), admin
 console (`pages/admin-dashboard.html`), user management
-(`pages/user-management.html`) and blockchain explorer
+(`pages/user-management.html`), reports and audit logs (`pages/reports.html`)
+and blockchain explorer
 (`pages/blockchain-explorer.html`) are data-driven. They talk to the backend
 only through `js/api.js`, configured by `js/config.js`.
 
@@ -444,6 +445,113 @@ Recent admin/reviewer activity for the activity timeline:
 `user`, `message`, `document_name` and `time` are accepted as aliases. A plain
 array is also accepted.
 
+### `GET /api/admin/reports/summary?days=30`
+
+Period totals for the reports page. `days` is `7`, `30` or `90` (clamp to
+`1..366`). Always return the previous period of the same length so the UI can
+show a trend. Return `403` for non-admin callers.
+
+```json
+{
+  "from": "2026-11-12",
+  "to": "2026-12-11",
+  "verifications": 312,
+  "verified": 286,
+  "rejected": 26,
+  "pending": 5,
+  "approval_rate": 92,
+  "documents_uploaded": 141,
+  "documents_anchored": 132,
+  "active_users": 38,
+  "previous": {
+    "verifications": 274,
+    "approval_rate": 90,
+    "documents_uploaded": 128,
+    "documents_anchored": 119,
+    "active_users": 33
+  }
+}
+```
+
+`period_start` / `period_end`, `total_verifications`, `approved`, `declined`,
+`pending_reviews`, `uploaded`, `anchored`, `activeUsers` and
+`previous_period` are accepted as aliases. `approval_rate` is a percentage.
+
+### `GET /api/admin/reports/activity?days=30&interval=day`
+
+Verification and document totals per bucket for the activity chart. `interval`
+is `day` or `week`; the frontend asks for `week` when the period is 90 days.
+
+```json
+{
+  "interval": "day",
+  "items": [
+    { "date": "2026-12-10", "verified": 14, "rejected": 2, "uploaded": 20, "anchored": 13 },
+    { "date": "2026-12-11", "verified": 11, "rejected": 1, "uploaded": 15, "anchored": 10 }
+  ]
+}
+```
+
+`day` / `period` / `label`, `approved`, `declined`, `documents_uploaded` and
+`documents_anchored` are accepted as aliases. A plain array is also accepted.
+The series must stay deterministic within a period so the totals match the
+summary endpoint.
+
+### `GET /api/admin/logs?search=&category=&status=&from=&to=&page=&page_size=`
+
+Paginated audit trail, newest first. This is the authoritative record of admin
+and reviewer activity, so it must be append-only and server-filtered.
+
+```json
+{
+  "items": [
+    {
+      "id": "log-5200",
+      "timestamp": "2026-12-11T09:20:00Z",
+      "actor": "Fatima Noor",
+      "actor_role": "reviewer",
+      "action": "verification.verified",
+      "action_label": "Verification approved",
+      "category": "verification",
+      "target": "Degree Certificate.pdf",
+      "reference": "DC-EDU-2026-1042",
+      "status": "success",
+      "ip": "203.0.113.45",
+      "description": "The submitted fingerprint matched an anchored document."
+    }
+  ],
+  "total": 84,
+  "page": 1,
+  "page_size": 8
+}
+```
+
+| Field | Values |
+| --- | --- |
+| `category` | `document`, `verification`, `account`, `auth`, `report`, `settings` |
+| `status` | `success`, `warning`, `failed` |
+| `search` | matches actor, action, action label, category, target, reference, description and IP |
+| `from`, `to` | inclusive `YYYY-MM-DD` dates |
+
+`created_at`, `time`, `user_name`, `role`, `event`, `message`,
+`document_name`, `document_reference` and `ip_address` are accepted as aliases.
+A plain array is also accepted. Every `PATCH /api/admin/users/{id}`, review
+decision, export and settings change must write an entry here.
+
+### `GET /api/admin/logs/stats?from=&to=`
+
+Status counts for the log health panel, scoped to the period but not to the
+search filters. Entries are counted as `success`, `warning` or `failed`; unknown
+statuses are ignored.
+
+```json
+{ "total": 84, "success": 61, "warning": 20, "failed": 3 }
+```
+
+`entries` and `warnings` / `failures` are accepted as aliases for `total` and
+`warning` / `failed`. All report and log endpoints are read-only and must
+return `403` to explicit non-admin roles.
+
 ### `GET /api/explorer/stats`
 
 Network summary shown at the top of the blockchain explorer. The explorer is
@@ -592,6 +700,9 @@ never reveal documents the caller is not allowed to see.
 - Explorer endpoints are read-only: do not expose draft, rejected or private
   documents, and never accept a client-supplied fingerprint as proof. Recompute
   hashes server-side when verifying.
+- Report and audit-log endpoints are read-only on the client. The server must
+  write log entries itself, never accept a client-supplied entry, and never let
+  an admin edit or delete history.
 - Return `401` (not an empty list) when there is no session.
 - Set the session cookie `HttpOnly`, `Secure` and `SameSite=Lax`.
 - Enable CSRF protection for `POST`, `PATCH` and `PUT` endpoints (Django default).

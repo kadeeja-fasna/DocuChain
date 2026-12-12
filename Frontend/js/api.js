@@ -47,6 +47,19 @@
        -> [ { id, document_name, message, type, created_at } ]
      POST /api/auth/logout
        -> 204
+     GET  /api/admin/activity
+       -> [ { id, actor, action, target, type, created_at } ]
+     GET  /api/admin/reports/summary?days=30
+       -> { from, to, verifications, verified, rejected, pending,
+            approval_rate, documents_uploaded, documents_anchored,
+            active_users, previous: { ...same fields } }
+     GET  /api/admin/reports/activity?days=30&interval=day
+       -> { interval: "day" | "week",
+            items: [ { date, verified, rejected, uploaded, anchored } ] }
+     GET  /api/admin/logs?search=&category=&status=&from=&to=&page=&page_size=
+       -> { items: [AuditLog], total, page, page_size }
+     GET  /api/admin/logs/stats?from=&to=
+       -> { total, success, warning, failed }
      GET  /api/explorer/stats
        -> { block_height, transactions, documents, avg_block_time,
             chain_id, network, consensus, validator, latest_block_at,
@@ -71,6 +84,12 @@
      { id, name, file_type, reference, category, status, owner, issuer,
        fingerprint, block_number, network, checked_at, message, detail_url }
      status is one of: "verified" | "pending" | "rejected" | "not_found"
+
+   AuditLog:
+     { id, timestamp, actor, actor_role, action, action_label, category,
+       target, reference, status, ip, description }
+     category is one of: document | verification | account | auth | report | settings
+     status is one of: success | warning | failed
    ============================================================ */
 
 (function () {
@@ -1461,6 +1480,511 @@
   }
 
   /* ----------------------------------------------------------
+     Reports & audit logs
+     ---------------------------------------------------------- */
+
+  const MOCK_LOG_DOCUMENTS = [
+    ["Degree Certificate.pdf", "DC-EDU-2026-1042"],
+    ["Property Deed 2026.pdf", "DC-PRP-2026-2210"],
+    ["Medical Record Summary.pdf", "DC-MED-2026-3311"],
+    ["B.Tech Marksheet.pdf", "DC-EDU-2026-1188"],
+    ["Employment Contract.pdf", "DC-EMP-2026-4420"],
+    ["Vehicle Registration.pdf", "DC-LGL-2026-5531"],
+    ["Bank Statement Q3.pdf", "DC-FIN-2026-6642"],
+    ["Internship Certificate.pdf", "DC-EDU-2026-8864"],
+  ];
+
+  const MOCK_LOG_TEMPLATES = [
+    { action: "document.upload", label: "Document uploaded", category: "document", status: "success", targetType: "document", description: "A new document was added to the workspace library." },
+    { action: "document.download", label: "Document downloaded", category: "document", status: "success", targetType: "document", description: "The original file was downloaded from storage." },
+    { action: "document.delete", label: "Document deleted", category: "document", status: "warning", targetType: "document", description: "A document was removed from the library. The on-chain anchor is unchanged." },
+    { action: "verification.verified", label: "Verification approved", category: "verification", status: "success", targetType: "document", description: "The submitted fingerprint matched an anchored document." },
+    { action: "verification.rejected", label: "Verification rejected", category: "verification", status: "warning", targetType: "document", description: "The submitted fingerprint did not match the anchored record." },
+    { action: "verification.pending", label: "Verification queued", category: "verification", status: "warning", targetType: "document", description: "The verification was sent to the reviewer queue for a manual check." },
+    { action: "account.invited", label: "Account invited", category: "account", status: "success", targetType: "account", description: "An invitation was sent to join the workspace." },
+    { action: "account.suspended", label: "Account suspended", category: "account", status: "warning", targetType: "account", description: "Sign-in was blocked. Existing documents remain available to administrators." },
+    { action: "account.reactivated", label: "Account restored", category: "account", status: "success", targetType: "account", description: "The account can sign in and use DocuChain again." },
+    { action: "account.role_changed", label: "Role changed", category: "account", status: "success", targetType: "account", description: "An administrator changed the permissions for this account." },
+    { action: "auth.login", label: "Signed in", category: "auth", status: "success", targetType: "auth", description: "A successful sign-in from a recognised device." },
+    { action: "auth.failed", label: "Sign-in failed", category: "auth", status: "failed", targetType: "auth", description: "An incorrect password or expired session was rejected." },
+    { action: "auth.logout", label: "Signed out", category: "auth", status: "success", targetType: "auth", description: "The session ended and the authentication cookie was cleared." },
+    { action: "report.exported", label: "Report exported", category: "report", status: "success", targetType: "report", description: "A CSV export was generated from the current reporting period." },
+    { action: "settings.updated", label: "Settings updated", category: "settings", status: "success", targetType: "settings", description: "Workspace security or upload settings were changed." },
+  ];
+
+  function reportAddDays(date, amount) {
+    const next = new Date(date.getTime());
+    next.setDate(next.getDate() + amount);
+    return next;
+  }
+
+  function reportStartOfDay(date) {
+    const next = new Date(date.getTime());
+    next.setHours(0, 0, 0, 0);
+    return next;
+  }
+
+  function reportIsoDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return year + "-" + month + "-" + day;
+  }
+
+  function reportDaySeed(date) {
+    return Math.abs(
+      date.getFullYear() * 372 + (date.getMonth() + 1) * 31 + date.getDate()
+    );
+  }
+
+  /* One deterministic day of activity. Using the date as the seed keeps
+     totals stable across reloads and consistent between the summary and
+     the activity chart. */
+  function mockDailyMetrics(date) {
+    const seed = reportDaySeed(date);
+    const weekend = date.getDay() === 0 || date.getDay() === 6;
+    let verified = 7 + (seed % 15);
+    let rejected = 1 + (seed % 4);
+    if (weekend) {
+      verified = Math.max(2, Math.round(verified * 0.45));
+      rejected = Math.max(0, Math.round(rejected * 0.5));
+    }
+    return {
+      verified: verified,
+      rejected: rejected,
+      uploaded: verified + rejected + 2 + (seed % 6),
+      anchored: Math.max(0, verified - (seed % 3)),
+    };
+  }
+
+  function mockMetricsForRange(days, offsetDays) {
+    const totals = { verified: 0, rejected: 0, uploaded: 0, anchored: 0 };
+    const today = reportStartOfDay(new Date());
+    for (let i = 0; i < days; i += 1) {
+      const metrics = mockDailyMetrics(reportAddDays(today, -(offsetDays + i)));
+      totals.verified += metrics.verified;
+      totals.rejected += metrics.rejected;
+      totals.uploaded += metrics.uploaded;
+      totals.anchored += metrics.anchored;
+    }
+    return totals;
+  }
+
+  function mockReportSummary(days) {
+    const span = Math.max(1, Math.min(366, Number(days) || 30));
+    const today = reportStartOfDay(new Date());
+    const current = mockMetricsForRange(span, 0);
+    const previous = mockMetricsForRange(span, span);
+    const verifications = current.verified + current.rejected;
+    const previousVerifications = previous.verified + previous.rejected;
+    const activeUsers = Math.round(22 + span * 0.46 + (span % 4));
+
+    return {
+      from: reportIsoDate(reportAddDays(today, -(span - 1))),
+      to: reportIsoDate(today),
+      verifications: verifications,
+      verified: current.verified,
+      rejected: current.rejected,
+      pending: mockAdminReviews().length,
+      approvalRate: verifications
+        ? Math.round((current.verified / verifications) * 100)
+        : 0,
+      uploaded: current.uploaded,
+      anchored: current.anchored,
+      activeUsers: activeUsers,
+      previous: {
+        verifications: previousVerifications,
+        verified: previous.verified,
+        rejected: previous.rejected,
+        approvalRate: previousVerifications
+          ? Math.round((previous.verified / previousVerifications) * 100)
+          : 0,
+        uploaded: previous.uploaded,
+        anchored: previous.anchored,
+        activeUsers: Math.max(10, Math.round(activeUsers * 0.88)),
+      },
+    };
+  }
+
+  function mockReportActivity(days, interval) {
+    const span = Math.max(1, Math.min(366, Number(days) || 30));
+    const today = reportStartOfDay(new Date());
+    const items = [];
+
+    if (interval === "week") {
+      const weeks = Math.max(1, Math.ceil(span / 7));
+      for (let w = weeks - 1; w >= 0; w -= 1) {
+        const end = reportAddDays(today, -w * 7);
+        const start = reportAddDays(end, -6);
+        const bucket = { verified: 0, rejected: 0, uploaded: 0, anchored: 0 };
+        for (let d = 0; d < 7; d += 1) {
+          const metrics = mockDailyMetrics(reportAddDays(start, d));
+          bucket.verified += metrics.verified;
+          bucket.rejected += metrics.rejected;
+          bucket.uploaded += metrics.uploaded;
+          bucket.anchored += metrics.anchored;
+        }
+        items.push({
+          date: reportIsoDate(start),
+          verified: bucket.verified,
+          rejected: bucket.rejected,
+          uploaded: bucket.uploaded,
+          anchored: bucket.anchored,
+        });
+      }
+      return { interval: "week", items: items };
+    }
+
+    for (let i = span - 1; i >= 0; i -= 1) {
+      const date = reportAddDays(today, -i);
+      const metrics = mockDailyMetrics(date);
+      items.push({
+        date: reportIsoDate(date),
+        verified: metrics.verified,
+        rejected: metrics.rejected,
+        uploaded: metrics.uploaded,
+        anchored: metrics.anchored,
+      });
+    }
+    return { interval: "day", items: items };
+  }
+
+  function mockAuditLogs() {
+    const today = reportStartOfDay(new Date());
+    const now = Date.now();
+    const logs = [];
+
+    for (let i = 0; i < 84; i += 1) {
+      const template = MOCK_LOG_TEMPLATES[i % MOCK_LOG_TEMPLATES.length];
+      const actorRecord =
+        MOCK_ADMIN_USERS[(i * 3 + 1) % MOCK_ADMIN_USERS.length];
+      const systemEntry = i % 13 === 0;
+      const actor = systemEntry ? "DocuChain system" : actorRecord.name;
+      const actorRole = systemEntry ? "system" : actorRecord.role;
+      const document =
+        MOCK_LOG_DOCUMENTS[(i * 5 + 2) % MOCK_LOG_DOCUMENTS.length];
+      const account =
+        MOCK_ADMIN_USERS[(i * 7 + 3) % MOCK_ADMIN_USERS.length];
+
+      let target = "";
+      let reference = "";
+      if (template.targetType === "document") {
+        target = document[0];
+        reference = document[1];
+      } else if (template.targetType === "account") {
+        target = account.name;
+        reference = account.email;
+      } else if (template.targetType === "report") {
+        target = i % 2 ? "Audit log export" : "Verification report";
+        reference = reportIsoDate(today);
+      } else if (template.targetType === "settings") {
+        target = "Workspace settings";
+        reference = "security";
+      } else {
+        target = "DocuChain workspace";
+        reference = "session";
+      }
+
+      /* Spread the trail over roughly five weeks so the 7, 30 and 90 day
+         filters each return a useful slice. */
+      const offsetMinutes = 20 + i * 610 + (i % 5) * 37;
+
+      logs.push({
+        id: "log-" + (5200 - i),
+        timestamp: new Date(now - offsetMinutes * 60000).toISOString(),
+        actor: actor,
+        actorRole: actorRole,
+        action: template.action,
+        actionLabel: template.label,
+        category: template.category,
+        target: target,
+        reference: reference,
+        status: template.status,
+        ip: "203.0.113." + (12 + ((i * 17) % 210)),
+        description: template.description,
+      });
+    }
+
+    return logs.slice().sort(function (a, b) {
+      return Date.parse(b.timestamp) - Date.parse(a.timestamp);
+    });
+  }
+
+  function normalizeReportSummary(payload) {
+    const data = payload || {};
+    const previous = data.previous || data.previous_period || {};
+    return {
+      from: data.from || data.period_start || null,
+      to: data.to || data.period_end || null,
+      verifications:
+        Number(data.verifications != null ? data.verifications : data.total_verifications) || 0,
+      verified: Number(data.verified != null ? data.verified : data.approved) || 0,
+      rejected: Number(data.rejected != null ? data.rejected : data.declined) || 0,
+      pending: Number(data.pending != null ? data.pending : data.pending_reviews) || 0,
+      approvalRate:
+        Number(data.approval_rate != null ? data.approval_rate : data.approvalRate) || 0,
+      uploaded:
+        Number(
+          data.documents_uploaded != null ? data.documents_uploaded : data.uploaded
+        ) || 0,
+      anchored:
+        Number(
+          data.documents_anchored != null ? data.documents_anchored : data.anchored
+        ) || 0,
+      activeUsers:
+        Number(data.active_users != null ? data.active_users : data.activeUsers) || 0,
+      previous: {
+        verifications:
+          Number(
+            previous.verifications != null
+              ? previous.verifications
+              : previous.total_verifications
+          ) || 0,
+        approvalRate:
+          Number(
+            previous.approval_rate != null
+              ? previous.approval_rate
+              : previous.approvalRate
+          ) || 0,
+        uploaded:
+          Number(
+            previous.documents_uploaded != null
+              ? previous.documents_uploaded
+              : previous.uploaded
+          ) || 0,
+        anchored:
+          Number(
+            previous.documents_anchored != null
+              ? previous.documents_anchored
+              : previous.anchored
+          ) || 0,
+        activeUsers:
+          Number(
+            previous.active_users != null ? previous.active_users : previous.activeUsers
+          ) || 0,
+      },
+    };
+  }
+
+  function normalizeReportPoint(item) {
+    const data = item || {};
+    return {
+      date: data.date || data.day || data.period || data.label || "",
+      verified: Number(data.verified != null ? data.verified : data.approved) || 0,
+      rejected: Number(data.rejected != null ? data.rejected : data.declined) || 0,
+      uploaded:
+        Number(
+          data.uploaded != null ? data.uploaded : data.documents_uploaded
+        ) || 0,
+      anchored:
+        Number(
+          data.anchored != null ? data.anchored : data.documents_anchored
+        ) || 0,
+    };
+  }
+
+  function normalizeReportActivity(payload) {
+    const list = Array.isArray(payload)
+      ? payload
+      : (payload && (payload.items || payload.series)) || [];
+    return {
+      interval: (payload && payload.interval) || "day",
+      items: list.map(normalizeReportPoint),
+    };
+  }
+
+  function logCategoryFromAction(action) {
+    const value = String(action || "").toLowerCase();
+    if (value.indexOf("verif") === 0) return "verification";
+    if (value.indexOf("document") === 0 || value.indexOf("upload") === 0) {
+      return "document";
+    }
+    if (value.indexOf("account") === 0 || value.indexOf("user") === 0) {
+      return "account";
+    }
+    if (
+      value.indexOf("auth") === 0 ||
+      value.indexOf("login") === 0 ||
+      value.indexOf("sign") === 0
+    ) {
+      return "auth";
+    }
+    if (value.indexOf("report") === 0 || value.indexOf("export") === 0) {
+      return "report";
+    }
+    if (value.indexOf("setting") === 0) return "settings";
+    return "system";
+  }
+
+  function normalizeAuditLog(item) {
+    const data = item || {};
+    const action = String(
+      data.action || data.event || data.action_code || ""
+    ).toLowerCase();
+    return {
+      id: data.id != null ? data.id : data.pk,
+      timestamp: data.timestamp || data.created_at || data.time || null,
+      actor: data.actor || data.user || data.user_name || "System",
+      actorRole: String(data.actor_role || data.actorRole || data.role || "").toLowerCase(),
+      action: action,
+      actionLabel: data.action_label || data.actionLabel || "",
+      category: String(data.category || logCategoryFromAction(action)).toLowerCase(),
+      target: data.target || data.target_name || data.document_name || "",
+      reference: data.reference || data.document_reference || "",
+      status: String(data.status || "success").toLowerCase(),
+      ip: data.ip || data.ip_address || "",
+      description: data.description || data.message || "",
+    };
+  }
+
+  function normalizeAuditLogsList(payload) {
+    const list = Array.isArray(payload) ? payload : (payload && payload.items) || [];
+    const items = list.map(normalizeAuditLog);
+    return {
+      items: items,
+      total: Array.isArray(payload) ? items.length : Number(payload.total) || items.length,
+      page: Array.isArray(payload) ? 1 : Number(payload.page) || 1,
+      pageSize: Array.isArray(payload)
+        ? items.length
+        : Number(payload.page_size) || config.pageSize || 8,
+    };
+  }
+
+  function normalizeAuditLogStats(payload) {
+    const data = payload || {};
+    return {
+      total: Number(data.total != null ? data.total : data.entries) || 0,
+      success: Number(data.success) || 0,
+      warning: Number(data.warning != null ? data.warning : data.warnings) || 0,
+      failed: Number(data.failed != null ? data.failed : data.failures) || 0,
+    };
+  }
+
+  function filterMockLogsByDate(logs, from, to) {
+    return logs.filter(function (log) {
+      const day = String(log.timestamp || "").slice(0, 10);
+      if (from && day < from) return false;
+      if (to && day > to) return false;
+      return true;
+    });
+  }
+
+  function mockAuditLogStats(from, to) {
+    const logs = filterMockLogsByDate(mockAuditLogs(), from, to);
+    const stats = { total: logs.length, success: 0, warning: 0, failed: 0 };
+    logs.forEach(function (log) {
+      if (stats[log.status] != null) stats[log.status] += 1;
+    });
+    return stats;
+  }
+
+  async function getReportSummary(params) {
+    const options = params || {};
+    const days = Math.max(1, Math.min(366, Number(options.days) || 30));
+
+    if (config.useMockData) return mockReportSummary(days);
+
+    const query = new URLSearchParams();
+    query.set("days", String(days));
+    return normalizeReportSummary(
+      await request("/admin/reports/summary?" + query.toString())
+    );
+  }
+
+  async function getReportActivity(params) {
+    const options = params || {};
+    const days = Math.max(1, Math.min(366, Number(options.days) || 30));
+    const interval = options.interval === "week" ? "week" : "day";
+
+    if (config.useMockData) return mockReportActivity(days, interval);
+
+    const query = new URLSearchParams();
+    query.set("days", String(days));
+    query.set("interval", interval);
+    return normalizeReportActivity(
+      await request("/admin/reports/activity?" + query.toString())
+    );
+  }
+
+  async function getAuditLogs(params) {
+    const options = params || {};
+    const page = Math.max(1, Number(options.page) || 1);
+    const pageSize = Math.max(1, Number(options.pageSize) || 6);
+    const search = String(options.search || "").trim().toLowerCase();
+    const category = String(options.category || "all").toLowerCase();
+    const status = String(options.status || "all").toLowerCase();
+    const from = String(options.from || "").trim();
+    const to = String(options.to || "").trim();
+
+    if (config.useMockData) {
+      let logs = filterMockLogsByDate(mockAuditLogs(), from, to);
+      if (category !== "all") {
+        logs = logs.filter(function (log) {
+          return log.category === category;
+        });
+      }
+      if (status !== "all") {
+        logs = logs.filter(function (log) {
+          return log.status === status;
+        });
+      }
+      if (search) {
+        logs = logs.filter(function (log) {
+          return [
+            log.actor,
+            log.action,
+            log.actionLabel,
+            log.category,
+            log.target,
+            log.reference,
+            log.description,
+            log.ip,
+          ]
+            .join(" ")
+            .toLowerCase()
+            .indexOf(search) !== -1;
+        });
+      }
+      const total = logs.length;
+      const start = (page - 1) * pageSize;
+      return {
+        items: logs.slice(start, start + pageSize).map(normalizeAuditLog),
+        total: total,
+        page: page,
+        pageSize: pageSize,
+      };
+    }
+
+    const query = new URLSearchParams();
+    if (search) query.set("search", search);
+    if (category !== "all") query.set("category", category);
+    if (status !== "all") query.set("status", status);
+    if (from) query.set("from", from);
+    if (to) query.set("to", to);
+    query.set("page", String(page));
+    query.set("page_size", String(pageSize));
+    return normalizeAuditLogsList(
+      await request("/admin/logs?" + query.toString())
+    );
+  }
+
+  async function getAuditLogStats(params) {
+    const options = params || {};
+    const from = String(options.from || "").trim();
+    const to = String(options.to || "").trim();
+
+    if (config.useMockData) return mockAuditLogStats(from, to);
+
+    const query = new URLSearchParams();
+    if (from) query.set("from", from);
+    if (to) query.set("to", to);
+    const suffix = query.toString();
+    return normalizeAuditLogStats(
+      await request("/admin/logs/stats" + (suffix ? "?" + suffix : ""))
+    );
+  }
+
+  /* ----------------------------------------------------------
      Blockchain explorer
      ---------------------------------------------------------- */
 
@@ -2159,6 +2683,10 @@
     getAdminReviews: getAdminReviews,
     getAdminActivity: getAdminActivity,
     decideAdminReview: decideAdminReview,
+    getReportSummary: getReportSummary,
+    getReportActivity: getReportActivity,
+    getAuditLogs: getAuditLogs,
+    getAuditLogStats: getAuditLogStats,
     getExplorerStats: getExplorerStats,
     getExplorerBlocks: getExplorerBlocks,
     getExplorerBlock: getExplorerBlock,

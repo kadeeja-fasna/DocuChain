@@ -15,6 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initPasswordToggles();
   initLoginForm();
   initRegisterForm();
+  initForgotPasswordForm();
 });
 
 /* ------------------------------------------------------------
@@ -442,5 +443,165 @@ function initRegisterForm() {
         'stroke-linecap="round" stroke-linejoin="round"/></svg>' +
         '<span>Account created. <a href="login.html">Sign in to continue →</a></span>';
     }, 900);
+  });
+}
+
+/* ------------------------------------------------------------
+   Forgot password
+   ------------------------------------------------------------ */
+function initForgotPasswordForm() {
+  const form = document.getElementById("forgotForm");
+  if (!form) return;
+
+  const card = document.getElementById("resetCard");
+  const emailField = document.getElementById("emailField");
+  const emailInput = document.getElementById("email");
+  const emailError = document.getElementById("emailError");
+  const submitBtn = document.getElementById("resetBtn");
+  const submitLabel = document.getElementById("resetBtnLabel");
+  const status = document.getElementById("resetStatus");
+  const sentTitle = document.getElementById("resetSentTitle");
+  const sentEmail = document.getElementById("sentEmail");
+  const resendBtn = document.getElementById("resendBtn");
+  const resendNote = document.getElementById("resendNote");
+  const changeEmailBtn = document.getElementById("changeEmailBtn");
+
+  if (
+    !card ||
+    !emailField ||
+    !emailInput ||
+    !emailError ||
+    !submitBtn ||
+    !submitLabel ||
+    !status ||
+    !sentTitle ||
+    !sentEmail ||
+    !resendBtn ||
+    !resendNote ||
+    !changeEmailBtn
+  ) {
+    return;
+  }
+
+  const setEmailError = makeFieldValidator(emailField, emailError);
+  let cooldownTimer = null;
+
+  function validateEmail() {
+    const value = emailInput.value.trim();
+    if (!value) return setEmailError("Enter your email address.");
+    if (!EMAIL_PATTERN.test(value)) {
+      return setEmailError("Enter a valid email, like name@example.com.");
+    }
+    return setEmailError("");
+  }
+
+  function setResendLabel(seconds) {
+    resendBtn.textContent = seconds > 0 ? "Resend in " + seconds + "s" : "Resend email";
+    resendBtn.disabled = seconds > 0;
+  }
+
+  function startCooldown(seconds) {
+    window.clearInterval(cooldownTimer);
+    let remaining = seconds;
+    setResendLabel(remaining);
+
+    cooldownTimer = window.setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        window.clearInterval(cooldownTimer);
+        cooldownTimer = null;
+        setResendLabel(0);
+        return;
+      }
+      setResendLabel(remaining);
+    }, 1000);
+  }
+
+  function showSentState(email) {
+    sentEmail.textContent = email;
+    resendNote.textContent = "";
+    card.classList.add("is-sent");
+    status.className = "auth-status";
+    status.textContent = "";
+    startCooldown(30);
+    window.setTimeout(() => sentTitle.focus(), 80);
+  }
+
+  emailInput.addEventListener("blur", () => {
+    if (emailInput.value.trim()) validateEmail();
+  });
+
+  emailInput.addEventListener("input", () => {
+    clearFieldError(emailField, emailError);
+    if (submitBtn.dataset.state !== "idle") {
+      submitBtn.dataset.state = "idle";
+      submitBtn.disabled = false;
+      submitLabel.textContent = "Send reset link";
+    }
+    status.className = "auth-status";
+    status.textContent = "";
+  });
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (submitBtn.dataset.state === "loading") return;
+
+    if (!validateEmail()) {
+      emailInput.focus();
+      return;
+    }
+
+    const email = emailInput.value.trim();
+
+    submitBtn.dataset.state = "loading";
+    submitBtn.disabled = true;
+    submitLabel.textContent = "Sending link…";
+    status.className = "auth-status";
+    status.textContent = "";
+
+    /* ------------------ BACKEND INTEGRATION ------------------
+       Replace this timer with your password reset request, e.g.:
+
+       await fetch("/accounts/password-reset/", {
+         method: "POST",
+         headers: {
+           "Content-Type": "application/json",
+           "X-CSRFToken": getCookie("csrftoken")
+         },
+         body: JSON.stringify({ email })
+       });
+
+       Always show the same confirmation, even when no account
+       exists, so the page never reveals registered addresses.
+       --------------------------------------------------------- */
+    window.setTimeout(() => {
+      submitBtn.dataset.state = "idle";
+      submitBtn.disabled = false;
+      submitLabel.textContent = "Send reset link";
+      showSentState(email);
+    }, 900);
+  });
+
+  resendBtn.addEventListener("click", () => {
+    if (resendBtn.disabled) return;
+
+    resendBtn.disabled = true;
+    resendBtn.textContent = "Sending…";
+    resendNote.textContent = "";
+
+    window.setTimeout(() => {
+      startCooldown(30);
+      resendNote.textContent = "A new reset link is on its way.";
+    }, 800);
+  });
+
+  changeEmailBtn.addEventListener("click", () => {
+    window.clearInterval(cooldownTimer);
+    cooldownTimer = null;
+    setResendLabel(0);
+    resendNote.textContent = "";
+    card.classList.remove("is-sent");
+    emailInput.focus();
+    emailInput.select();
   });
 }

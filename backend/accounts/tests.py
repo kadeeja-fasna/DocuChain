@@ -9,8 +9,13 @@ import io
 import shutil
 import tempfile
 
+from django.contrib.auth.tokens import default_token_generator
+from django.core import mail
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase, override_settings
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
 from PIL import Image
 from rest_framework.test import APIClient
 
@@ -36,6 +41,7 @@ class ApiTestCase(TestCase):
     """Shared setup: a signed-in member and a throwaway media directory."""
 
     def setUp(self):
+        cache.clear()  # rate-limit counters must not leak between tests
         self.media_root = tempfile.mkdtemp(prefix="docuchain-test-media-")
         override = override_settings(MEDIA_ROOT=self.media_root)
         override.enable()
@@ -57,9 +63,9 @@ class ApiTestCase(TestCase):
 
 
 class MeTests(ApiTestCase):
-    def test_signed_out_gets_403(self):
+    def test_signed_out_gets_401(self):
         anonymous = APIClient()
-        self.assertEqual(anonymous.get("/api/me").status_code, 403)
+        self.assertEqual(anonymous.get("/api/me").status_code, 401)
 
     def test_get_shape_matches_contract(self):
         response = self.client.get("/api/me")
@@ -280,7 +286,6 @@ class RealSessionTests(TestCase):
         self.user = User.objects.create_user(
             username="asha", email="asha@example.com", password="OldPass@2026"
         )
-
     def test_patch_without_csrf_token_is_refused(self):
         client = Client(enforce_csrf_checks=True)
         client.login(username="asha", password="OldPass@2026")
@@ -307,4 +312,212 @@ class RealSessionTests(TestCase):
         self.client.login(username="asha", password="OldPass@2026")
         self.assertEqual(self.client.get("/api/me").status_code, 200)
         self.assertEqual(self.client.post("/api/auth/logout").status_code, 204)
-        self.assertEqual(self.client.get("/api/me").status_code, 403)
+        self.assertEqual(self.client.get("/api/me").status_code, 401)
+
+
+class LoginTests(TestCase):
+    """POST /api/auth/login and the rate limit around it."""
+
+    def setUp(self):
+        cache.clear()
+        self.user = User.objects.create_user(
+            username="asha", email="asha@example.com", password="OldPass@2026"
+        )
+        self.client = APIClient()
+
+    def test_login_with_email_starts_session(self):
+        response = self.client.post(
+            "/api/auth/login",
+            {"email": "asha@example.com", "password": "OldPass@2026"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["email"], "asha@example.com")
+        self.assertEqual(self.client.get("/api/me").status_code, 200)
+
+    def test_login_accepts_username_too(self):
+        response = self.client.post(
+            "/api/auth/login",
+            {"email": "asha", "password": "OldPass@2026"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+
+    def test_wrong_password_returns_400(self):
+        response = self.client.post(
+            "/api/auth/login",
+            {"email": "asha@example.com", "password": "nope"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["detail"], "Email or password is incorrect."
+        )
+        self.assertEqual(self.client.get("/api/me").status_code, 401)
+
+    def test_unknown_email_gives_the_same_answer(self):
+        response = self.client.post(
+            "/api/auth/login",
+            {"email": "nobody@example.com", "password": "nope"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["detail"], "Email or password is incorrect."
+        )
+
+    def test_missing_fields_returns_400(self):
+        response = self.client.post("/api/auth/login", {}, format="json")
+        self.assertEqual(response.status_code, 400)
+
+    def test_login_is_csrf_protected(self):
+        client = Client(enforce_csrf_checks=True)
+        response = client.post(
+            "/api/auth/login",
+            data={"email": "asha@example.com", "password": "OldPass@2026"},
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertIn("CSRF", response.json()["detail"])
+
+    def test_repeated_failures_are_rate_limited(self):
+        for _ in range(10):
+            self.client.post(
+                "/api/auth/login",
+                {"email": "asha@example.com", "password": "nope"},
+                format="json",
+            )
+        response = self.client.post(
+            "/api/auth/login",
+            {"email": "asha@example.com", "password": "OldPass@2026"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 429)
+
+
+class RegisterTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.client = APIClient()
+
+    def test_register_creates_member_and_signs_in(self):
+        response = self.client.post(
+            "/api/auth/register",
+            {
+                "name": "Asha Krishnan",
+                "email": "Asha@Example.com",
+                "password": "NewPass@2026",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        body = response.json()
+        self.assertEqual(body["name"], "Asha Krishnan")
+        self.assertEqual(body["role"], "member")
+        self.assertEqual(self.client.get("/api/me").status_code, 200)
+
+        user = User.objects.get(email="Asha@Example.com")
+        self.assertEqual(user.username, "asha")
+        self.assertNotEqual(user.password, "NewPass@2026")
+        self.assertTrue(user.check_password("NewPass@2026"))
+
+    def test_duplicate_email_is_rejected(self):
+        User.objects.create_user(
+            username="asha", email="asha@example.com", password="OldPass@2026"
+        )
+        response = self.client.post(
+            "/api/auth/register",
+            {
+                "name": "Other Asha",
+                "email": "ASHA@example.com",
+                "password": "NewPass@2026",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("email", response.json())
+
+    def test_weak_password_is_rejected(self):
+        response = self.client.post(
+            "/api/auth/register",
+            {"name": "Asha", "email": "asha@example.com", "password": "1234"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("password", response.json())
+
+    def test_username_collision_gets_a_suffix(self):
+        User.objects.create_user(
+            username="asha", email="first@example.com", password="OldPass@2026"
+        )
+        response = self.client.post(
+            "/api/auth/register",
+            {
+                "name": "Second Asha",
+                "email": "asha@another.com",
+                "password": "NewPass@2026",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(
+            User.objects.get(email="asha@another.com").username, "asha2"
+        )
+
+
+class PasswordResetTests(TestCase):
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"
+    )
+    def test_known_email_receives_a_link(self):
+        user = User.objects.create_user(
+            username="asha", email="asha@example.com", password="OldPass@2026"
+        )
+        response = APIClient().post(
+            "/api/auth/password-reset", {"email": "asha@example.com"}, format="json"
+        )
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(len(mail.outbox), 1)
+        body = mail.outbox[0].body
+        self.assertIn("forgot-password.html?uid=", body)
+        self.assertIsNotNone(user)
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"
+    )
+    def test_unknown_email_answers_the_same_and_sends_nothing(self):
+        mail.outbox = []
+        response = APIClient().post(
+            "/api/auth/password-reset", {"email": "nobody@example.com"}, format="json"
+        )
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(mail.outbox, [])
+
+    def test_confirm_with_valid_token_changes_password(self):
+        user = User.objects.create_user(
+            username="asha", email="asha@example.com", password="OldPass@2026"
+        )
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        token = default_token_generator.make_token(user)
+
+        response = APIClient().post(
+            "/api/auth/password-reset/confirm",
+            {"uid": uid, "token": token, "new_password": "Brand@New2026"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 204)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("Brand@New2026"))
+
+    def test_confirm_with_bad_token_returns_400(self):
+        user = User.objects.create_user(
+            username="asha", email="asha@example.com", password="OldPass@2026"
+        )
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        response = APIClient().post(
+            "/api/auth/password-reset/confirm",
+            {"uid": uid, "token": "bad-token", "new_password": "Brand@New2026"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+

@@ -119,6 +119,12 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+# The static frontend that ships next to backend/ (repo layout: Frontend/).
+# In development Django serves it at "/" so the pages and /api share one
+# origin and the session cookie just works. Production serves these files
+# from nginx or any static host instead.
+FRONTEND_DIR = BASE_DIR.parent / "Frontend"
+
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
@@ -132,22 +138,51 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    # 401 for "no session", 403 for "signed in but not allowed".
+    "EXCEPTION_HANDLER": "common.exceptions.api_exception_handler",
+    # Every list endpoint paginates the same way unless it opts out.
+    "DEFAULT_PAGINATION_CLASS": "common.pagination.StandardPagination",
+    "PAGE_SIZE": 20,
 }
+
+# Public hardening that costs nothing in development.
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
+FILE_UPLOAD_PERMISSIONS = 0o640
+FILE_UPLOAD_DIRECTORY_PERMISSIONS = 0o750
 
 FRONTEND_ORIGINS = env_list(
     "FRONTEND_ORIGIN",
-    "http://localhost:5500,http://127.0.0.1:5500",
+    "http://127.0.0.1:8000,http://localhost:8000,"
+    "http://127.0.0.1:5500,http://localhost:5500",
 )
 
 CORS_ALLOWED_ORIGINS = FRONTEND_ORIGINS
 CORS_ALLOW_CREDENTIALS = True
 CSRF_TRUSTED_ORIGINS = FRONTEND_ORIGINS
 
+# Where the password-reset email link points. Matches CSRF_TRUSTED_ORIGINS.
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://127.0.0.1:8000")
+
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_AGE = 14 * 24 * 60 * 60
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 # The frontend reads this cookie in JavaScript, so it must NOT be HttpOnly.
 CSRF_COOKIE_HTTPONLY = False
 CSRF_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_AGE = 365 * 24 * 60 * 60
+
+# Password-reset email. The console backend prints the message to the
+# runserver window, which is all a local demo needs.
+EMAIL_BACKEND = os.getenv(
+    "EMAIL_BACKEND",
+    "django.core.mail.backends.console.EmailBackend"
+    if DEBUG
+    else "django.core.mail.backends.smtp.EmailBackend",
+)
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "DocuChain <no-reply@docuchain.local>")
 
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "10"))
 DATA_UPLOAD_MAX_MEMORY_SIZE = MAX_UPLOAD_MB * 1024 * 1024

@@ -1,6 +1,12 @@
+import re
+
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from .models import User
+
+USERNAME_CLEAN = re.compile(r"[^a-zA-Z0-9._-]+")
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -121,3 +127,73 @@ class ProfileUpdateSerializer(serializers.ModelSerializer):
 
         instance.save()
         return instance
+
+
+class RegisterSerializer(serializers.Serializer):
+    """POST /api/auth/register.
+
+    The sign-up form only asks for name, email and password, so the username
+    is derived from the email address. Django still needs one; the frontend
+    never sees it and signs in with the email.
+    """
+
+    name = serializers.CharField(max_length=150)
+    email = serializers.EmailField()
+    password = serializers.CharField(
+        write_only=True, max_length=128, trim_whitespace=False
+    )
+
+    def validate_name(self, value):
+        value = " ".join(value.split())
+        if len(value) < 2:
+            raise serializers.ValidationError("Enter your full name.")
+        return value
+
+    def validate_email(self, value):
+        value = value.strip()
+        if User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError(
+                "An account with that email already exists."
+            )
+        return value
+
+    def validate(self, attrs):
+        # A temporary unsaved user lets Django's similarity validator compare
+        # the password with the name and email.
+        candidate = User(
+            username=self._username_base(attrs["email"]), email=attrs["email"]
+        )
+        try:
+            validate_password(attrs["password"], candidate)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError({"password": list(error.messages)})
+        return attrs
+
+    def create(self, validated_data):
+        first, _, last = validated_data["name"].partition(" ")
+        user = User(
+            username=self._unique_username(validated_data["email"]),
+            email=validated_data["email"],
+            first_name=first[:150],
+            last_name=last[:150],
+            role=User.Role.MEMBER,
+        )
+        user.set_password(validated_data["password"])
+        user.save()
+        return user
+
+    @staticmethod
+    def _username_base(email):
+        local = email.split("@")[0]
+        base = USERNAME_CLEAN.sub("", local).strip("._-").lower()
+        return (base or "user")[:140]
+
+    @classmethod
+    def _unique_username(cls, email):
+        base = cls._username_base(email)
+        candidate = base
+        suffix = 1
+        while User.objects.filter(username__iexact=candidate).exists():
+            suffix += 1
+            candidate = f"{base}{suffix}"
+        return candidate

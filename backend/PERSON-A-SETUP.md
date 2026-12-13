@@ -213,27 +213,36 @@ Keep the window open.
 
 | Check | Expected |
 | --- | --- |
+| <http://127.0.0.1:8000/> | the DocuChain home page (served from `Frontend/`) |
+| <http://127.0.0.1:8000/pages/login.html> | the login page; signing in works |
 | <http://127.0.0.1:8000/api/health> | `{"status": "ok"}` |
 | <http://127.0.0.1:8000/admin/> | login page, superuser works |
 | <http://127.0.0.1:8000/api/me> while logged into `/admin/` | your user JSON |
-| <http://127.0.0.1:8000/api/me> in a private window | `403` |
+| <http://127.0.0.1:8000/api/me> in a private window | `401` |
 
 Run the automated tests (MySQL must be running):
 
 ```powershell
-python manage.py test accounts -v 2
+python manage.py test -v 2
 ```
 
-Expected: `Ran 25 tests ... OK`. They cover `/api/me`, `PATCH /api/me`,
-avatar upload/replace/delete, the 2 MB limit, password change, CSRF and
-logout. The suite creates a temporary `test_docuchain` database, which is why
-step 3 grants on that name too.
+Expected: `Ran 48 tests ... OK`. They cover `/api/me`, `PATCH /api/me`,
+avatar upload/replace/delete, the 2 MB limit, password change, login, register,
+password reset, contact, rate limits, the shared permissions, the seed command,
+CSRF and logout. The suite creates a temporary `test_docuchain` database, which
+is why step 3 grants on that name too.
+
+Demo data in one command (optional):
+
+```powershell
+python manage.py seed            # admin / reviewer / asha / rahul, password Demo@2026
+```
 
 Now make yourself an admin: `/admin/` → **Users** → your user → **Role =
 Admin** → Save.
 
 Test sign-out from the same browser while on `/admin/`, then reload
-`/api/me` in a private window — it must be `403` again, and in MySQL:
+`/api/me` in a private window — it must be `401` again, and in MySQL:
 
 ```sql
 SELECT COUNT(*) FROM django_session;
@@ -264,7 +273,7 @@ Open a pull request `backend/core-auth` → `main` on GitHub and merge it.
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `DLL load failed while importing _mysql` | `mysqlclient` DLL blocked by Windows Application Control | `pip uninstall -y mysqlclient`, then `pip install -r requirements.txt` (PyMySQL) |
-| `Can't connect to MySQL server on '127.0.0.1'` (`2003`) | MySQL not running | Start **MySQL80** in `services.msc` |
+| `Can't connect to MySQL server on '127.0.0.1'` (`2003`) | MySQL not running | Double-click `C:\mysql\start-mysql.bat` (the ZIP install is not a Windows service) |
 | `Access denied for user 'docuchain_user'@'localhost'` (`1045`) | Wrong password, or user missing for that host | Re-run step 3; create the user for both `localhost` and `127.0.0.1` |
 | `Unknown database 'docuchain'` (`1049`) | `CREATE DATABASE` never ran | Re-run step 3 |
 | `RuntimeWarning: ... checking a consistent migration history` | MySQL was down while a command ran | Start MySQL, run `python manage.py migrate` |
@@ -280,7 +289,8 @@ Open a pull request `backend/core-auth` → `main` on GitHub and merge it.
 Person A's next tasks, in order (see `TASKS.md`):
 
 1. ~~`PATCH /api/me`, avatar upload/remove, `POST /api/auth/password`~~ (A3 done)
-2. Login / register / password-reset / contact endpoints
-3. Shared permissions, pagination, seed command, security pass
+2. ~~Login / register / password-reset / contact endpoints~~ (A4 done)
+3. ~~Shared permissions, pagination, seed command~~ (A5 mostly done)
+4. Security-pass checklist for `DEBUG=False` (A5, last item)
 
 Do not change a response shape without updating `Frontend/DASHBOARD-API.md`.

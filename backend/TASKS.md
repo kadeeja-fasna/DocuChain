@@ -83,22 +83,22 @@ readable error; wrong old password returns 400, not 500.
 
 ### Milestone A4: login, register, reset, contact
 
-- [ ] `POST /api/auth/login` — session login, CSRF enforced, bad password → 400
-- [ ] `POST /api/auth/register` — creates `member` users, unique email, hashed password
-- [ ] `POST /api/auth/password-reset` — accepts email, always answers the same
+- [x] `POST /api/auth/login` — session login, CSRF enforced, bad password → 400
+- [x] `POST /api/auth/register` — creates `member` users, unique email, hashed password
+- [x] `POST /api/auth/password-reset` — accepts email, always answers the same
       (no account enumeration)
-- [ ] `POST /api/contact` — validates and stores the message
-- [ ] Rate-limit login and register attempts
+- [x] `POST /api/contact` — validates and stores the message
+- [x] Rate-limit login and register attempts
 
 **Done when:** login page signs in against the real API with `useMockData:false`,
 and logout from the dashboard behaves normally.
 
 ### Milestone A5: shared pieces everyone needs
 
-- [ ] `common/permissions.py`: `IsAdmin`, `IsOwnerOrReviewer`
-- [ ] `common/pagination.py` and the shared JSON error shape documented in
+- [x] `common/permissions.py`: `IsAdmin`, `IsOwnerOrReviewer`
+- [x] `common/pagination.py` and the shared JSON error shape documented in
       `DASHBOARD-API.md` (401 / 403 / 404)
-- [ ] `common/seed.py` management command with demo users, documents, logs
+- [x] `common/seed.py` management command with demo users, documents, logs
 - [ ] Security pass: `DEBUG=False` checklist, secure cookies, upload limits
 
 **Done when:** B and C can import the permissions, and `seed` fills a fresh

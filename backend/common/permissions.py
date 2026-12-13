@@ -1,6 +1,6 @@
 """Reusable permission classes shared by every app.
 
-Person A owns this file. Ask before adding a permission that another
+Accounts & Auth owns this file. Ask before adding a permission that another
 person's app needs, so the name and message stay consistent.
 """
 

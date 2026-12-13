@@ -3,13 +3,13 @@
 One file so everybody can see the whole plan. Tick a box when the task is
 merged into `main`, not when it is written.
 
-- **Person A** → `config/`, `common/`, `accounts/` — full guide in [`PERSON-A-SETUP.md`](PERSON-A-SETUP.md)
+- **Accounts & Auth** → `config/`, `common/`, `accounts/` — full guide in [`ACCOUNTS-AUTH-SETUP.md`](ACCOUNTS-AUTH-SETUP.md)
 - **Person B** → `documents/`, `verifications/`, `notifications/`
 - **Person C** → `audit/`, `adminpanel/`, `reports/`, `explorer/`, `blockchain/`
 
 Rules:
 
-1. Only edit the app folders you own. Changes to `config/` go through Person A.
+1. Only edit the app folders you own. Changes to `config/` go through Accounts & Auth.
 2. Never change a request/response shape without updating
    `Frontend/DASHBOARD-API.md` and the frontend in the same PR.
 3. One branch per person: `backend/core-auth`, `backend/documents`,
@@ -21,26 +21,26 @@ Rules:
 ## Order of work
 
 ```text
-Week 1   A: project + User model + /api/me + logout   ← blocks everybody
-         B: Document model, list, upload, detail       (needs A's User model)
-         C: AuditLog + log_event()                     (needs A's User model)
+Week 1   Accounts & Auth: project + User model + /api/me + logout
+         Person B:        Document model, list, upload, detail
+         Person C:        AuditLog + log_event()
 
-Week 2   A: profile edit, avatar, password, login/register/contact
-         B: verify, verification history, notifications, stats
-         C: admin stats, users, review queue, reports
+Week 2   Accounts & Auth: profile, avatar, password, login/register/contact
+         Person B:        verify, verification history, notifications, stats
+         Person C:        admin stats, users, review queue, reports
 
-Week 3   A: permissions, seed data, security pass
-         B: activity feed, duplicate detection, detail polish
-         C: audit log screens, explorer, blockchain anchors
+Week 3   Accounts & Auth: permissions, seed data, security pass
+         Person B:        activity feed, duplicate detection, detail polish
+         Person C:        audit log screens, explorer, blockchain anchors
 ```
 
-Person B and C can write models and views before A finishes, but they can only
-**run** them after A's `accounts.User` and `AUTH_USER_MODEL` are merged to
-`main`.
+Person B and C can write models and views before Accounts & Auth finishes,
+but they can only **run** them after the `accounts.User` model and
+`AUTH_USER_MODEL` are merged to `main`.
 
 ---
 
-## Person A — foundation, accounts, auth
+## Accounts & Auth — foundation, login and shared pieces
 
 ### Milestone A1: the project runs (do this first)
 
@@ -60,44 +60,46 @@ Person B and C can write models and views before A finishes, but they can only
 ### Milestone A2: first endpoints
 
 - [x] `GET /api/health` → `{"status": "ok"}`
-- [x] `GET /api/me` → user JSON matching `DASHBOARD-API.md` (401/403 when signed out)
+- [x] `GET /api/me` → user JSON matching `DASHBOARD-API.md` (401 when signed out)
 - [x] `POST /api/auth/logout` → `204`, session row deleted, cookie cleared
 - [ ] Pull request opened and merged into `main`
 
-**Done when:** signed in, `/api/me` returns 200; after logout it returns 403;
+**Done when:** signed in, `/api/me` returns 200; after logout it returns 401;
 `SELECT COUNT(*) FROM django_session` drops back to 0.
 
 ### Milestone A3: profile
 
-- [ ] `PATCH /api/me` — update name, email, workspace, phone, location,
+- [x] `PATCH /api/me` — update name, email, workspace, phone, location,
       notification switches; ignore unknown fields
-- [ ] `POST /api/me/avatar` — image upload, max 10 MB, replaces the old file
-- [ ] `DELETE /api/me/avatar` — removes the file and the field
-- [ ] `POST /api/auth/password` — check old password, validate new one, keep
+- [x] `POST /api/me/avatar` — image upload (JPG/PNG/WebP, max 2 MB, real
+      content checked with Pillow), replaces the old file
+- [x] `DELETE /api/me/avatar` — removes the file and the field
+- [x] `POST /api/auth/password` — check old password, validate new one, keep
       the user signed in
+- [x] Tests in `accounts/tests.py` (`python manage.py test accounts`)
 
 **Done when:** profile page saves and reloads; a 12 MB avatar is rejected with a
 readable error; wrong old password returns 400, not 500.
 
 ### Milestone A4: login, register, reset, contact
 
-- [ ] `POST /api/auth/login` — session login, CSRF enforced, bad password → 400
-- [ ] `POST /api/auth/register` — creates `member` users, unique email, hashed password
-- [ ] `POST /api/auth/password-reset` — accepts email, always answers the same
+- [x] `POST /api/auth/login` — session login, CSRF enforced, bad password → 400
+- [x] `POST /api/auth/register` — creates `member` users, unique email, hashed password
+- [x] `POST /api/auth/password-reset` — accepts email, always answers the same
       (no account enumeration)
-- [ ] `POST /api/contact` — validates and stores the message
-- [ ] Rate-limit login and register attempts
+- [x] `POST /api/contact` — validates and stores the message
+- [x] Rate-limit login and register attempts
 
 **Done when:** login page signs in against the real API with `useMockData:false`,
 and logout from the dashboard behaves normally.
 
 ### Milestone A5: shared pieces everyone needs
 
-- [ ] `common/permissions.py`: `IsAdmin`, `IsOwnerOrReviewer`
-- [ ] `common/pagination.py` and the shared JSON error shape documented in
+- [x] `common/permissions.py`: `IsAdmin`, `IsOwnerOrReviewer`
+- [x] `common/pagination.py` and the shared JSON error shape documented in
       `DASHBOARD-API.md` (401 / 403 / 404)
-- [ ] `common/seed.py` management command with demo users, documents, logs
-- [ ] Security pass: `DEBUG=False` checklist, secure cookies, upload limits
+- [x] `common/seed.py` management command with demo users, documents, logs
+- [x] Security pass: `DEBUG=False` checklist, secure cookies, upload limits
 
 **Done when:** B and C can import the permissions, and `seed` fills a fresh
 database in one command.

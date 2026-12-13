@@ -4,7 +4,8 @@ This folder holds the DocuChain API. It starts as a **plan + starter
 configuration**; the Django project is added in the first backend commit.
 
 **Who does what, in order, with checkboxes: [`TASKS.md`](TASKS.md).**
-Person A's copy-paste guide: [`PERSON-A-SETUP.md`](PERSON-A-SETUP.md).
+Accounts & Auth copy-paste guide: [`ACCOUNTS-AUTH-SETUP.md`](ACCOUNTS-AUTH-SETUP.md).
+Production checklist: [`SECURITY.md`](SECURITY.md).
 
 The frontend is already written for a session-based Django API:
 
@@ -39,7 +40,7 @@ backend/
   .env.example
   config/            # settings, urls, wsgi/asgi
   common/            # shared permissions, pagination, base models
-  accounts/          # Person A
+  accounts/          # Accounts & Auth
   documents/         # Person B
   verifications/     # Person B
   notifications/     # Person B
@@ -52,11 +53,31 @@ backend/
   staticfiles/       # ignored by Git
 ```
 
+## Run the API and the tests
+
+```powershell
+python manage.py runserver           # API + the static site at http://127.0.0.1:8000/
+python manage.py test                # entire suite
+python manage.py test accounts -v 2  # one app
+python manage.py seed                # demo users (password Demo@2026)
+```
+
+In development the same server also serves the `Frontend/` pages, so open
+<http://127.0.0.1:8000/pages/login.html> and sign in with a real account. The
+API lives under `/api` on that origin, which keeps the session cookie and
+`X-CSRFToken` simple. In production the pages come from any static host and
+only `/api` is proxied to Django.
+
+The tests talk to MySQL: Django creates and drops a temporary
+`test_docuchain` database, so the MySQL server must be running and
+`docuchain_user` needs privileges on `test_docuchain` too (see
+[`ACCOUNTS-AUTH-SETUP.md`](ACCOUNTS-AUTH-SETUP.md) step 3).
+
 ## Team split (3 people)
 
 Full task list with checkboxes: [`TASKS.md`](TASKS.md).
 
-### Person A — Core, accounts and auth
+### Accounts & Auth — Core, login and shared pieces
 
 **Owns:** `config/`, `common/`, `accounts/`, contact endpoint.
 
@@ -76,7 +97,7 @@ Full task list with checkboxes: [`TASKS.md`](TASKS.md).
 setup, shared permissions (`IsAdmin`, `IsOwnerOrReviewer`), pagination and
 error response format. **Deliver this first** so the other two can build.
 
-Step-by-step instructions: [`PERSON-A-SETUP.md`](PERSON-A-SETUP.md).
+Step-by-step instructions: [`ACCOUNTS-AUTH-SETUP.md`](ACCOUNTS-AUTH-SETUP.md).
 
 ### Person B — Documents, upload, verify and history
 
@@ -218,15 +239,18 @@ The API runs at `http://localhost:8000/api/`.
 
 ## Connecting the frontend
 
-1. Keep `Frontend/js/config.js` on `useMockData: true` while endpoints are
-   being built, and test the API with the DRF browsable API, Postman or curl.
-2. For integration, the simplest option is to serve the frontend from Django
-   on `http://localhost:8000/` so `/api` is same-origin and session cookies +
-   CSRF work normally.
-3. A separate frontend dev server (for example Live Server on `:5500`) needs
-   CORS with credentials and cross-site cookies, which is more fragile. Avoid
-   it unless the team is comfortable with that setup.
-4. When an endpoint is ready, set `useMockData: false` and test the real flow.
+1. `python manage.py runserver` already serves `Frontend/` at
+   `http://127.0.0.1:8000/`, so `/api` is same-origin and session cookies +
+   CSRF work normally. This is the recommended way to test.
+2. The login, register, forgot-password and contact pages call the real API now
+   (`Frontend/js/auth.js`). They work as soon as the server is running.
+3. The dashboard-type pages (`dashboard.html`, `my-documents.html`, upload,
+   verify, admin, reports, explorer) still read `useMockData: true` in
+   `Frontend/js/config.js`. Set it to `false` once Person B and Person C have
+   merged their endpoints.
+4. A separate frontend dev server (for example Live Server on `:5500`) needs
+   CORS with credentials and cross-site cookies, which is more fragile. The
+   allowed origins are in `.env` (`FRONTEND_ORIGIN`) if you need it.
 
 ## API contract
 
@@ -333,7 +357,7 @@ as pending.
 
 ## Suggested milestones
 
-| When | Person A | Person B | Person C |
+| When | Accounts & Auth | Person B | Person C |
 | --- | --- | --- | --- |
 | Days 1–2 | Django scaffold, settings, database, health check, `/api/me` | Document model + upload/list skeleton | Audit model + `log_event()` + explorer read-only skeleton |
 | Week 1 | Auth, profile, avatar, password, permissions | Upload, list, detail, stats, SHA-256 | Admin stats, user list, review queue |

@@ -223,6 +223,10 @@
   display: none;
 }
 
+.contact-form-status.error {
+  color: #dc2626;
+}
+
 /* Responsive */
 @media (max-width: 900px) {
   .contact-grid {

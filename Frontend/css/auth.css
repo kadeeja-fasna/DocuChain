@@ -383,6 +383,12 @@
   text-decoration: underline;
 }
 
+.auth-status.error {
+  color: #b91c1c;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
 .auth-status svg {
   flex-shrink: 0;
   width: 17px;

@@ -1,20 +1,93 @@
 /* ============================================================
-   DocuChain — auth page behaviour (login + register)
+   DocuChain — auth page behaviour (login, register, reset, contact)
    - client-side form validation
    - show / hide password
    - password strength meter (register)
+   - real Django API calls (/api/auth/*, /api/contact)
 
-   NOTE: submit handlers are front-end demos. Replace the blocks
-   marked "BACKEND INTEGRATION" with fetch() calls to your Django
-   views (e.g. /accounts/login/, /accounts/register/).
+   The API lives on the same origin under /api. Django owns the
+   session cookie and the csrftoken cookie; every write sends
+   X-CSRFToken, exactly like js/api.js does.
    ============================================================ */
+
+const API_BASE = "/api";
 
 document.addEventListener("DOMContentLoaded", () => {
   initPasswordToggles();
   initLoginForm();
   initRegisterForm();
   initForgotPasswordForm();
+  initResetConfirmForm();
+  initContactForm();
 });
+
+/* ------------------------------------------------------------
+   API helpers
+   ------------------------------------------------------------ */
+function getCookie(name) {
+  const match = document.cookie.match(
+    new RegExp("(?:^|;\\s*)" + name + "=([^;]+)")
+  );
+  return match ? decodeURIComponent(match[1]) : "";
+}
+
+/* Django sets csrftoken on GET /api/health. Fetch it before the
+   first POST so a fresh visitor can submit a form. */
+async function ensureCsrfCookie() {
+  if (getCookie("csrftoken")) return;
+  try {
+    await fetch(API_BASE + "/health", { credentials: "include" });
+  } catch (error) {
+    /* the submit itself will report a network problem */
+  }
+}
+
+async function apiPost(path, body) {
+  const response = await fetch(API_BASE + path, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "X-CSRFToken": getCookie("csrftoken")
+    },
+    body: JSON.stringify(body)
+  });
+
+  let data = null;
+  try {
+    data = await response.json();
+  } catch (error) {
+    data = null;
+  }
+  return { ok: response.ok, status: response.status, data: data };
+}
+
+/* Turn DRF's {"detail": ...} or {"field": ["message"]} into one line. */
+function apiMessage(result, fallback) {
+  const data = result && result.data;
+  if (!data) return fallback;
+  if (typeof data.detail === "string") return data.detail;
+
+  const keys = Object.keys(data);
+  for (let i = 0; i < keys.length; i++) {
+    const value = data[keys[i]];
+    if (Array.isArray(value) && value.length) return String(value[0]);
+    if (typeof value === "string" && value) return value;
+  }
+  return fallback;
+}
+
+function showFormError(statusEl, message) {
+  statusEl.className = "auth-status error";
+  statusEl.textContent = message;
+}
+
+function showFormSuccess(statusEl, html) {
+  statusEl.className = "auth-status success";
+  statusEl.innerHTML = html;
+}
+
 
 /* ------------------------------------------------------------
    Password visibility (works for every .auth-toggle on the page)
@@ -131,7 +204,7 @@ function initLoginForm(root = document, idPrefix = "") {
     });
   });
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const emailOk = validateEmail();
@@ -143,41 +216,48 @@ function initLoginForm(root = document, idPrefix = "") {
     }
 
     submitBtn.dataset.state = "loading";
+    submitBtn.disabled = true;
     submitLabel.textContent = "Signing in…";
     status.className = "auth-status";
     status.textContent = "";
 
-    /* ------------------ BACKEND INTEGRATION ------------------
-       Replace this timer with your Django login request, e.g.:
+    await ensureCsrfCookie();
 
-       const response = await fetch("/accounts/login/", {
-         method: "POST",
-         headers: {
-           "Content-Type": "application/json",
-           "X-CSRFToken": getCookie("csrftoken")
-         },
-         body: JSON.stringify({
-           email: emailInput.value.trim(),
-           password: passwordInput.value,
-           remember: document.getElementById("remember").checked
-         })
-       });
+    try {
+      const rememberInput = byId("remember");
+      const result = await apiPost("/auth/login", {
+        email: emailInput.value.trim(),
+        password: passwordInput.value,
+        remember: rememberInput ? rememberInput.checked : false
+      });
 
-       if (response.ok) { window.location.href = "dashboard.html"; }
-       else { show an "invalid email or password" error }
-       --------------------------------------------------------- */
-    window.setTimeout(() => {
-      setSuccessButton(submitBtn, submitLabel, "Signed in");
-      status.className = "auth-status success";
-      status.innerHTML =
-        '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
-        '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>' +
-        '<path d="M8.2 12.3L10.8 15L15.8 9.6" stroke="currentColor" stroke-width="1.8" ' +
-        'stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-        '<span>Credentials accepted. <a href="' +
-        successUrl +
-        '">Continue to dashboard →</a></span>';
-    }, 800);
+      if (result.ok) {
+        setSuccessButton(submitBtn, submitLabel, "Signed in");
+        showFormSuccess(
+          status,
+          '<span>Signed in. <a href="' +
+            successUrl +
+            '">Continue to dashboard →</a></span>'
+        );
+        window.setTimeout(() => {
+          window.location.href = successUrl;
+        }, 700);
+        return;
+      }
+
+      resetButton(submitBtn, submitLabel, "Sign in");
+      showFormError(
+        status,
+        result.status === 429
+          ? apiMessage(result, "Too many attempts. Try again in 15 minutes.")
+          : "Email or password is incorrect."
+      );
+      passwordInput.focus();
+      passwordInput.select();
+    } catch (error) {
+      resetButton(submitBtn, submitLabel, "Sign in");
+      showFormError(status, "Cannot reach the server. Is the API running?");
+    }
   });
 }
 
@@ -315,7 +395,7 @@ function initRegisterForm(root = document, idPrefix = "") {
     }
   });
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const checks = [
@@ -333,36 +413,47 @@ function initRegisterForm(root = document, idPrefix = "") {
     }
 
     submitBtn.dataset.state = "loading";
+    submitBtn.disabled = true;
     submitLabel.textContent = "Creating account…";
     status.className = "auth-status";
     status.textContent = "";
 
-    /* ------------------ BACKEND INTEGRATION ------------------
-       Replace this timer with your Django register request, e.g.:
+    await ensureCsrfCookie();
 
-       const response = await fetch("/accounts/register/", {
-         method: "POST",
-         headers: {
-           "Content-Type": "application/json",
-           "X-CSRFToken": getCookie("csrftoken")
-         },
-         body: JSON.stringify({
-           full_name: nameInput.value.trim(),
-           email: emailInput.value.trim(),
-           password: passwordInput.value
-         })
-       });
-       --------------------------------------------------------- */
-    window.setTimeout(() => {
-      setSuccessButton(submitBtn, submitLabel, "Account created");
-      status.className = "auth-status success";
-      status.innerHTML =
-        '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
-        '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>' +
-        '<path d="M8.2 12.3L10.8 15L15.8 9.6" stroke="currentColor" stroke-width="1.8" ' +
-        'stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-        '<span>Account created. <a href="login.html">Sign in to continue →</a></span>';
-    }, 900);
+    try {
+      const successUrl = form.getAttribute("data-success-url") || "dashboard.html";
+      const result = await apiPost("/auth/register", {
+        name: nameInput.value.trim(),
+        email: emailInput.value.trim(),
+        password: passwordInput.value
+      });
+
+      if (result.ok) {
+        setSuccessButton(submitBtn, submitLabel, "Account created");
+        showFormSuccess(
+          status,
+          '<span>Account created. <a href="' +
+            successUrl +
+            '">Continue to dashboard →</a></span>'
+        );
+        window.setTimeout(() => {
+          window.location.href = successUrl;
+        }, 900);
+        return;
+      }
+
+      resetButton(submitBtn, submitLabel, "Create account");
+      const data = result.data || {};
+      if (Array.isArray(data.name)) setNameError(String(data.name[0]));
+      if (Array.isArray(data.email)) setEmailError(String(data.email[0]));
+      if (Array.isArray(data.password)) setPasswordError(String(data.password[0]));
+      showFormError(status, apiMessage(result, "Could not create the account."));
+      if (Array.isArray(data.password)) passwordInput.focus();
+      else if (Array.isArray(data.email)) emailInput.focus();
+    } catch (error) {
+      resetButton(submitBtn, submitLabel, "Create account");
+      showFormError(status, "Cannot reach the server. Is the API running?");
+    }
   });
 }
 
@@ -462,7 +553,7 @@ function initForgotPasswordForm() {
     status.textContent = "";
   });
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (submitBtn.dataset.state === "loading") return;
 
@@ -479,40 +570,50 @@ function initForgotPasswordForm() {
     status.className = "auth-status";
     status.textContent = "";
 
-    /* ------------------ BACKEND INTEGRATION ------------------
-       Replace this timer with your password reset request, e.g.:
+    const sent = await sendResetLink(email);
 
-       await fetch("/accounts/password-reset/", {
-         method: "POST",
-         headers: {
-           "Content-Type": "application/json",
-           "X-CSRFToken": getCookie("csrftoken")
-         },
-         body: JSON.stringify({ email })
-       });
-
-       Always show the same confirmation, even when no account
-       exists, so the page never reveals registered addresses.
-       --------------------------------------------------------- */
-    window.setTimeout(() => {
-      submitBtn.dataset.state = "idle";
-      submitBtn.disabled = false;
-      submitLabel.textContent = "Send reset link";
-      showSentState(email);
-    }, 900);
+    submitBtn.dataset.state = "idle";
+    submitBtn.disabled = false;
+    submitLabel.textContent = "Send reset link";
+    if (sent) showSentState(email);
   });
 
-  resendBtn.addEventListener("click", () => {
+  /* 204 for every address, so this page never reveals which emails
+     have accounts. Only a network/rate-limit failure changes the UI. */
+  async function sendResetLink(email) {
+    await ensureCsrfCookie();
+    try {
+      const result = await apiPost("/auth/password-reset", { email: email });
+      if (result.status === 429) {
+        showFormError(
+          status,
+          apiMessage(result, "Too many requests. Try again shortly.")
+        );
+        return false;
+      }
+      return true;
+    } catch (error) {
+      showFormError(status, "Cannot reach the server. Is the API running?");
+      return false;
+    }
+  }
+
+  resendBtn.addEventListener("click", async () => {
     if (resendBtn.disabled) return;
 
     resendBtn.disabled = true;
     resendBtn.textContent = "Sending…";
     resendNote.textContent = "";
 
-    window.setTimeout(() => {
+    const sent = await sendResetLink(emailInput.value.trim());
+    if (sent) {
       startCooldown(30);
       resendNote.textContent = "A new reset link is on its way.";
-    }, 800);
+      return;
+    }
+
+    resendBtn.disabled = false;
+    resendBtn.textContent = "Resend email";
   });
 
   changeEmailBtn.addEventListener("click", () => {
@@ -523,5 +624,216 @@ function initForgotPasswordForm() {
     card.classList.remove("is-sent");
     emailInput.focus();
     emailInput.select();
+  });
+}
+
+/* ------------------------------------------------------------
+   Step 3 of the reset flow: the emailed link carries ?uid=..&token=..
+   ------------------------------------------------------------ */
+function initResetConfirmForm() {
+  const byId = (id) => document.getElementById(id);
+
+  const form = byId("newPasswordForm");
+  if (!form) return;
+
+  const params = new URLSearchParams(window.location.search);
+  const uid = params.get("uid") || "";
+  const token = params.get("token") || "";
+  if (!uid || !token) return;
+
+  const card = byId("resetCard");
+  if (card) {
+    card.classList.add("is-resetting");
+    card.classList.remove("is-sent");
+    card.querySelectorAll(".fp-step").forEach((step) => {
+      step.classList.toggle("is-active", step.dataset.step === "3");
+    });
+  }
+
+  const passwordInput = byId("newPassword");
+  const confirmInput = byId("newPasswordConfirm");
+  const passwordError = byId("newPasswordError");
+  const confirmError = byId("newPasswordConfirmError");
+  const submitBtn = byId("newPasswordBtn");
+  const submitLabel = byId("newPasswordBtnLabel");
+  const status = byId("newPasswordStatus");
+
+  [passwordInput, confirmInput].forEach((input) => {
+    input.addEventListener("input", () => {
+      passwordError.textContent = "";
+      confirmError.textContent = "";
+      status.textContent = "";
+      status.className = "auth-status";
+    });
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    passwordError.textContent = "";
+    confirmError.textContent = "";
+    status.className = "auth-status";
+    status.textContent = "";
+
+    const password = passwordInput.value;
+    let valid = true;
+
+    if (password.length < 8) {
+      passwordError.textContent = "Use at least 8 characters.";
+      valid = false;
+    }
+    if (confirmInput.value !== password) {
+      confirmError.textContent = "The two passwords do not match.";
+      valid = false;
+    }
+    if (!valid) {
+      (password.length < 8 ? passwordInput : confirmInput).focus();
+      return;
+    }
+
+    submitBtn.dataset.state = "loading";
+    submitBtn.disabled = true;
+    submitLabel.textContent = "Saving…";
+
+    await ensureCsrfCookie();
+
+    try {
+      const result = await apiPost("/auth/password-reset/confirm", {
+        uid: uid,
+        token: token,
+        new_password: password
+      });
+
+      if (result.ok) {
+        form.reset();
+        form.querySelectorAll(".auth-field, .auth-submit").forEach((el) => {
+          el.style.display = "none";
+        });
+        showFormSuccess(
+          status,
+          '<span>Password changed. <a href="login.html">Sign in with the new password →</a></span>'
+        );
+        return;
+      }
+
+      const data = result.data || {};
+      if (Array.isArray(data.new_password)) {
+        passwordError.textContent = String(data.new_password[0]);
+      }
+      showFormError(
+        status,
+        apiMessage(result, "That reset link is invalid or has already been used.")
+      );
+      resetButton(submitBtn, submitLabel, "Save new password");
+    } catch (error) {
+      showFormError(status, "Cannot reach the server. Is the API running?");
+      resetButton(submitBtn, submitLabel, "Save new password");
+    }
+  });
+}
+
+/* ------------------------------------------------------------
+   Contact page (pages/contact.html) -> POST /api/contact
+   ------------------------------------------------------------ */
+function initContactForm() {
+  const byId = (id) => document.getElementById(id);
+
+  const form = byId("contactForm");
+  if (!form) return;
+
+  const nameInput = byId("contactName");
+  const emailInput = byId("contactEmail");
+  const subjectInput = byId("contactSubject");
+  const messageInput = byId("contactMessage");
+  const submitBtn = byId("contactSubmit");
+  const status = byId("contactStatus");
+
+  const errors = {
+    name: byId("contactNameError"),
+    email: byId("contactEmailError"),
+    subject: byId("contactSubjectError"),
+    message: byId("contactMessageError")
+  };
+
+  function clearErrors() {
+    Object.keys(errors).forEach((key) => {
+      if (errors[key]) errors[key].textContent = "";
+    });
+    status.textContent = "";
+    status.className = "contact-form-status";
+  }
+
+  [nameInput, emailInput, subjectInput, messageInput].forEach((input) => {
+    if (!input) return;
+    input.addEventListener("input", clearErrors);
+    input.addEventListener("change", clearErrors);
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    clearErrors();
+
+    const payload = {
+      name: nameInput.value.trim(),
+      email: emailInput.value.trim(),
+      subject: subjectInput.value,
+      message: messageInput.value.trim()
+    };
+
+    let valid = true;
+    if (payload.name.length < 2) {
+      errors.name.textContent = "Please enter your name.";
+      valid = false;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(payload.email)) {
+      errors.email.textContent = "Please enter a valid email address.";
+      valid = false;
+    }
+    if (!payload.subject) {
+      errors.subject.textContent = "Please choose a topic.";
+      valid = false;
+    }
+    if (payload.message.length < 10) {
+      errors.message.textContent = "Please write a little more detail.";
+      valid = false;
+    }
+    if (!valid) {
+      const first = form.querySelector(".contact-form-error:not(:empty)");
+      if (first) first.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending…";
+
+    await ensureCsrfCookie();
+
+    try {
+      const result = await apiPost("/contact", payload);
+
+      if (result.ok) {
+        form.reset();
+        status.className = "contact-form-status";
+        status.textContent =
+          (result.data && result.data.detail) ||
+          "Thanks — your message reached us. We reply within 1–2 days.";
+        return;
+      }
+
+      const data = result.data || {};
+      Object.keys(errors).forEach((key) => {
+        const value = data[key];
+        if (errors[key] && Array.isArray(value) && value.length) {
+          errors[key].textContent = String(value[0]);
+        }
+      });
+      status.className = "contact-form-status error";
+      status.textContent = apiMessage(result, "Could not send your message.");
+    } catch (error) {
+      status.className = "contact-form-status error";
+      status.textContent = "Cannot reach the server. Is the API running?";
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Send message";
+    }
   });
 }

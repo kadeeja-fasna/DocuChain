@@ -3,13 +3,13 @@
 One file so everybody can see the whole plan. Tick a box when the task is
 merged into `main`, not when it is written.
 
-- **Person A** → `config/`, `common/`, `accounts/` — full guide in [`PERSON-A-SETUP.md`](PERSON-A-SETUP.md)
+- **Accounts & Auth** → `config/`, `common/`, `accounts/` — full guide in [`ACCOUNTS-AUTH-SETUP.md`](ACCOUNTS-AUTH-SETUP.md)
 - **Person B** → `documents/`, `verifications/`, `notifications/`
 - **Person C** → `audit/`, `adminpanel/`, `reports/`, `explorer/`, `blockchain/`
 
 Rules:
 
-1. Only edit the app folders you own. Changes to `config/` go through Person A.
+1. Only edit the app folders you own. Changes to `config/` go through Accounts & Auth.
 2. Never change a request/response shape without updating
    `Frontend/DASHBOARD-API.md` and the frontend in the same PR.
 3. One branch per person: `backend/core-auth`, `backend/documents`,
@@ -21,26 +21,26 @@ Rules:
 ## Order of work
 
 ```text
-Week 1   A: project + User model + /api/me + logout   ← blocks everybody
-         B: Document model, list, upload, detail       (needs A's User model)
-         C: AuditLog + log_event()                     (needs A's User model)
+Week 1   Accounts & Auth: project + User model + /api/me + logout
+         Person B:        Document model, list, upload, detail
+         Person C:        AuditLog + log_event()
 
-Week 2   A: profile edit, avatar, password, login/register/contact
-         B: verify, verification history, notifications, stats
-         C: admin stats, users, review queue, reports
+Week 2   Accounts & Auth: profile, avatar, password, login/register/contact
+         Person B:        verify, verification history, notifications, stats
+         Person C:        admin stats, users, review queue, reports
 
-Week 3   A: permissions, seed data, security pass
-         B: activity feed, duplicate detection, detail polish
-         C: audit log screens, explorer, blockchain anchors
+Week 3   Accounts & Auth: permissions, seed data, security pass
+         Person B:        activity feed, duplicate detection, detail polish
+         Person C:        audit log screens, explorer, blockchain anchors
 ```
 
-Person B and C can write models and views before A finishes, but they can only
-**run** them after A's `accounts.User` and `AUTH_USER_MODEL` are merged to
-`main`.
+Person B and C can write models and views before Accounts & Auth finishes,
+but they can only **run** them after the `accounts.User` model and
+`AUTH_USER_MODEL` are merged to `main`.
 
 ---
 
-## Person A — foundation, accounts, auth
+## Accounts & Auth — foundation, login and shared pieces
 
 ### Milestone A1: the project runs (do this first)
 

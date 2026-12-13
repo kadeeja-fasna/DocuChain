@@ -1,4 +1,4 @@
-"""Shared serializers. Owner: Person A."""
+"""Shared serializers. Owner: Accounts & Auth."""
 
 from rest_framework import serializers
 

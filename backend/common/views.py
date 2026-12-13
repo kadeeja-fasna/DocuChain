@@ -1,4 +1,4 @@
-"""Shared API helpers. Owner: Person A (common/)."""
+"""Shared API helpers. Owner: Accounts & Auth (common/)."""
 
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework.decorators import (

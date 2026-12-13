@@ -1,4 +1,4 @@
-"""Admin for the common app. Owner: Person A."""
+"""Admin for the common app. Owner: Accounts & Auth."""
 
 from django.contrib import admin
 

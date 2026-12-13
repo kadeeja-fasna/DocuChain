@@ -1,4 +1,4 @@
-# Person A — Django + MySQL setup guide
+# Accounts & Auth — Django + MySQL setup guide
 
 The Django project is **already in the repo**. Do not run `django-admin
 startproject` and do not paste code from this file — the files exist. Your job
@@ -286,7 +286,7 @@ Open a pull request `backend/core-auth` → `main` on GitHub and merge it.
 
 ## After this milestone
 
-Person A's next tasks, in order (see `TASKS.md`):
+Next tasks for Accounts & Auth, in order (see `TASKS.md`):
 
 1. ~~`PATCH /api/me`, avatar upload/remove, `POST /api/auth/password`~~ (A3 done)
 2. ~~Login / register / password-reset / contact endpoints~~ (A4 done)

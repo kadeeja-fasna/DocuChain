@@ -1,4 +1,4 @@
-"""Models for the common app. Owner: Person A."""
+"""Models for the common app. Owner: Accounts & Auth."""
 
 from django.db import models
 

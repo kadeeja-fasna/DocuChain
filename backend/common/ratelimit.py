@@ -1,4 +1,4 @@
-"""Shared helpers that every app may import. Owner: Person A."""
+"""Shared helpers that every app may import. Owner: Accounts & Auth."""
 
 from django.core.cache import cache
 

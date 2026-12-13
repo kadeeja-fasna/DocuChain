@@ -1,4 +1,4 @@
-"""One JSON error shape for the whole API. Owner: Person A.
+"""One JSON error shape for the whole API. Owner: Accounts & Auth.
 
 Frontend/DASHBOARD-API.md promises:
 

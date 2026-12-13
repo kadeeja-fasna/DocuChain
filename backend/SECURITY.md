@@ -1,4 +1,4 @@
-# Security checklist — Person A
+# Security checklist — Accounts & Auth
 
 This is the "security pass" item in milestone A5. Development keeps
 `DEBUG=True`; production flips it to `False` and the settings in

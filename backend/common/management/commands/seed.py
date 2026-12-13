@@ -1,4 +1,4 @@
-"""Fill a fresh database with demo data. Owner: Person A.
+"""Fill a fresh database with demo data. Owner: Accounts & Auth.
 
     python manage.py seed
     python manage.py seed --password Demo@2026

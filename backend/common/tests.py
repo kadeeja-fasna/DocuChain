@@ -1,4 +1,4 @@
-"""Tests for the shared pieces and the contact endpoint. Owner: Person A."""
+"""Tests for the shared pieces and the contact endpoint. Owner: Accounts & Auth."""
 
 from django.core.cache import cache
 from django.core.management import call_command

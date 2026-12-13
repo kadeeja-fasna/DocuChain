@@ -1,4 +1,4 @@
-"""Tests for the Person A endpoints.
+"""Tests for the accounts and auth endpoints.
 
 Run them with:
 

@@ -4,7 +4,7 @@ This folder holds the DocuChain API. It starts as a **plan + starter
 configuration**; the Django project is added in the first backend commit.
 
 **Who does what, in order, with checkboxes: [`TASKS.md`](TASKS.md).**
-Person A's copy-paste guide: [`PERSON-A-SETUP.md`](PERSON-A-SETUP.md).
+Accounts & Auth copy-paste guide: [`ACCOUNTS-AUTH-SETUP.md`](ACCOUNTS-AUTH-SETUP.md).
 Production checklist: [`SECURITY.md`](SECURITY.md).
 
 The frontend is already written for a session-based Django API:
@@ -40,7 +40,7 @@ backend/
   .env.example
   config/            # settings, urls, wsgi/asgi
   common/            # shared permissions, pagination, base models
-  accounts/          # Person A
+  accounts/          # Accounts & Auth
   documents/         # Person B
   verifications/     # Person B
   notifications/     # Person B
@@ -71,13 +71,13 @@ only `/api` is proxied to Django.
 The tests talk to MySQL: Django creates and drops a temporary
 `test_docuchain` database, so the MySQL server must be running and
 `docuchain_user` needs privileges on `test_docuchain` too (see
-[`PERSON-A-SETUP.md`](PERSON-A-SETUP.md) step 3).
+[`ACCOUNTS-AUTH-SETUP.md`](ACCOUNTS-AUTH-SETUP.md) step 3).
 
 ## Team split (3 people)
 
 Full task list with checkboxes: [`TASKS.md`](TASKS.md).
 
-### Person A — Core, accounts and auth
+### Accounts & Auth — Core, login and shared pieces
 
 **Owns:** `config/`, `common/`, `accounts/`, contact endpoint.
 
@@ -97,7 +97,7 @@ Full task list with checkboxes: [`TASKS.md`](TASKS.md).
 setup, shared permissions (`IsAdmin`, `IsOwnerOrReviewer`), pagination and
 error response format. **Deliver this first** so the other two can build.
 
-Step-by-step instructions: [`PERSON-A-SETUP.md`](PERSON-A-SETUP.md).
+Step-by-step instructions: [`ACCOUNTS-AUTH-SETUP.md`](ACCOUNTS-AUTH-SETUP.md).
 
 ### Person B — Documents, upload, verify and history
 
@@ -357,7 +357,7 @@ as pending.
 
 ## Suggested milestones
 
-| When | Person A | Person B | Person C |
+| When | Accounts & Auth | Person B | Person C |
 | --- | --- | --- | --- |
 | Days 1–2 | Django scaffold, settings, database, health check, `/api/me` | Document model + upload/list skeleton | Audit model + `log_event()` + explorer read-only skeleton |
 | Week 1 | Auth, profile, avatar, password, permissions | Upload, list, detail, stats, SHA-256 | Admin stats, user list, review queue |

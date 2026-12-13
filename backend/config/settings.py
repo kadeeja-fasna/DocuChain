@@ -87,7 +87,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# MySQL. Create the database and user first; see PERSON-A-SETUP.md.
+# MySQL. Create the database and user first; see ACCOUNTS-AUTH-SETUP.md.
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.mysql",

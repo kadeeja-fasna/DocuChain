@@ -1,4 +1,4 @@
-"""Pagination shared by every list endpoint. Owner: Person A.
+"""Pagination shared by every list endpoint. Owner: Accounts & Auth.
 
 The frontend accepts either a plain array or this object shape; see
 Frontend/DASHBOARD-API.md.

@@ -1,4 +1,4 @@
-"""Accounts and auth endpoints. Owner: Person A."""
+"""Accounts and auth endpoints. Owner: Accounts & Auth."""
 
 from io import BytesIO
 from uuid import uuid4

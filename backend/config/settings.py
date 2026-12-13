@@ -148,7 +148,8 @@ REST_FRAMEWORK = {
 # Public hardening that costs nothing in development.
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
-X_FRAME_OPTIONS = "DENY"
+# Pages embed a same-origin iframe (auth-modal.js), so SAMEORIGIN rather than DENY.
+X_FRAME_OPTIONS = "SAMEORIGIN"
 FILE_UPLOAD_PERMISSIONS = 0o640
 FILE_UPLOAD_DIRECTORY_PERMISSIONS = 0o750
 

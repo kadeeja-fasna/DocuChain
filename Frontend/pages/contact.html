@@ -199,63 +199,9 @@
   <script src="../js/auth.js"></script>
   <script src="../js/auth-modal.js"></script>
   <script>
-    // Frontend-only contact/complaint form.
-    // It validates the fields and opens the user's email app (mailto) so the message
-    // reaches the project inbox without a backend.
-    // TODO (backend): replace the mailto block with a fetch() POST to your Django
-    // contact endpoint, e.g. POST /api/contact/ { name, email, subject, message }.
-    (function () {
-      const form = document.getElementById('contactForm');
-      if (!form) return;
-      const status = document.getElementById('contactStatus');
-
-      function showError(id, msg) {
-        const el = document.getElementById(id);
-        if (el) el.textContent = msg;
-      }
-      function clearErrors() {
-        ['contactNameError', 'contactEmailError', 'contactSubjectError', 'contactMessageError']
-          .forEach(function (id) { showError(id, ''); });
-        status.textContent = '';
-        status.className = 'contact-form-status';
-      }
-      function setStatus(msg, isError) {
-        status.textContent = msg;
-        status.className = 'contact-form-status ' + (isError ? 'is-error' : 'is-success');
-      }
-
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        clearErrors();
-
-        const name = document.getElementById('contactName').value.trim();
-        const email = document.getElementById('contactEmail').value.trim();
-        const subject = document.getElementById('contactSubject').value;
-        const message = document.getElementById('contactMessage').value.trim();
-        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-        let ok = true;
-
-        if (name.length < 2) { showError('contactNameError', 'Please enter your name.'); ok = false; }
-        if (!emailOk) { showError('contactEmailError', 'Please enter a valid email address.'); ok = false; }
-        if (!subject) { showError('contactSubjectError', 'Please select a topic.'); ok = false; }
-        if (message.length < 10) { showError('contactMessageError', 'Please enter a message (at least 10 characters).'); ok = false; }
-
-        if (!ok) return;
-
-        // Frontend fallback (no backend): hand off to the user's mail app.
-        const body =
-          'Name: ' + name + '\n' +
-          'Email: ' + email + '\n\n' +
-          message;
-        const mailto = 'mailto:docuchain01@gmail.com'
-          + '?subject=' + encodeURIComponent('[DocuChain] ' + subject)
-          + '&body=' + encodeURIComponent(body);
-
-        window.location.href = mailto;
-        setStatus('Your email app should open with the message ready to send.', false);
-        form.reset();
-      });
-    })();
+    // The contact form is handled by js/auth.js -> POST /api/contact.
+    // This page used to open the visitor's email app (mailto) as a fallback;
+    // the real endpoint stores the message in the Django admin instead.
   </script>
 </body>
 </html>

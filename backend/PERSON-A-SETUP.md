@@ -70,6 +70,16 @@ python --version
 
 Check: `Win+R` → `services.msc` → **MySQL80** is **Running**.
 
+> **This PC uses the ZIP install, not the service.** MySQL lives in
+> `C:\Users\12345\mysql` (`server\`, `data\`, `my.ini`) and does **not** start
+> automatically after a reboot. Before running the API, double-click:
+>
+> ```
+> C:\mysql\start-mysql.bat
+> ```
+>
+> The root password is in `C:\mysql\ROOT-PASSWORD.txt`. Django never uses root.
+
 > XAMPP/WAMP ship MariaDB, not MySQL. Use the official installer so the whole
 > team runs the same database.
 
@@ -191,6 +201,8 @@ python manage.py createsuperuser
 ```powershell
 python manage.py runserver
 ```
+
+Or, on Windows, double-click `backend\run-api.bat` — it does the same thing.
 
 Keep the window open.
 

@@ -44,24 +44,24 @@ Person B and C can write models and views before A finishes, but they can only
 
 ### Milestone A1: the project runs (do this first)
 
-- [ ] Python 3.12 and MySQL 8 installed
-- [ ] `docuchain` database + `docuchain_user` created in MySQL
+- [x] Python 3.12 and MySQL 8 installed
+- [x] `docuchain` database + `docuchain_user` created in MySQL
 - [x] Django project + ten apps present in `backend/` (already committed)
-- [ ] `INSTALLED_APPS`, MySQL `DATABASES`, CORS, CSRF, `MEDIA_ROOT` checked in
+- [x] `INSTALLED_APPS`, MySQL `DATABASES`, CORS, CSRF, `MEDIA_ROOT` checked in
       `config/settings.py`
-- [ ] `accounts.User(AbstractUser)` with `role`, `workspace`, `phone`,
+- [x] `accounts.User(AbstractUser)` with `role`, `workspace`, `phone`,
       `location`, `avatar`, `notify_*` + registered in `accounts/admin.py`
-- [ ] `python manage.py migrate` creates the tables in MySQL
-- [ ] `python manage.py createsuperuser` works, role set to `admin`
+- [x] `python manage.py migrate` creates the tables in MySQL
+- [x] `python manage.py createsuperuser` works, role set to `admin`
 
 **Done when:** `python manage.py runserver` starts and MySQL Workbench shows
 `accounts_user`, `django_session` and `auth_group` inside `docuchain`.
 
 ### Milestone A2: first endpoints
 
-- [ ] `GET /api/health` → `{"status": "ok"}`
-- [ ] `GET /api/me` → user JSON matching `DASHBOARD-API.md` (401/403 when signed out)
-- [ ] `POST /api/auth/logout` → `204`, session row deleted, cookie cleared
+- [x] `GET /api/health` → `{"status": "ok"}`
+- [x] `GET /api/me` → user JSON matching `DASHBOARD-API.md` (401/403 when signed out)
+- [x] `POST /api/auth/logout` → `204`, session row deleted, cookie cleared
 - [ ] Pull request opened and merged into `main`
 
 **Done when:** signed in, `/api/me` returns 200; after logout it returns 403;

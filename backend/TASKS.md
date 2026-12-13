@@ -9,7 +9,9 @@ merged into `main`, not when it is written.
 
 Rules:
 
-1. Only edit the app folders you own. Changes to `config/` go through Accounts & Auth.
+1. Only edit the app folders you own. URL routes live in your own `urls.py`
+   (already included under `/api/`); changes to `config/` go through
+   Accounts & Auth.
 2. Never change a request/response shape without updating
    `Frontend/DASHBOARD-API.md` and the frontend in the same PR.
 3. One branch per person: `backend/core-auth`, `backend/documents`,

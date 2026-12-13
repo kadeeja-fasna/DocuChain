@@ -53,6 +53,11 @@ backend/
   staticfiles/       # ignored by Git
 ```
 
+Each app listed above owns its own `urls.py` and is already included under
+`/api/` in `config/urls.py`. Person B and Person C add their endpoints inside
+their own `urls.py` and never need to edit `config/`. Settings changes (a new
+package, middleware, allowed host) still go through Accounts & Auth.
+
 ## Run the API and the tests
 
 ```powershell

@@ -7,7 +7,7 @@ Keep it that way; Frontend/js/api.js calls them exactly as written.
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path, re_path
+from django.urls import include, path, re_path
 from django.views.static import serve as static_serve
 
 from accounts.views import (
@@ -38,6 +38,18 @@ urlpatterns = [
         password_reset_confirm,
         name="password-reset-confirm",
     ),
+    # Person B's and Person C's apps provide their own urls.py, included here
+    # under "/api/". Paths inside those files are relative to /api and have no
+    # trailing slash, e.g. documents/urls.py defines "documents" and
+    # "documents/stats". They can add endpoints without editing this file.
+    path("api/", include("documents.urls")),
+    path("api/", include("verifications.urls")),
+    path("api/", include("notifications.urls")),
+    path("api/", include("audit.urls")),
+    path("api/", include("adminpanel.urls")),
+    path("api/", include("reports.urls")),
+    path("api/", include("explorer.urls")),
+    path("api/", include("blockchain.urls")),
 ]
 
 if settings.DEBUG:

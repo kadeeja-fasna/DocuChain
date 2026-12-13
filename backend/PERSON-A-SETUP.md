@@ -98,6 +98,11 @@ CREATE USER 'docuchain_user'@'127.0.0.1' IDENTIFIED BY 'ChangeThis@2026';
 
 GRANT ALL PRIVILEGES ON docuchain.* TO 'docuchain_user'@'localhost';
 GRANT ALL PRIVILEGES ON docuchain.* TO 'docuchain_user'@'127.0.0.1';
+
+-- Needed by `python manage.py test`, which builds a throwaway
+-- test_docuchain database and drops it again.
+GRANT ALL PRIVILEGES ON test_docuchain.* TO 'docuchain_user'@'localhost';
+GRANT ALL PRIVILEGES ON test_docuchain.* TO 'docuchain_user'@'127.0.0.1';
 FLUSH PRIVILEGES;
 ```
 
@@ -213,6 +218,17 @@ Keep the window open.
 | <http://127.0.0.1:8000/api/me> while logged into `/admin/` | your user JSON |
 | <http://127.0.0.1:8000/api/me> in a private window | `403` |
 
+Run the automated tests (MySQL must be running):
+
+```powershell
+python manage.py test accounts -v 2
+```
+
+Expected: `Ran 25 tests ... OK`. They cover `/api/me`, `PATCH /api/me`,
+avatar upload/replace/delete, the 2 MB limit, password change, CSRF and
+logout. The suite creates a temporary `test_docuchain` database, which is why
+step 3 grants on that name too.
+
 Now make yourself an admin: `/admin/` → **Users** → your user → **Role =
 Admin** → Save.
 
@@ -252,6 +268,8 @@ Open a pull request `backend/core-auth` → `main` on GitHub and merge it.
 | `Access denied for user 'docuchain_user'@'localhost'` (`1045`) | Wrong password, or user missing for that host | Re-run step 3; create the user for both `localhost` and `127.0.0.1` |
 | `Unknown database 'docuchain'` (`1049`) | `CREATE DATABASE` never ran | Re-run step 3 |
 | `RuntimeWarning: ... checking a consistent migration history` | MySQL was down while a command ran | Start MySQL, run `python manage.py migrate` |
+| `Got an error creating the test database: (1044, "Access denied ... 'test_docuchain'")` | the user cannot create the test database | Run the two `GRANT ... ON test_docuchain.*` lines from step 3 |
+| `CSRF Failed: CSRF token missing` (403) | write request sent without `X-CSRFToken` | `GET /api/me` first, then send the `csrftoken` cookie value in `X-CSRFToken` (the frontend already does) |
 | `python` opens Microsoft Store | PATH not refreshed | Close and reopen PowerShell |
 | `AUTH_USER_MODEL` migration error | Migrated before `accounts.User` existed | Drop and recreate `docuchain`, then `migrate` |
 
@@ -261,10 +279,8 @@ Open a pull request `backend/core-auth` → `main` on GitHub and merge it.
 
 Person A's next tasks, in order (see `TASKS.md`):
 
-1. `PATCH /api/me` — profile edit
-2. `POST /api/me/avatar`, `DELETE /api/me/avatar`
-3. `POST /api/auth/password`
-4. Login / register / password-reset / contact endpoints
-5. Shared permissions, pagination, seed command, security pass
+1. ~~`PATCH /api/me`, avatar upload/remove, `POST /api/auth/password`~~ (A3 done)
+2. Login / register / password-reset / contact endpoints
+3. Shared permissions, pagination, seed command, security pass
 
 Do not change a response shape without updating `Frontend/DASHBOARD-API.md`.

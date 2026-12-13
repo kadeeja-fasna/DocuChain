@@ -55,6 +55,9 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Must sit outside the view layer: DRF aborts oversized uploads while it
+    # reads the request body, before any view code runs.
+    "common.middleware.JsonUploadErrorMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -148,6 +151,10 @@ CSRF_COOKIE_SAMESITE = "Lax"
 
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "10"))
 DATA_UPLOAD_MAX_MEMORY_SIZE = MAX_UPLOAD_MB * 1024 * 1024
+
+# Avatars are small on purpose: the browser re-encodes the photo to 512x512
+# JPEG before sending it. The limit matches Frontend/DASHBOARD-API.md.
+AVATAR_MAX_MB = int(os.getenv("AVATAR_MAX_MB", "2"))
 
 # Production hardening. Keep DEBUG=True locally.
 if not DEBUG:

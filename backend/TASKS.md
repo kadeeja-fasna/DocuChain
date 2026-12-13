@@ -69,12 +69,14 @@ Person B and C can write models and views before A finishes, but they can only
 
 ### Milestone A3: profile
 
-- [ ] `PATCH /api/me` — update name, email, workspace, phone, location,
+- [x] `PATCH /api/me` — update name, email, workspace, phone, location,
       notification switches; ignore unknown fields
-- [ ] `POST /api/me/avatar` — image upload, max 10 MB, replaces the old file
-- [ ] `DELETE /api/me/avatar` — removes the file and the field
-- [ ] `POST /api/auth/password` — check old password, validate new one, keep
+- [x] `POST /api/me/avatar` — image upload (JPG/PNG/WebP, max 2 MB, real
+      content checked with Pillow), replaces the old file
+- [x] `DELETE /api/me/avatar` — removes the file and the field
+- [x] `POST /api/auth/password` — check old password, validate new one, keep
       the user signed in
+- [x] Tests in `accounts/tests.py` (`python manage.py test accounts`)
 
 **Done when:** profile page saves and reloads; a 12 MB avatar is rejected with a
 readable error; wrong old password returns 400, not 500.

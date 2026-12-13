@@ -52,6 +52,19 @@ backend/
   staticfiles/       # ignored by Git
 ```
 
+## Run the API and the tests
+
+```powershell
+python manage.py runserver           # then open http://127.0.0.1:8000/api/health
+python manage.py test                # entire suite
+python manage.py test accounts -v 2  # one app
+```
+
+The tests talk to MySQL: Django creates and drops a temporary
+`test_docuchain` database, so the MySQL server must be running and
+`docuchain_user` needs privileges on `test_docuchain` too (see
+[`PERSON-A-SETUP.md`](PERSON-A-SETUP.md) step 3).
+
 ## Team split (3 people)
 
 Full task list with checkboxes: [`TASKS.md`](TASKS.md).

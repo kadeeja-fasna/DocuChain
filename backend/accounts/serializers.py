@@ -43,3 +43,81 @@ class UserSerializer(serializers.ModelSerializer):
             "activity": obj.notify_activity,
             "product": obj.notify_product,
         }
+
+
+class NotificationSettingsSerializer(serializers.Serializer):
+    """The three switches on the profile page. Any subset may be sent."""
+
+    verification = serializers.BooleanField(required=False)
+    activity = serializers.BooleanField(required=False)
+    product = serializers.BooleanField(required=False)
+
+
+class ProfileUpdateSerializer(serializers.ModelSerializer):
+    """PATCH /api/me.
+
+    The frontend sends the whole profile form back, so unknown keys are
+    ignored on purpose: a leftover field must never break a save.
+
+    `role` is not in this serializer at all. That is deliberate: a payload
+    that says {"role": "admin"} changes nothing, otherwise anyone could
+    promote themselves by editing the request.
+    """
+
+    name = serializers.CharField(max_length=150, required=False)
+    email = serializers.EmailField(required=False, allow_blank=True)
+    # allow_blank so an empty box becomes the default below, not a 400.
+    workspace = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    notifications = NotificationSettingsSerializer(required=False)
+
+    class Meta:
+        model = User
+        fields = ["name", "email", "workspace", "phone", "location", "notifications"]
+
+    def validate_name(self, value):
+        value = " ".join(value.split())
+        if not value:
+            raise serializers.ValidationError("Name cannot be empty.")
+        return value
+
+    def validate_email(self, value):
+        value = value.strip()
+        if not value:
+            return ""
+        clash = User.objects.filter(email__iexact=value).exclude(pk=self.instance.pk)
+        if clash.exists():
+            raise serializers.ValidationError(
+                "That email is already used by another account."
+            )
+        return value
+
+    def validate_workspace(self, value):
+        # `workspace` is required in the API contract, so never store "".
+        return value.strip() or "Personal workspace"
+
+    def validate_phone(self, value):
+        return value.strip()
+
+    def validate_location(self, value):
+        return value.strip()
+
+    def update(self, instance, validated_data):
+        notifications = validated_data.pop("notifications", None)
+        name = validated_data.pop("name", None)
+
+        if name is not None:
+            # "Asha K" -> first_name="Asha", last_name="K". display_name puts
+            # them back together with get_full_name().
+            first, _, last = name.partition(" ")
+            instance.first_name = first
+            instance.last_name = last
+
+        for field, value in validated_data.items():
+            setattr(instance, field, value)
+
+        if notifications:
+            for key, value in notifications.items():
+                setattr(instance, f"notify_{key}", value)
+
+        instance.save()
+        return instance

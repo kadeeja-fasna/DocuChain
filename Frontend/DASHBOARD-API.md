@@ -154,6 +154,41 @@ so a view can be linked or reloaded.
 `rejected` is optional. If it is missing, the frontend derives it as
 `total - verified - pending`.
 
+### `GET /api/documents/{id}`
+
+Returns one document for the details view (`pages/document-details.html?id=…`).
+The document owner, reviewers and administrators may read it; every other
+signed-in user must receive `403`. Unauthenticated callers receive `401`, and an
+unknown id receives `404`.
+
+```json
+{
+  "id": 12,
+  "name": "Degree Certificate.pdf",
+  "file_type": "pdf",
+  "size": 2516582,
+  "status": "verified",
+  "category": "education",
+  "reference": "DOC-2024-018",
+  "uploaded_at": "2026-12-06",
+  "verified_at": "2026-12-06",
+  "checked_at": "2026-12-09T14:32:00Z",
+  "fingerprint": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+  "owner": "A. Rahman",
+  "issuer": "University of Calicut",
+  "block_number": "1048231",
+  "network": "Polygon Amoy",
+  "transaction_hash": "0x…",
+  "message": "File hash matches the anchored record.",
+  "detail_url": "document-details.html?id=12"
+}
+```
+
+`fingerprint`, `block_number`, `network` and `transaction_hash` may be empty for
+a pending or rejected document. The frontend shows a “not anchored yet” state in
+that case. If `detail_url` points at a backend-rendered page instead, that view
+must enforce the same owner/reviewer/admin rule.
+
 ### `POST /api/documents`
 
 `multipart/form-data` — creates a document and queues it for verification.

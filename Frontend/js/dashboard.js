@@ -325,7 +325,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (linkEl) {
-      linkEl.href = doc.detailUrl || "document-details.html";
+      let href = doc.detailUrl || "document-details.html";
+      if (
+        href === "document-details.html" &&
+        doc.id != null &&
+        doc.id !== ""
+      ) {
+        href = "document-details.html?id=" + encodeURIComponent(doc.id);
+      }
+      linkEl.href = href;
       linkEl.setAttribute("aria-label", "Open " + doc.name);
     }
 

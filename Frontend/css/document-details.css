@@ -1,0 +1,977 @@
+/* ============================================================
+   DocuChain — Document details
+   Builds on dashboard.css (shell, panels, badges and buttons).
+   This file adds the single-record heading, proof panel, metadata,
+   activity timeline, action rail and the state/skeleton screens.
+   ============================================================ */
+
+.dd-page {
+  background-color: #f4f7fb;
+}
+
+.dd-page .dash-topbar-spacer {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dd-page .dash-crumb-link {
+  color: inherit;
+}
+
+.dd-page .dash-crumb-link:hover {
+  color: #0864d6;
+  text-decoration: underline;
+}
+
+.dd-page .dash-crumb strong {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------
+   Back link and page heading
+   ------------------------------------------------------------ */
+.dd-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 18px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #475569;
+  transition: color 0.2s ease;
+}
+
+.dd-back svg {
+  width: 17px;
+  height: 17px;
+}
+
+.dd-back:hover {
+  color: #0864d6;
+}
+
+.dd-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.dd-head-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  min-width: 0;
+}
+
+.dd-file-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #eef6ff, #dbeafe);
+  color: var(--color-primary);
+  box-shadow: inset 0 0 0 1px #d3e6ff;
+}
+
+.dd-file-icon svg {
+  width: 25px;
+  height: 25px;
+}
+
+.dd-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #0864d6;
+}
+
+.dd-head h1 {
+  margin: 5px 0 7px;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  color: var(--dash-text);
+  overflow-wrap: anywhere;
+}
+
+/* Programmatic focus targets: keep the heading/state readable without
+   drawing a control-style ring around them. */
+.dd-head h1:focus,
+.dd-state:focus {
+  outline: none;
+}
+
+.dd-meta {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #5b6b83;
+  overflow-wrap: anywhere;
+}
+
+.dd-head-side {
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 12px;
+  flex-shrink: 0;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.dd-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dd-actions .btn {
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 9px;
+  font-size: 0.83rem;
+}
+
+.dd-actions .btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* .btn-outline is light-on-dark by default; on this light content
+   area it needs the light treatment used elsewhere in the workspace. */
+.dd-actions .btn-outline {
+  border-color: var(--dash-border);
+  background: #ffffff;
+  color: #5a6a85;
+  box-shadow: none;
+}
+
+.dd-actions .btn-outline:hover:not(:disabled) {
+  border-color: #c9dcf5;
+  background: #f1f7ff;
+  color: #0864d6;
+}
+
+/* ------------------------------------------------------------
+   Two-column record layout
+   ------------------------------------------------------------ */
+.dd-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.dd-main-col,
+.dd-aside {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.dd-panel-head {
+  align-items: flex-start;
+}
+
+.dd-panel-sub {
+  margin-top: 2px;
+  font-size: 0.74rem;
+  color: var(--dash-soft);
+}
+
+.dd-panel-body {
+  padding: 19px 20px 20px;
+}
+
+/* ------------------------------------------------------------
+   Verification summary + proof
+   ------------------------------------------------------------ */
+.dd-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 15px 16px;
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+  background: #fffbeb;
+}
+
+.dd-summary.is-verified {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+}
+
+.dd-summary.is-rejected {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.dd-summary-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #b45309;
+  box-shadow: 0 0 0 1px rgba(180, 83, 9, 0.12);
+}
+
+.dd-summary.is-verified .dd-summary-icon {
+  color: #047857;
+  box-shadow: 0 0 0 1px rgba(4, 120, 87, 0.14);
+}
+
+.dd-summary.is-rejected .dd-summary-icon {
+  color: #b91c1c;
+  box-shadow: 0 0 0 1px rgba(185, 28, 28, 0.14);
+}
+
+.dd-summary-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.dd-summary-copy {
+  min-width: 0;
+}
+
+.dd-summary-kicker {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #b45309;
+}
+
+.dd-summary.is-verified .dd-summary-kicker {
+  color: #047857;
+}
+
+.dd-summary.is-rejected .dd-summary-kicker {
+  color: #b91c1c;
+}
+
+.dd-summary-title {
+  margin: 2px 0 3px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--dash-text);
+}
+
+.dd-summary-text {
+  font-size: 0.79rem;
+  line-height: 1.55;
+  color: #475569;
+}
+
+.dd-summary-text[hidden] {
+  display: none;
+}
+
+.dd-proof-grid,
+.dd-kv {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin: 0;
+}
+
+.dd-proof-grid {
+  margin-top: 18px;
+}
+
+.dd-proof-grid > div,
+.dd-kv > div {
+  min-width: 0;
+}
+
+.dd-proof-grid .dd-proof-wide {
+  grid-column: 1 / -1;
+}
+
+.dd-proof-grid dt,
+.dd-kv dt {
+  margin-bottom: 3px;
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5f6f86;
+}
+
+.dd-proof-grid dd,
+.dd-kv dd {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #334155;
+  overflow-wrap: anywhere;
+}
+
+.dd-code-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dd-code-line code {
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.73rem;
+  line-height: 1.5;
+  color: #0b1b3d;
+  word-break: break-all;
+}
+
+.dd-code-line code.is-empty {
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: #5f6f86;
+}
+
+.dd-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 27px;
+  padding: 0 8px;
+  flex-shrink: 0;
+  border: 1px solid #dce5f1;
+  border-radius: 7px;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #5a6a85;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.dd-copy:hover:not(:disabled) {
+  border-color: #bcd9ff;
+  background: #eef6ff;
+  color: #0864d6;
+}
+
+.dd-copy:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dd-copy svg {
+  width: 13px;
+  height: 13px;
+}
+
+.dd-fingerprint {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid #dce5f1;
+  border-radius: 11px;
+  background: #f7fafd;
+}
+
+.dd-fingerprint-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dd-fingerprint-label {
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5f6f86;
+}
+
+.dd-fingerprint-note {
+  margin-top: 2px;
+  font-size: 0.72rem;
+  color: var(--dash-soft);
+}
+
+.dd-fingerprint-value {
+  display: block;
+  margin-top: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.74rem;
+  line-height: 1.6;
+  color: #0b1b3d;
+  word-break: break-all;
+}
+
+.dd-fingerprint-value.is-empty {
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: #5f6f86;
+}
+
+.dd-description {
+  margin-top: 18px;
+  padding: 11px 13px;
+  border-left: 3px solid #bcd9ff;
+  border-radius: 0 8px 8px 0;
+  background: #f2f8ff;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.dd-description[hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------------------
+   Activity timeline
+   ------------------------------------------------------------ */
+.dd-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dd-timeline li {
+  position: relative;
+  padding: 0 0 18px 26px;
+}
+
+.dd-timeline li:last-child {
+  padding-bottom: 0;
+}
+
+.dd-timeline li::before {
+  content: "";
+  position: absolute;
+  top: 17px;
+  bottom: -2px;
+  left: 6px;
+  width: 2px;
+  background: #e5ecf6;
+}
+
+.dd-timeline li:last-child::before {
+  display: none;
+}
+
+.dd-step-marker {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #cbd5e1;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.dd-step-marker.is-done {
+  border-color: #10b981;
+  background: #ecfdf5;
+}
+
+.dd-step-marker.is-current {
+  border-color: #f59e0b;
+  background: #fffbeb;
+}
+
+.dd-step-marker.is-failed {
+  border-color: #ef4444;
+  background: #fef2f2;
+}
+
+.dd-step-title {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--dash-text);
+}
+
+.dd-step-time {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.71rem;
+  color: #5f6f86;
+}
+
+.dd-step-text {
+  margin-top: 3px;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: #5f6f86;
+}
+
+/* ------------------------------------------------------------
+   Action rail
+   ------------------------------------------------------------ */
+.dd-action-body {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+}
+
+.dd-action {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.dd-action:hover {
+  background: #f1f7ff;
+}
+
+.dd-action-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: #eef6ff;
+  color: var(--color-primary);
+}
+
+.dd-action-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.dd-action-copy {
+  min-width: 0;
+}
+
+.dd-action-copy strong {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--dash-text);
+}
+
+.dd-action-copy span {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--dash-soft);
+}
+
+.dd-about p {
+  font-size: 0.79rem;
+  line-height: 1.65;
+  color: #475569;
+}
+
+.dd-about p + p {
+  margin-top: 10px;
+}
+
+.dd-admin-note {
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: #eef6ff;
+  font-weight: 600;
+  color: #0864d6;
+}
+
+.dd-admin-note[hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------------------
+   Loading skeleton
+   ------------------------------------------------------------ */
+.dd-skeleton {
+  padding: 24px;
+  border: 1px solid var(--dash-border);
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.dd-sk {
+  display: block;
+  background: linear-gradient(90deg, #eef2f8 25%, #f7fafd 50%, #eef2f8 75%);
+  background-size: 200% 100%;
+  border-radius: 8px;
+  animation: dd-shimmer 1.3s ease-in-out infinite;
+}
+
+@keyframes dd-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.dd-sk-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.dd-sk-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 15px;
+  flex-shrink: 0;
+}
+
+.dd-sk-lines {
+  flex: 1;
+  display: grid;
+  gap: 9px;
+  padding-top: 3px;
+}
+
+.dd-sk-line {
+  height: 12px;
+}
+
+.dd-sk-line.is-short {
+  width: 120px;
+  height: 9px;
+}
+
+.dd-sk-line.is-title {
+  width: min(360px, 70%);
+  height: 24px;
+}
+
+.dd-sk-line.is-meta {
+  width: min(260px, 55%);
+}
+
+.dd-sk-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 26px;
+}
+
+.dd-sk-card {
+  height: 120px;
+  border-radius: 12px;
+}
+
+.dd-sk-card.is-wide {
+  grid-column: 1 / -1;
+  height: 96px;
+}
+
+/* ------------------------------------------------------------
+   Empty / denied / error states
+   ------------------------------------------------------------ */
+.dd-state {
+  max-width: 680px;
+  margin: 18px auto 0;
+  padding: 44px 30px;
+  border: 1px solid var(--dash-border);
+  border-radius: 18px;
+  background: #ffffff;
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.dd-state[hidden] {
+  display: none;
+}
+
+.dd-state-icon {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 16px;
+  border-radius: 18px;
+  background: #eef6ff;
+  color: var(--color-primary);
+}
+
+.dd-state-icon.is-denied {
+  background: #fffbeb;
+  color: #b45309;
+}
+
+.dd-state-icon.is-missing,
+.dd-state-icon.is-error {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.dd-state-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.dd-state .dd-eyebrow {
+  margin-bottom: 4px;
+}
+
+.dd-state h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.4rem, 2.4vw, 1.75rem);
+  letter-spacing: -0.02em;
+  color: var(--dash-text);
+}
+
+.dd-state-text {
+  max-width: 48ch;
+  margin: 0 auto;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: #5f6f86;
+}
+
+.dd-state-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.dd-state-actions .btn {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 9px;
+  font-size: 0.82rem;
+}
+
+.dd-state-actions .btn-outline {
+  border-color: var(--dash-border);
+  background: #ffffff;
+  color: #5a6a85;
+  box-shadow: none;
+}
+
+.dd-state-actions .btn-outline:hover {
+  border-color: #c9dcf5;
+  background: #f1f7ff;
+  color: #0864d6;
+}
+
+/* ------------------------------------------------------------
+   Toast
+   ------------------------------------------------------------ */
+.dd-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 80;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 12px 16px;
+  border: 1px solid #bcd9ff;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 16px 40px rgba(2, 12, 48, 0.18);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--dash-text);
+}
+
+.dd-toast.is-error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.dd-toast[hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------------------
+   Responsive
+   ------------------------------------------------------------ */
+@media (min-width: 1101px) {
+  .dd-aside {
+    position: sticky;
+    top: 88px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .dd-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dd-aside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .dd-head {
+    align-items: flex-start;
+  }
+
+  .dd-head-side {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .dd-aside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dd-sk-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dd-sk-card.is-wide {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 620px) {
+  .dd-page .dash-crumb {
+    display: none;
+  }
+
+  .dd-file-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+  }
+
+  .dd-file-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .dd-actions {
+    width: 100%;
+  }
+
+  .dd-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .dd-panel-body {
+    padding: 16px;
+  }
+
+  .dd-proof-grid,
+  .dd-kv {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dd-proof-grid .dd-proof-wide {
+    grid-column: auto;
+  }
+
+  .dd-state {
+    padding: 34px 20px;
+  }
+
+  .dd-toast {
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dd-back,
+  .dd-actions .btn,
+  .dd-copy,
+  .dd-action,
+  .dd-state-actions .btn {
+    transition: none;
+  }
+
+  .dd-sk {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------
+   Print: keep only the record, not the app chrome
+   ------------------------------------------------------------ */
+@media print {
+  .dd-page,
+  .dd-page .dash-main {
+    background: #ffffff;
+  }
+
+  .dash-sidebar,
+  .dash-backdrop,
+  .dash-topbar,
+  .dd-back,
+  .dd-actions,
+  .dd-aside,
+  .dd-toast,
+  .dd-state {
+    display: none !important;
+  }
+
+  .dash-main {
+    margin-left: 0;
+  }
+
+  .dash-content {
+    max-width: none;
+    padding: 0;
+  }
+
+  .dd-layout {
+    display: block;
+  }
+
+  .dd-main-col > * + * {
+    margin-top: 16px;
+  }
+
+  .dd-panel {
+    border-color: #d7dee8;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .dd-summary {
+    break-inside: avoid;
+  }
+
+  .dd-copy {
+    display: none;
+  }
+
+  .dd-fingerprint-value,
+  .dd-code-line code {
+    color: #000000;
+  }
+}

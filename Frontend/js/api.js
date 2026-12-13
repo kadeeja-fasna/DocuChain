@@ -23,6 +23,12 @@
      GET  /api/documents?search=&status=&page=&page_size=
        -> { items: [Document], total, page, page_size }
        or a plain array of Document
+     GET  /api/documents/{id}
+       -> { id, name, file_type, size, status, category, reference,
+            uploaded_at, verified_at, checked_at, fingerprint,
+            owner, issuer, block_number, network, transaction_hash,
+            message, detail_url }
+       (owner or an admin/reviewer; otherwise 403)
      GET  /api/documents/stats
        -> { total, verified, pending, rejected?, shared }
      POST /api/documents   (multipart/form-data)
@@ -207,6 +213,32 @@
       pageSize:
         Array.isArray(payload) ? items.length : Number(payload.page_size) || config.pageSize || 8,
     };
+  }
+
+  /* A single record, including the proof fields shown on the details
+     page. The list endpoint intentionally stays light. */
+  function normalizeDocumentDetail(payload) {
+    const data = payload || {};
+    const base = normalizeDocument(data);
+    return Object.assign({}, base, {
+      owner: data.owner || data.holder || data.owner_name || "",
+      issuer: data.issuer || data.issued_by || "",
+      description: data.description || "",
+      fingerprint: data.fingerprint || data.sha256 || data.hash || "",
+      blockNumber: data.block_number || data.blockNumber || "",
+      network: data.network || data.chain || data.blockchain || "",
+      transactionHash:
+        data.transaction_hash || data.transactionHash || data.tx_hash || data.txHash || "",
+      verifiedAt: data.verified_at || data.verifiedAt || null,
+      checkedAt:
+        data.checked_at ||
+        data.checkedAt ||
+        data.last_checked_at ||
+        data.verified_at ||
+        data.verifiedAt ||
+        null,
+      message: data.message || data.detail || "",
+    });
   }
 
   function normalizeNotification(item) {
@@ -524,6 +556,8 @@
       verified_at: "2026-12-06",
       block_number: "1048231",
       network: "Polygon Amoy",
+      transaction_hash:
+        "0x4a7f2c9e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b1d3f5a7c9e2b4d6f8a",
       detail_url: "document-details.html",
     },
     {
@@ -546,6 +580,8 @@
       verified_at: "2026-12-02",
       block_number: "1046107",
       network: "Polygon Amoy",
+      transaction_hash:
+        "0x7c1e3a5b9d2f4a6c8e0b1d3f5a7c9e2b4d6f8a1c3e5b7d9f2a4c6e8b0d1f3a5c",
     },
     {
       name: "Medical Report.pdf",
@@ -558,6 +594,10 @@
       verified_at: "2026-11-28",
       block_number: "1044820",
       network: "Polygon Amoy",
+      fingerprint:
+        "5d41402abc4b2a76b9719d911017c592d0f1e3b5a7c9e1d3f5b7a9c1e3d5f7a9",
+      transaction_hash:
+        "0x2b4d6f8a0c1e3b5d7f9a2c4e6b8d0f1a3c5e7b9d2f4a6c8e0b1d3f5a7c9e2b4d",
     },
     {
       name: "Invoice #2041.pdf",
@@ -579,6 +619,8 @@
       verified_at: "2026-11-20",
       block_number: "1041988",
       network: "Polygon Amoy",
+      transaction_hash:
+        "0x9e2b4d6f8a0c1e3b5d7f9a2c4e6b8d0f1a3c5e7b9d2f4a6c8e0b1d3f5a7c9e2b",
     },
     {
       name: "Tax Return 2025.pdf",
@@ -600,6 +642,10 @@
       verified_at: "2026-11-09",
       block_number: "1039820",
       network: "Polygon Amoy",
+      fingerprint:
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      transaction_hash:
+        "0x1a3c5e7b9d2f4a6c8e0b1d3f5a7c9e2b4d6f8a0c1e3b5d7f9a2c4e6b8d0f1a3c",
     },
     {
       name: "Rental Agreement.pdf",
@@ -1204,6 +1250,50 @@
     query.set("page", String(page));
     query.set("page_size", String(pageSize));
     return normalizeDocumentList(await request("/documents?" + query.toString()));
+  }
+
+  function mockDocumentDetail(id) {
+    const doc = mockDocuments().find(function (item) {
+      return String(item.id) === String(id);
+    });
+    if (!doc) return null;
+
+    const matches = function (item) {
+      if (!item) return false;
+      if (doc.reference && item.reference) return item.reference === doc.reference;
+      return item.name === doc.name;
+    };
+    const record = MOCK_VERIFY_RECORDS.find(matches) || {};
+    const history = MOCK_VERIFICATION_HISTORY.find(matches) || {};
+
+    return normalizeDocumentDetail(
+      Object.assign({}, doc, record, {
+        fingerprint: history.fingerprint || record.fingerprint || "",
+        checked_at:
+          history.checked_at ||
+          record.checked_at ||
+          record.verified_at ||
+          "",
+        message: history.message || record.message || "",
+        verified_at: record.verified_at || history.verified_at || "",
+        size: doc.size != null ? doc.size : record.size,
+      })
+    );
+  }
+
+  async function getDocument(id) {
+    if (id == null || String(id).trim() === "") {
+      throw new ApiError("No document selected", 404);
+    }
+
+    if (config.useMockData) {
+      const doc = mockDocumentDetail(id);
+      if (!doc) throw new ApiError("Document not found", 404);
+      return doc;
+    }
+
+    const data = await request("/documents/" + encodeURIComponent(String(id)));
+    return normalizeDocumentDetail(data);
   }
 
   async function getVerificationHistory(params) {
@@ -2671,6 +2761,7 @@
     removeAvatar: removeAvatar,
     getDocumentStats: getDocumentStats,
     getDocuments: getDocuments,
+    getDocument: getDocument,
     getVerificationHistory: getVerificationHistory,
     getVerificationStats: getVerificationStats,
     getNotifications: getNotifications,

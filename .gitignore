@@ -11,3 +11,12 @@ artifacts/
 .DS_Store
 Thumbs.db
 .vscode/
+# Python files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Sample documents
+SHA256/test_files/ppproject.pdf
+SHA256/test_files/ppproject-modified.pdf

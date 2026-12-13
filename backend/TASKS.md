@@ -62,7 +62,7 @@ but they can only **run** them after the `accounts.User` model and
 - [x] `GET /api/health` → `{"status": "ok"}`
 - [x] `GET /api/me` → user JSON matching `DASHBOARD-API.md` (401 when signed out)
 - [x] `POST /api/auth/logout` → `204`, session row deleted, cookie cleared
-- [ ] Pull request opened and merged into `main`
+- [x] Pull request opened and merged into `main`
 
 **Done when:** signed in, `/api/me` returns 200; after logout it returns 401;
 `SELECT COUNT(*) FROM django_session` drops back to 0.

@@ -286,11 +286,8 @@ Open a pull request `backend/core-auth` → `main` on GitHub and merge it.
 
 ## After this milestone
 
-Next tasks for Accounts & Auth, in order (see `TASKS.md`):
+All Accounts & Auth tasks (A3-A5) are done and merged into `main`.
 
-1. ~~`PATCH /api/me`, avatar upload/remove, `POST /api/auth/password`~~ (A3 done)
-2. ~~Login / register / password-reset / contact endpoints~~ (A4 done)
-3. ~~Shared permissions, pagination, seed command~~ (A5 mostly done)
-4. Security-pass checklist for `DEBUG=False` (A5, last item)
+Next work belongs to Person B and Person C (see `TASKS.md`).
 
 Do not change a response shape without updating `Frontend/DASHBOARD-API.md`.

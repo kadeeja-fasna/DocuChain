@@ -3,6 +3,9 @@
 This folder holds the DocuChain API. It starts as a **plan + starter
 configuration**; the Django project is added in the first backend commit.
 
+**Who does what, in order, with checkboxes: [`TASKS.md`](TASKS.md).**
+Person A's copy-paste guide: [`PERSON-A-SETUP.md`](PERSON-A-SETUP.md).
+
 The frontend is already written for a session-based Django API:
 
 - `Frontend/js/api.js` sends `credentials: "include"` and `X-CSRFToken`.
@@ -50,6 +53,8 @@ backend/
 ```
 
 ## Team split (3 people)
+
+Full task list with checkboxes: [`TASKS.md`](TASKS.md).
 
 ### Person A — Core, accounts and auth
 

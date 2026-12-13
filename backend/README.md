@@ -70,6 +70,8 @@ backend/
 setup, shared permissions (`IsAdmin`, `IsOwnerOrReviewer`), pagination and
 error response format. **Deliver this first** so the other two can build.
 
+Step-by-step instructions: [`PERSON-A-SETUP.md`](PERSON-A-SETUP.md).
+
 ### Person B — Documents, upload, verify and history
 
 **Owns:** `documents/`, `verifications/`, `notifications/`.

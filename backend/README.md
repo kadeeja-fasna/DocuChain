@@ -136,15 +136,16 @@ Open the MySQL command line (or MySQL Workbench) as an administrator and run:
 ```sql
 CREATE DATABASE docuchain CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-CREATE USER 'docuchain_user'@'localhost' IDENTIFIED BY 'change-this-password';
-CREATE USER 'docuchain_user'@'127.0.0.1' IDENTIFIED BY 'change-this-password';
+CREATE USER 'docuchain_user'@'localhost' IDENTIFIED BY 'ChangeThis@2026';
+CREATE USER 'docuchain_user'@'127.0.0.1' IDENTIFIED BY 'ChangeThis@2026';
 
 GRANT ALL PRIVILEGES ON docuchain.* TO 'docuchain_user'@'localhost';
 GRANT ALL PRIVILEGES ON docuchain.* TO 'docuchain_user'@'127.0.0.1';
 FLUSH PRIVILEGES;
 ```
 
-Use a real password, and put the same password in `.env`.
+Use a real password (replace `ChangeThis@2026`), and put the same password in
+`.env`.
 
 ### 2. Create the Python environment
 

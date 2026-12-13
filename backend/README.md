@@ -30,7 +30,7 @@ The frontend is already written for a session-based Django API:
 > would need its CSRF/session handling adapted, so Django is the recommended
 > path unless everyone is stronger in JavaScript.
 
-## Repository layout (target)
+## Repository layout
 
 ```text
 backend/
@@ -177,10 +177,12 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-> `mysqlclient` normally installs as a prebuilt wheel on Windows. If pip fails
-> to build it, install `PyMySQL` instead (`pip install PyMySQL`) and add
-> `import pymysql; pymysql.install_as_MySQLdb()` at the top of
-> `backend/config/__init__.py`. Do not commit both drivers.
+> Install the MySQL driver: the repo uses **PyMySQL**, not `mysqlclient`.
+> `config/__init__.py` already calls `pymysql.install_as_MySQLdb()`, so
+> Django's `mysql` engine works unchanged. `mysqlclient` is a compiled driver
+> and Windows Application Control blocks its DLL on some machines — if you see
+> `DLL load failed while importing _mysql`, that is this problem, and PyMySQL
+> is the fix. Do not install both.
 
 ### 3. Tell Django to use MySQL
 

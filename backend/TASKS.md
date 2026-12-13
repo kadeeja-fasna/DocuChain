@@ -46,9 +46,9 @@ Person B and C can write models and views before A finishes, but they can only
 
 - [ ] Python 3.12 and MySQL 8 installed
 - [ ] `docuchain` database + `docuchain_user` created in MySQL
-- [ ] `python -m django startproject config .` inside `backend/`
-- [ ] All ten apps created; `INSTALLED_APPS`, MySQL `DATABASES`, CORS, CSRF,
-      `MEDIA_ROOT` set in `config/settings.py`
+- [x] Django project + ten apps present in `backend/` (already committed)
+- [ ] `INSTALLED_APPS`, MySQL `DATABASES`, CORS, CSRF, `MEDIA_ROOT` checked in
+      `config/settings.py`
 - [ ] `accounts.User(AbstractUser)` with `role`, `workspace`, `phone`,
       `location`, `avatar`, `notify_*` + registered in `accounts/admin.py`
 - [ ] `python manage.py migrate` creates the tables in MySQL

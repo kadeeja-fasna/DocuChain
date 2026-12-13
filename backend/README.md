@@ -17,7 +17,7 @@ The frontend is already written for a session-based Django API:
 | --- | --- | --- |
 | Language | Python 3.12+ | Simple, well documented, good Django support. |
 | Framework | Django 5 + Django REST Framework | The frontend already expects Django sessions and CSRF. DRF gives JSON, pagination, permissions and a browsable API for testing. |
-| Database | SQLite for development, PostgreSQL for production | SQLite needs no setup; each person can run their own copy. |
+| Database | MySQL 8.x (local server in development, managed MySQL in production) | The team chose MySQL. Use a separate local database per developer. |
 | Auth | Django session cookie + CSRF | Matches `js/api.js`. No tokens in `localStorage`. |
 | Files | Django `MEDIA_ROOT` in development, object storage in production | Serve documents through an authorized view, never a raw storage path. |
 | Hashing | `hashlib.sha256` | Recompute on the server; never trust the client fingerprint. |
@@ -127,7 +127,28 @@ merge conflicts under control.
 
 ## First-time setup
 
-Install Python 3.12+, then from the repository root:
+Install **Python 3.12+** and **MySQL 8.x** first.
+
+### 1. Create the MySQL database and user
+
+Open the MySQL command line (or MySQL Workbench) as an administrator and run:
+
+```sql
+CREATE DATABASE docuchain CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE USER 'docuchain_user'@'localhost' IDENTIFIED BY 'change-this-password';
+CREATE USER 'docuchain_user'@'127.0.0.1' IDENTIFIED BY 'change-this-password';
+
+GRANT ALL PRIVILEGES ON docuchain.* TO 'docuchain_user'@'localhost';
+GRANT ALL PRIVILEGES ON docuchain.* TO 'docuchain_user'@'127.0.0.1';
+FLUSH PRIVILEGES;
+```
+
+Use a real password, and put the same password in `.env`.
+
+### 2. Create the Python environment
+
+From the repository root:
 
 ```powershell
 cd backend
@@ -135,9 +156,6 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 copy .env.example .env
-python manage.py migrate
-python manage.py createsuperuser
-python manage.py runserver
 ```
 
 macOS/Linux:
@@ -148,6 +166,38 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
+```
+
+> `mysqlclient` normally installs as a prebuilt wheel on Windows. If pip fails
+> to build it, install `PyMySQL` instead (`pip install PyMySQL`) and add
+> `import pymysql; pymysql.install_as_MySQLdb()` at the top of
+> `backend/config/__init__.py`. Do not commit both drivers.
+
+### 3. Tell Django to use MySQL
+
+In `config/settings.py`, replace the generated `DATABASES` block with:
+
+```python
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": os.getenv("DB_NAME", "docuchain"),
+        "USER": os.getenv("DB_USER", "docuchain_user"),
+        "PASSWORD": os.getenv("DB_PASSWORD", ""),
+        "HOST": os.getenv("DB_HOST", "127.0.0.1"),
+        "PORT": os.getenv("DB_PORT", "3306"),
+        "OPTIONS": {"charset": "utf8mb4"},
+    }
+}
+```
+
+Edit `.env` and set `DB_PASSWORD` to the password you used above. Keep
+`DB_NAME`, `DB_USER`, `DB_HOST` and `DB_PORT` as they are unless your MySQL
+server uses different values.
+
+### 4. Create the tables and run the server
+
+```powershell
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
@@ -277,7 +327,7 @@ as pending.
 | Days 1–2 | Django scaffold, settings, database, health check, `/api/me` | Document model + upload/list skeleton | Audit model + `log_event()` + explorer read-only skeleton |
 | Week 1 | Auth, profile, avatar, password, permissions | Upload, list, detail, stats, SHA-256 | Admin stats, user list, review queue |
 | Week 2 | Integration fixes, contact, tests | Verify, history, notifications, activity | Reports, logs, explorer, reviewer decisions |
-| Week 3 | Security pass, seed data, PostgreSQL, deployment | End-to-end document flows | Anchor service + final report checks |
+| Week 3 | Security pass, seed data, MySQL production settings, deployment | End-to-end document flows | Anchor service + final report checks |
 
 ## Kickoff checklist to send the team
 

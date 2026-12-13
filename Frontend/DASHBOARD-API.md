@@ -39,6 +39,16 @@ The dashboard calls `GET /api/me` first:
 
 `POST /api/auth/logout` is called before redirecting to `logoutUrl`.
 
+### `POST /api/auth/logout`
+
+No request body. Ends the session and clears the session cookie.
+
+- `204` → signed out; the page then redirects to `logoutUrl`.
+- `401` / `403` → treated as already signed out; the redirect still happens.
+- Network error → the redirect still happens.
+
+The frontend never blocks sign-out on a failing request.
+
 ## API contract
 
 ### `GET /api/me`

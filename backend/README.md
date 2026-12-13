@@ -60,6 +60,7 @@ backend/
 - `GET /api/me`, `PATCH /api/me`
 - `POST /api/me/avatar`, `DELETE /api/me/avatar`
 - `POST /api/auth/password`
+- `POST /api/auth/logout` (frontend "Sign out" button)
 - Login, register, logout and password-reset views used by the auth pages
 - `POST /api/contact` (contact page)
 

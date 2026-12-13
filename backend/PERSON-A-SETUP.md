@@ -8,6 +8,7 @@ This is the complete first milestone for Person A (core, accounts and auth).
 - a custom `accounts.User` model
 - `GET /api/health` returning `{"status": "ok"}`
 - `GET /api/me` returning the signed-in user as JSON
+- `POST /api/auth/logout` ending the session (the frontend "Sign out" button)
 
 Do the steps in order. Stop and test at every checkpoint.
 
@@ -453,8 +454,9 @@ class UserSerializer(serializers.ModelSerializer):
 ### `accounts/views.py`
 
 ```python
+from django.contrib.auth import logout as django_logout
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
 from .serializers import UserSerializer
@@ -465,7 +467,18 @@ from .serializers import UserSerializer
 def me(request):
     serializer = UserSerializer(request.user, context={"request": request})
     return Response(serializer.data)
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def logout_view(request):
+    django_logout(request)
+    return Response(status=204)
 ```
+
+`django_logout()` deletes the session from the database and clears the session
+cookie. Calling it twice, or without a session, is safe — so this endpoint
+always answers `204 No Content` and the "Sign out" button never gets stuck.
 
 ### `config/urls.py`
 
@@ -475,21 +488,22 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path
 
-from accounts.views import me
+from accounts.views import logout_view, me
 from common.views import health
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health", health),
     path("api/me", me),
+    path("api/auth/logout", logout_view),
 ]
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 ```
 
-> Do not add trailing slashes to `/api/health` or `/api/me`. The frontend calls
-> them exactly like that.
+> Do not add trailing slashes to `/api/health`, `/api/me` or
+> `/api/auth/logout`. The frontend calls them exactly like that.
 
 ---
 
@@ -508,8 +522,16 @@ Keep the terminal open and check:
 2. <http://127.0.0.1:8000/admin/> — log in with the superuser.
 3. <http://127.0.0.1:8000/api/me> — while logged into `/admin/` in the same
    browser, this returns your user JSON.
+4. Log out: open <http://127.0.0.1:8000/admin/> and click **Log out**, then
+   reload `/api/me`. It should now return `403`.
 
 If `/api/me` returns `403`, log into `/admin/` first and try again.
+
+> The Sign out button in the frontend calls `POST /api/auth/logout` and then
+> redirects to `login.html`. You can test the endpoint without the frontend:
+> in `/admin/` open the browser devtools console and run
+> `fetch("/api/auth/logout", {method: "POST", headers: {"X-CSRFToken": document.cookie.match(/csrftoken=([^;]+)/)[1]}})`.
+> A `204` means it worked.
 
 ---
 

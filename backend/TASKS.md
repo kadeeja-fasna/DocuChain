@@ -60,11 +60,11 @@ Person B and C can write models and views before A finishes, but they can only
 ### Milestone A2: first endpoints
 
 - [x] `GET /api/health` → `{"status": "ok"}`
-- [x] `GET /api/me` → user JSON matching `DASHBOARD-API.md` (401/403 when signed out)
+- [x] `GET /api/me` → user JSON matching `DASHBOARD-API.md` (401 when signed out)
 - [x] `POST /api/auth/logout` → `204`, session row deleted, cookie cleared
 - [ ] Pull request opened and merged into `main`
 
-**Done when:** signed in, `/api/me` returns 200; after logout it returns 403;
+**Done when:** signed in, `/api/me` returns 200; after logout it returns 401;
 `SELECT COUNT(*) FROM django_session` drops back to 0.
 
 ### Milestone A3: profile
@@ -99,7 +99,7 @@ and logout from the dashboard behaves normally.
 - [x] `common/pagination.py` and the shared JSON error shape documented in
       `DASHBOARD-API.md` (401 / 403 / 404)
 - [x] `common/seed.py` management command with demo users, documents, logs
-- [ ] Security pass: `DEBUG=False` checklist, secure cookies, upload limits
+- [x] Security pass: `DEBUG=False` checklist, secure cookies, upload limits
 
 **Done when:** B and C can import the permissions, and `seed` fills a fresh
 database in one command.

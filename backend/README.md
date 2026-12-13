@@ -5,6 +5,7 @@ configuration**; the Django project is added in the first backend commit.
 
 **Who does what, in order, with checkboxes: [`TASKS.md`](TASKS.md).**
 Person A's copy-paste guide: [`PERSON-A-SETUP.md`](PERSON-A-SETUP.md).
+Production checklist: [`SECURITY.md`](SECURITY.md).
 
 The frontend is already written for a session-based Django API:
 

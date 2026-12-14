@@ -250,9 +250,10 @@ The API runs at `http://localhost:8000/api/`.
 2. The login, register, forgot-password and contact pages call the real API now
    (`Frontend/js/auth.js`). They work as soon as the server is running.
 3. The dashboard-type pages (`dashboard.html`, `my-documents.html`, upload,
-   verify, admin, reports, explorer) still read `useMockData: true` in
-   `Frontend/js/config.js`. Set it to `false` once Person B and Person C have
-   merged their endpoints.
+   verify, admin, reports, explorer) read `useMockData` and `mockAdminData` in
+   `Frontend/js/config.js`. Both are `false` now: documents, verification,
+   notifications, the admin console, reports and the explorer all call the
+   live API.
 4. A separate frontend dev server (for example Live Server on `:5500`) needs
    CORS with credentials and cross-site cookies, which is more fragile. The
    allowed origins are in `.env` (`FRONTEND_ORIGIN`) if you need it.

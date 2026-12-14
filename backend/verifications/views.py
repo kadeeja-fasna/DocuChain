@@ -35,9 +35,13 @@ class VerificationListView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        records = VerificationRecord.objects.filter(
-            verifier=request.user
-        ).select_related("document", "document__owner")
+        records = (
+            VerificationRecord.objects.filter(
+                Q(verifier=request.user) | Q(document__owner=request.user)
+            )
+            .select_related("document", "document__owner")
+            .distinct()
+        )
 
         search = (request.query_params.get("search") or "").strip()
         if search:
@@ -70,21 +74,25 @@ class VerificationStatsView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        counts = VerificationRecord.objects.filter(
-            verifier=request.user
-        ).aggregate(
-            total=Count("pk"),
-            verified=Count(
-                "pk", filter=Q(result=VerificationRecord.Result.VERIFIED)
-            ),
-            pending=Count(
-                "pk", filter=Q(result=VerificationRecord.Result.PENDING)
-            ),
-            rejected=Count(
-                "pk", filter=Q(result=VerificationRecord.Result.REJECTED)
-            ),
-            not_found=Count(
-                "pk", filter=Q(result=VerificationRecord.Result.NOT_FOUND)
-            ),
+        counts = (
+            VerificationRecord.objects.filter(
+                Q(verifier=request.user) | Q(document__owner=request.user)
+            )
+            .distinct()
+            .aggregate(
+                total=Count("pk"),
+                verified=Count(
+                    "pk", filter=Q(result=VerificationRecord.Result.VERIFIED)
+                ),
+                pending=Count(
+                    "pk", filter=Q(result=VerificationRecord.Result.PENDING)
+                ),
+                rejected=Count(
+                    "pk", filter=Q(result=VerificationRecord.Result.REJECTED)
+                ),
+                not_found=Count(
+                    "pk", filter=Q(result=VerificationRecord.Result.NOT_FOUND)
+                ),
+            )
         )
         return Response(counts)

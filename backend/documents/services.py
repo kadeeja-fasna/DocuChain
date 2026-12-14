@@ -2,6 +2,9 @@
 
 The browser may send a fingerprint, but it is never trusted. Everything in
 this module works on the bytes the server actually received.
+
+The SHA-256 helpers (``file_hash`` / ``stored_file_hash``) are the same idea
+as Person B's ``core/hashing.py``, adapted to the group app layout.
 """
 
 import hashlib
@@ -22,6 +25,7 @@ ALLOWED_EXTENSIONS = {
 }
 
 MAX_FILENAME_LENGTH = 255
+CHUNK_SIZE = 1024 * 1024
 
 STATUS_MESSAGES = {
     Document.Status.VERIFIED: "File hash matches the anchored record.",
@@ -117,6 +121,26 @@ def file_hash(upload):
     return digest.hexdigest()
 
 
+def stored_file_hash(field_file):
+    """Hash a Django FieldFile from storage, or return "" if unavailable."""
+
+    if not field_file or not field_file.name:
+        return ""
+
+    try:
+        handle = field_file.storage.open(field_file.name, "rb")
+    except (FileNotFoundError, OSError):
+        return ""
+
+    try:
+        digest = hashlib.sha256()
+        for chunk in iter(lambda: handle.read(CHUNK_SIZE), b""):
+            digest.update(chunk)
+        return digest.hexdigest()
+    finally:
+        handle.close()
+
+
 def create_document(user, data):
     """Validate, fingerprint, store and record one uploaded document.
 
@@ -134,9 +158,13 @@ def create_document(user, data):
 
     original_name = safe_name(upload)
     title = (data.get("title") or "").strip() or original_name
+    folder = data.get("folder")
+    if folder is not None and folder.owner_id != user.id:
+        folder = None
 
     document = Document(
         owner=user,
+        folder=folder,
         title=title[:255],
         category=data["category"],
         reference=(data.get("reference") or "").strip()[:64],
@@ -158,5 +186,5 @@ def create_document(user, data):
         duplicate = Document.objects.filter(owner=user, sha256=digest).first()
         raise DuplicateDocument(duplicate.pk if duplicate else None)
 
-    record_activity(user, "uploaded", document.display_name)
+    record_activity(user, "uploaded", document.display_name, document=document)
     return document

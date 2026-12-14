@@ -37,6 +37,10 @@ class VerificationRecordSerializer(serializers.ModelSerializer):
             "checked_at",
             "message",
             "detail_url",
+            "source",
+            "expected_hash",
+            "actual_hash",
+            "document",
         )
 
     def get_name(self, record):
@@ -58,6 +62,8 @@ class VerificationRecordSerializer(serializers.ModelSerializer):
         return record.document.issuer if record.document else ""
 
     def get_fingerprint(self, record):
+        if record.actual_hash:
+            return record.actual_hash
         return record.document.sha256 if record.document else record.submitted_hash
 
     def get_block_number(self, record):

@@ -1,9 +1,10 @@
-"""URL routes for verification history and stats (Person B).
+"""Routes for the verifications app (included under /api/)."""
 
-`config/urls.py` includes this file under the "/api/" prefix. Planned routes:
+from django.urls import path
 
-    path("verifications", views.VerificationListView.as_view())
-    path("verifications/stats", views.VerificationStatsView.as_view())
-"""
+from verifications import views
 
-urlpatterns = []
+urlpatterns = [
+    path("verifications", views.VerificationListView.as_view()),
+    path("verifications/stats", views.VerificationStatsView.as_view()),
+]

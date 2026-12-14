@@ -27,7 +27,7 @@ Do the steps in order. Stop and check at every checkpoint.
 | `accounts/` | `User` model, serializer, admin, `me` + logout views, first migration |
 | `common/` | `/api/health` and shared permissions |
 | `documents/`, `verifications/`, `notifications/` | empty apps for Person B |
-| `audit/`, `adminpanel/`, `reports/`, `explorer/`, `blockchain/` | empty apps for Person C |
+| `audit/`, `adminpanel/`, `reports/`, `explorer/`, `blockchain/` | Person C — audit log, admin console, reports and explorer (implemented) |
 | `requirements.txt`, `.env.example` | dependencies and settings template |
 
 `INSTALLED_APPS`, `AUTH_USER_MODEL = "accounts.User"` and the MySQL `DATABASES`
@@ -287,7 +287,8 @@ Open a pull request `backend/core-auth` → `main` on GitHub and merge it.
 ## After this milestone
 
 All Accounts & Auth tasks (A3-A5) are done and merged into `main`.
-
-Next work belongs to Person B and Person C (see `TASKS.md`).
+Person B's documents, verification and notification endpoints and Person C's
+audit, admin, reports and explorer endpoints are merged too; see `TASKS.md`
+for the remaining pre-demo checks.
 
 Do not change a response shape without updating `Frontend/DASHBOARD-API.md`.

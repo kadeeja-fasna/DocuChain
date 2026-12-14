@@ -172,66 +172,71 @@ not-found state for an unknown file.
 
 ### Milestone C1: audit log (needed by A and B early)
 
-- [ ] `audit.AuditLog` — actor FK, action, category, status, target type/id,
-      description, JSON metadata, timestamp; **no update or delete endpoint**
-- [ ] `audit.services.log_event(actor, action, ...)` — one small function A and
+- [x] `audit.AuditLog` — actor FK, action, category, status, target,
+      reference, description, JSON metadata, timestamp; **no update or delete
+      endpoint**
+- [x] `audit.models.log_event(actor, action, ...)` — one small function A and
       B call; never raises on a logging failure
-- [ ] Register the model read-only in Django admin
+- [x] Register the model read-only in Django admin
 
-**Done when:** A and B can `from audit.services import log_event` and rows appear
-with the right actor.
+**Done:** wired into uploads, edits, trash/restore/purge, shares, downloads,
+verifications, sign-in/out, registration and review decisions.
 
 ### Milestone C2: admin dashboard
 
-- [ ] `GET /api/admin/stats` and `GET /api/admin/stats/growth`
-- [ ] `GET /api/admin/users` (search, role filter, pagination)
-- [ ] `PATCH /api/admin/users/{id}` — change role or active flag; admins only
-- [ ] `GET /api/admin/activity`
-- [ ] Every admin endpoint returns 403 for non-admins
+- [x] `GET /api/admin/stats` and `GET /api/admin/stats/growth`
+- [x] `GET /api/admin/users` (search, role filter, pagination)
+- [x] `PATCH /api/admin/users/{id}` — change role or status; admins only
+- [x] `GET /api/admin/activity`
+- [x] Every admin endpoint returns 403 for non-admins
 
-**Done when:** `admin-dashboard.html` and `user-management.html` load real data,
+**Done:** `admin-dashboard.html` and `user-management.html` load real data,
 and a `member` account gets 403.
 
 ### Milestone C3: review queue
 
-- [ ] `adminpanel.Review` — document FK, reviewer FK, status, notes, timestamps
-- [ ] `GET /api/admin/reviews` — pending items first
-- [ ] `POST /api/admin/reviews/{id}/decision` — `approve` / `reject`, updates the
-      document status through a service function, writes `log_event` and a
-      notification for the owner
-- [ ] Reviewers may only decide their own queue; admins may decide anything
+- [x] Review state lives on `documents.Document`
+      (`pending | verified | rejected`) plus `verifications.VerificationRecord`;
+      no separate `Review` table was needed
+- [x] `GET /api/admin/reviews` — pending items first
+- [x] `POST /api/admin/reviews/{id}/decision` — `approved` / `rejected`, updates
+      the document through `blockchain.services.approve_document` /
+      `reject_document`, writes `log_event` and a notification for the owner
+- [x] Admin-only, matching the admin-only review pages (a `member` gets 403)
 
-**Done when:** approving a pending document flips its status on the owner's
-details page and the owner gets a notification.
+**Done:** approving a pending document flips its status on the owner's
+details page, anchors it and notifies the owner.
 
 ### Milestone C4: reports and logs
 
-- [ ] `GET /api/admin/reports/summary`, `GET /api/admin/reports/activity`
-- [ ] `GET /api/admin/logs` (filters: category, status, actor, date)
-- [ ] `GET /api/admin/logs/stats`
-- [ ] `reports.html` renders charts from those endpoints with no mock data
+- [x] `GET /api/admin/reports/summary`, `GET /api/admin/reports/activity`
+- [x] `GET /api/admin/logs` (filters: category, status, actor, date)
+- [x] `GET /api/admin/logs/stats`
+- [x] `reports.html` renders charts from those endpoints with no mock data
 
-**Done when:** reports show numbers that match the database, and log filters
+**Done:** reports show numbers that match the database, and log filters
 narrow the result correctly.
 
 ### Milestone C5: explorer and anchors
 
-- [ ] `blockchain.Anchor` / `Block` with a local ledger (no wallet needed)
-- [ ] Anchor a document on approval; status `pending | anchored | failed`
-- [ ] `GET /api/explorer/stats`, `/blocks`, `/blocks/{height-or-hash}`,
+- [x] `blockchain.Block` / `Anchor` persisted in MySQL: genesis block,
+      SHA-256 linked hashes, `chain_is_valid()` tamper check
+- [x] Anchor a document on approval; anchor status `pending | anchored | failed`
+- [x] `GET /api/explorer/stats`, `/blocks`, `/blocks/{height-or-hash}`,
       `/anchors`, `/search`
-- [ ] Anchoring runs after the review response, with retries; a chain failure
-      never blocks the decision
+- [x] The decision writes the block synchronously instead of using a retry
+      queue: a ledger failure surfaces as an error, so a document can never
+      look verified without its anchor
 
 **Done when:** `blockchain-explorer.html` lists the blocks created by real
-approvals, and stopping the anchor service does not break approvals.
+approvals.
 
 ---
 
 ## Everyone: before the final demo
 
-- [ ] `useMockData: false` in `Frontend/js/config.js`
-- [ ] `GET /api/health` is green and the seed command rebuilds demo data
+- [x] `useMockData: false` and `mockAdminData: false` in `Frontend/js/config.js`
+- [x] `GET /api/health` is green and the seed command rebuilds demo data
 - [ ] No secret, `.env`, `db.sqlite3` or uploaded file in Git history
 - [ ] 401 / 403 / 404 pages behave as described in `DASHBOARD-API.md`
 - [ ] One happy-path demo per person, run end to end on a fresh database

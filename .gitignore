@@ -20,3 +20,6 @@ venv/
 # Sample documents
 SHA256/test_files/ppproject.pdf
 SHA256/test_files/ppproject-modified.pdf
+
+# Uploaded files (created by seed and by real uploads)
+backend/media/

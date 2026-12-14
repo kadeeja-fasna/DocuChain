@@ -102,6 +102,12 @@
   "use strict";
 
   const config = window.DOCUCHAIN_CONFIG || {};
+
+  /* Admin, reports and explorer pages keep their built-in demo data
+     until Person C's endpoints exist. Member pages (documents,
+     verification, notifications) go live as soon as useMockData is
+     false. Set mockAdminData to false once those endpoints land. */
+  const adminMock = () => config.useMockData || config.mockAdminData;
   const base = String(config.apiBaseUrl || "/api").replace(/\/+$/, "");
 
   class ApiError extends Error {
@@ -1392,7 +1398,7 @@
      ---------------------------------------------------------- */
 
   async function getAdminStats() {
-    if (config.useMockData) return mockAdminStats();
+    if (adminMock()) return mockAdminStats();
 
     const data = (await request("/admin/stats")) || {};
     return {
@@ -1407,7 +1413,7 @@
   }
 
   async function getAdminGrowth() {
-    if (config.useMockData) {
+    if (adminMock()) {
       return MOCK_ADMIN_GROWTH.map(normalizeAdminGrowth);
     }
 
@@ -1424,7 +1430,7 @@
     const role = String(options.role || "all").toLowerCase();
     const status = String(options.status || "all").toLowerCase();
 
-    if (config.useMockData) {
+    if (adminMock()) {
       let users = MOCK_ADMIN_USERS.map(normalizeAdminUser).map(applyMockAdminUserChange);
       if (search) {
         const needle = search.toLowerCase();
@@ -1494,7 +1500,7 @@
       throw new Error("Nothing to update.");
     }
 
-    if (config.useMockData) {
+    if (adminMock()) {
       const changes = readMockAdminUserChanges();
       const key = String(id);
       changes[key] = Object.assign({}, changes[key], next);
@@ -1518,7 +1524,7 @@
     const page = Math.max(1, Number(options.page) || 1);
     const pageSize = Math.max(1, Number(options.pageSize) || 6);
 
-    if (config.useMockData) {
+    if (adminMock()) {
       const items = mockAdminReviews()
         .slice()
         .sort(function (a, b) {
@@ -1543,7 +1549,7 @@
   }
 
   async function getAdminActivity() {
-    if (config.useMockData) {
+    if (adminMock()) {
       return MOCK_ADMIN_ACTIVITY.map(normalizeAdminActivity);
     }
     const data = await request("/admin/activity");
@@ -1554,7 +1560,7 @@
   async function decideAdminReview(id, decision) {
     const value = decision === "rejected" ? "rejected" : "approved";
 
-    if (config.useMockData) {
+    if (adminMock()) {
       const decisions = readMockAdminDecisions().filter(function (item) {
         return item.id !== id;
       });
@@ -1972,7 +1978,7 @@
     const options = params || {};
     const days = Math.max(1, Math.min(366, Number(options.days) || 30));
 
-    if (config.useMockData) return mockReportSummary(days);
+    if (adminMock()) return mockReportSummary(days);
 
     const query = new URLSearchParams();
     query.set("days", String(days));
@@ -1986,7 +1992,7 @@
     const days = Math.max(1, Math.min(366, Number(options.days) || 30));
     const interval = options.interval === "week" ? "week" : "day";
 
-    if (config.useMockData) return mockReportActivity(days, interval);
+    if (adminMock()) return mockReportActivity(days, interval);
 
     const query = new URLSearchParams();
     query.set("days", String(days));
@@ -2006,7 +2012,7 @@
     const from = String(options.from || "").trim();
     const to = String(options.to || "").trim();
 
-    if (config.useMockData) {
+    if (adminMock()) {
       let logs = filterMockLogsByDate(mockAuditLogs(), from, to);
       if (category !== "all") {
         logs = logs.filter(function (log) {
@@ -2063,7 +2069,7 @@
     const from = String(options.from || "").trim();
     const to = String(options.to || "").trim();
 
-    if (config.useMockData) return mockAuditLogStats(from, to);
+    if (adminMock()) return mockAuditLogStats(from, to);
 
     const query = new URLSearchParams();
     if (from) query.set("from", from);
@@ -2439,7 +2445,7 @@
   }
 
   async function getExplorerStats() {
-    if (config.useMockData) return mockExplorerStats();
+    if (adminMock()) return mockExplorerStats();
     return normalizeExplorerStats(await request("/explorer/stats"));
   }
 
@@ -2448,7 +2454,7 @@
     const page = Math.max(1, Number(options.page) || 1);
     const pageSize = Math.max(1, Number(options.pageSize) || 6);
 
-    if (config.useMockData) {
+    if (adminMock()) {
       const items = MOCK_EXPLORER_BLOCKS.slice().sort(function (a, b) {
         return b.height - a.height;
       });
@@ -2474,7 +2480,7 @@
     const value = String(identifier || "").trim();
     if (!value) throw new ApiError("Block not found", 404);
 
-    if (config.useMockData) {
+    if (adminMock()) {
       const lower = value.toLowerCase();
       const block = /^\d+$/.test(value)
         ? MOCK_EXPLORER_BLOCKS.filter(function (item) {
@@ -2502,7 +2508,7 @@
     const pageSize = Math.max(1, Number(options.pageSize) || 6);
     const search = String(options.search || "").trim().toLowerCase();
 
-    if (config.useMockData) {
+    if (adminMock()) {
       let items = MOCK_EXPLORER_ANCHORS.slice().sort(function (a, b) {
         return Date.parse(b.anchoredAt) - Date.parse(a.anchoredAt);
       });
@@ -2537,7 +2543,7 @@
   async function searchExplorer(query) {
     const text = String(query || "").trim();
     if (!text) return { type: "none" };
-    if (config.useMockData) return mockExplorerSearch(text);
+    if (adminMock()) return mockExplorerSearch(text);
 
     try {
       return normalizeExplorerSearch(

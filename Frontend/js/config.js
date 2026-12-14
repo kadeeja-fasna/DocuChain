@@ -13,7 +13,12 @@ window.DOCUCHAIN_CONFIG = {
 
   /* When true the dashboard runs on built-in demo data, so it can be
      previewed without a backend. Set to false in production. */
-  useMockData: true,
+  useMockData: false,
+
+  /* Admin console, reports and blockchain-explorer endpoints belong to
+     Person C and are not built yet. Keep demo data on those pages only;
+     documents, verification and notifications use the live API. */
+  mockAdminData: true,
 
   /* Where to send a user who is not signed in. */
   loginUrl: "login.html",

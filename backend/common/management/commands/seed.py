@@ -61,6 +61,7 @@ class Command(BaseCommand):
         users = self._seed_users(password)
         self._seed_documents(users)
         self._seed_notifications(users)
+        self._seed_chain(users)
         self._seed_audit(users)
 
         self._say(self.style.SUCCESS("seed complete"))
@@ -174,6 +175,45 @@ class Command(BaseCommand):
                 Notification.objects.create(**kwargs)
             except Exception:
                 return
+
+    # -- optional: blockchain chain -------------------------------------------
+
+    def _seed_chain(self, users):
+        """Anchor every demo document that is already verified.
+
+        This makes the explorer show real rows immediately after seeding,
+        without inventing a second mock chain in the browser.
+        """
+
+        try:
+            from blockchain.models import Anchor
+            from blockchain.services import anchor_document
+            from documents.models import Document
+        except Exception:
+            self._say("  blockchain app is not ready - skipped")
+            return
+
+        existing = set(
+            Anchor.objects.exclude(document__isnull=True).values_list(
+                "document_id", flat=True
+            )
+        )
+        verified = Document.objects.filter(status="verified").exclude(
+            pk__in=existing
+        )
+        for document in verified:
+            try:
+                block, _anchor, _record = anchor_document(
+                    document,
+                    actor=users["admin"],
+                )
+                self._say(
+                    f"  anchored {document.display_name} in block #{block.height}"
+                )
+            except Exception as error:
+                self.stderr.write(
+                    f"  anchor {document.display_name} skipped: {error}"
+                )
 
     # -- optional: audit log ---------------------------------------------------
 

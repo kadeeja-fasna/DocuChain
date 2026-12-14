@@ -24,6 +24,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from audit.models import log_request_event
 from notifications.models import Notification
 from notifications.services import notify_user, record_activity
 from verifications.models import VerificationRecord
@@ -310,6 +311,13 @@ class DocumentDetailView(APIView):
             document.display_name,
             document=document,
         )
+        log_request_event(
+            request,
+            "document.updated",
+            target=document.display_name,
+            reference=document.reference,
+            description="Document metadata was changed.",
+        )
         return Response(DocumentDetailSerializer(document).data)
 
     def delete(self, request, pk):
@@ -325,6 +333,13 @@ class DocumentDetailView(APIView):
                 "trashed",
                 document.display_name,
                 document=document,
+            )
+            log_request_event(
+                request,
+                "document.trashed",
+                target=document.display_name,
+                reference=document.reference,
+                description="The document was moved to trash; its anchor is unchanged.",
             )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -461,6 +476,21 @@ class DocumentVerifyView(APIView):
             document.display_name if document else submitted_name,
             document=document,
         )
+        if result in {
+            VerificationRecord.Result.VERIFIED,
+            VerificationRecord.Result.REJECTED,
+            VerificationRecord.Result.NOT_FOUND,
+        }:
+            action = f"verification.{result}"
+        else:
+            action = "verification.checked"
+        log_request_event(
+            request,
+            action,
+            target=document.display_name if document else submitted_name,
+            reference=document.reference if document else reference,
+            description=message,
+        )
 
         payload = {
             "status": result,
@@ -549,6 +579,13 @@ class DocumentDownloadView(APIView):
             document.display_name,
             document=document,
         )
+        log_request_event(
+            request,
+            "document.download",
+            target=document.display_name,
+            reference=document.reference,
+            description="The original file was downloaded from storage.",
+        )
         content_type = (
             document.mime_type
             or mimetypes.guess_type(document.original_name or document.file.name)[0]
@@ -621,6 +658,13 @@ class DocumentSharesView(APIView):
                 ),
                 document=document,
             )
+            log_request_event(
+                request,
+                "document.shared",
+                target=document.display_name,
+                reference=document.reference,
+                description=f"Shared with {user.display_name} ({permission}).",
+            )
 
         return Response(
             DocumentShareSerializer(share).data,
@@ -657,6 +701,13 @@ class DocumentUnshareView(APIView):
             document.display_name,
             document=document,
         )
+        log_request_event(
+            request,
+            "document.unshared",
+            target=document.display_name,
+            reference=document.reference,
+            description="A user's access to the document was removed.",
+        )
         share.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -675,6 +726,13 @@ class DocumentRestoreView(APIView):
                 "restored",
                 document.display_name,
                 document=document,
+            )
+            log_request_event(
+                request,
+                "document.restored",
+                target=document.display_name,
+                reference=document.reference,
+                description="The document was restored from trash.",
             )
         return Response(DocumentDetailSerializer(document).data)
 
@@ -698,6 +756,13 @@ class DocumentPurgeView(APIView):
             request.user,
             "deleted",
             document.display_name,
+        )
+        log_request_event(
+            request,
+            "document.purged",
+            target=document.display_name,
+            reference=document.reference,
+            description="The file was deleted permanently. Any anchor remains on chain.",
         )
         document.file.delete(save=False)
         document.delete()

@@ -32,6 +32,7 @@ from common.ratelimit import (
     is_limited,
     record_attempt,
 )
+from audit.models import log_event
 
 from .models import User
 from .serializers import ProfileUpdateSerializer, RegisterSerializer, UserSerializer
@@ -114,6 +115,13 @@ def login_view(request):
         # Same message for unknown email, wrong password and disabled account:
         # never reveal which accounts exist.
         record_attempt(key, LOGIN_ATTEMPT_SECONDS)
+        log_event(
+            actor=None,
+            action="auth.failed",
+            target=email,
+            description="An incorrect email or password was rejected.",
+            ip_address=client_ip(request),
+        )
         return Response({"detail": "Email or password is incorrect."}, status=400)
 
     login(request, signed_in)
@@ -123,6 +131,14 @@ def login_view(request):
         REMEMBER_SECONDS if _truthy(request.data.get("remember")) else 0
     )
     clear_attempts(key)
+    log_event(
+        actor=signed_in,
+        action="auth.login",
+        target=signed_in.display_name,
+        reference=str(signed_in.pk),
+        description="A session was started.",
+        ip_address=client_ip(request),
+    )
     return Response(_user_json(signed_in, request))
 
 
@@ -147,6 +163,14 @@ def register_view(request):
 
     user = serializer.save()
     login(request, user)
+    log_event(
+        actor=user,
+        action="account.created",
+        target=user.display_name,
+        reference=str(user.pk),
+        description="A new member account registered.",
+        ip_address=client_ip(request),
+    )
     return Response(_user_json(user, request), status=201)
 
 
@@ -158,6 +182,16 @@ def logout_view(request):
     Always answers 204, even without a session, so the Sign out button
     never gets stuck.
     """
+    user = request.user if request.user.is_authenticated else None
+    if user is not None:
+        log_event(
+            actor=user,
+            action="auth.logout",
+            target=user.display_name,
+            reference=str(user.pk),
+            description="The session was ended.",
+            ip_address=client_ip(request),
+        )
     django_logout(request)
     return Response(status=204)
 

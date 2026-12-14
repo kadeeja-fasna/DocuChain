@@ -13,6 +13,7 @@ from pathlib import Path
 from django.conf import settings
 from django.db import IntegrityError
 
+from audit.models import log_event
 from notifications.services import record_activity
 
 from .models import Document
@@ -187,4 +188,14 @@ def create_document(user, data):
         raise DuplicateDocument(duplicate.pk if duplicate else None)
 
     record_activity(user, "uploaded", document.display_name, document=document)
+    log_event(
+        actor=user,
+        action="document.upload",
+        target=document.display_name,
+        reference=document.reference,
+        description=(
+            f"Stored {document.file_type.upper()} file "
+            f"({document.size} bytes) and recorded its SHA-256 fingerprint."
+        ),
+    )
     return document

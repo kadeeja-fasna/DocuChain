@@ -217,7 +217,10 @@
     makeIdsUnique(card);
 
     var form = card.querySelector("form");
-    if (form && mode !== "register") {
+    if (form) {
+      /* The card is moved to another page, so "dashboard.html" no longer
+         resolves next to it. Point the redirect at /pages/dashboard.html
+         for both sign-in and registration. */
       form.setAttribute("data-success-url", pageBase() + "dashboard.html");
     }
   }

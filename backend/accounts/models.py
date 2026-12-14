@@ -10,7 +10,20 @@ class User(AbstractUser):
         REVIEWER = "reviewer", "Reviewer"
         ADMIN = "admin", "Admin"
 
+    class Status(models.TextChoices):
+        ACTIVE = "active", "Active"
+        INVITED = "invited", "Invited"
+        SUSPENDED = "suspended", "Suspended"
+
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.MEMBER)
+    # The admin directory's account state. It is kept in sync with the Django
+    # `is_active` flag so the old authentication behaviour still works.
+    status = models.CharField(
+        max_length=12,
+        choices=Status.choices,
+        default=Status.ACTIVE,
+        db_index=True,
+    )
     workspace = models.CharField(max_length=120, default="Personal workspace")
     phone = models.CharField(max_length=30, blank=True)
     location = models.CharField(max_length=120, blank=True)

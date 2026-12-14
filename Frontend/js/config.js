@@ -15,10 +15,9 @@ window.DOCUCHAIN_CONFIG = {
      previewed without a backend. Set to false in production. */
   useMockData: false,
 
-  /* Admin console, reports and blockchain-explorer endpoints belong to
-     Person C and are not built yet. Keep demo data on those pages only;
-     documents, verification and notifications use the live API. */
-  mockAdminData: true,
+  /* Admin console, reports and blockchain-explorer endpoints are served by
+     the live backend now (Person C's adminpanel/reports/explorer apps). */
+  mockAdminData: false,
 
   /* Where to send a user who is not signed in. */
   loginUrl: "login.html",

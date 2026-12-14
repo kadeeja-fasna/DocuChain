@@ -1,9 +1,12 @@
-"""URL routes for admin reports (Person C).
+"""URL routes for admin reports and the audit log (Person C)."""
 
-`config/urls.py` includes this file under the "/api/" prefix. Planned routes:
+from django.urls import path
 
-    path("admin/reports/summary", views.ReportSummaryView.as_view())
-    path("admin/reports/activity", views.ReportActivityView.as_view())
-"""
+from reports import views
 
-urlpatterns = []
+urlpatterns = [
+    path("admin/reports/summary", views.ReportSummaryView.as_view()),
+    path("admin/reports/activity", views.ReportActivityView.as_view()),
+    path("admin/logs", views.AuditLogListView.as_view()),
+    path("admin/logs/stats", views.AuditLogStatsView.as_view()),
+]

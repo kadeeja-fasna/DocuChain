@@ -13,6 +13,7 @@ the record for that integration.
 from notifications.models import Notification
 from notifications.services import notify_user, record_activity
 from documents.services import file_hash, safe_name, stored_file_hash
+from audit.models import log_event
 
 from .models import VerificationRecord
 
@@ -105,4 +106,19 @@ def verify_document(document, *, user, uploaded_file=None, note=""):
             document=document,
         )
 
+    log_event(
+        actor=user,
+        action=(
+            "verification.verified"
+            if passed
+            else (
+                "verification.not_found"
+                if result == VerificationRecord.Result.NOT_FOUND
+                else "verification.rejected"
+            )
+        ),
+        target=document.display_name,
+        reference=document.reference,
+        description=record.notes,
+    )
     return record

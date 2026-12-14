@@ -9,7 +9,7 @@ class CustomUserAdmin(UserAdmin):
     fieldsets = UserAdmin.fieldsets + (
         (
             "DocuChain",
-            {"fields": ("role", "workspace", "phone", "location", "avatar")},
+            {"fields": ("role", "status", "workspace", "phone", "location", "avatar")},
         ),
         (
             "Notifications",
@@ -19,6 +19,6 @@ class CustomUserAdmin(UserAdmin):
     add_fieldsets = UserAdmin.add_fieldsets + (
         ("DocuChain", {"fields": ("role", "workspace")}),
     )
-    list_display = ("username", "email", "role", "workspace", "is_staff")
-    list_filter = UserAdmin.list_filter + ("role",)
+    list_display = ("username", "email", "role", "status", "workspace", "is_staff")
+    list_filter = UserAdmin.list_filter + ("role", "status")
     search_fields = ("username", "email", "first_name", "last_name", "workspace")

@@ -1,10 +1,19 @@
-"""URL routes for notifications and the activity feed (Person B).
+"""Routes for the notifications app (included under /api/)."""
 
-`config/urls.py` includes this file under the "/api/" prefix. Planned routes:
+from django.urls import path
 
-    path("notifications", views.NotificationListView.as_view())
-    path("notifications/read", views.MarkNotificationsReadView.as_view())
-    path("activity", views.ActivityListView.as_view())
-"""
+from notifications import views
 
-urlpatterns = []
+urlpatterns = [
+    path("notifications", views.NotificationListView.as_view()),
+    path("notifications/read", views.NotificationReadView.as_view()),
+    path(
+        "notifications/unread-count",
+        views.NotificationUnreadCountView.as_view(),
+    ),
+    path(
+        "notifications/<int:pk>/read",
+        views.NotificationReadOneView.as_view(),
+    ),
+    path("activity", views.ActivityListView.as_view()),
+]
